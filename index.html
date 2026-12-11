@@ -618,34 +618,7 @@ body.is-home footer{display:none}
 <body>
 <script>try{sessionStorage.setItem('anyae-intro','1')}catch(e){}</script>
 
-<!-- ======================= INTRO ======================= -->
-<div class="intro" id="intro" aria-hidden="true">
-  <div class="glow" id="iglow"></div>
-  <svg class="candle" id="icandle" viewBox="0 0 90 120" aria-hidden="true">
-    <defs><radialGradient id="fl" cx="50%" cy="70%" r="60%"><stop offset="0" stop-color="#FFF6D6"/><stop offset=".5" stop-color="#F4B652"/><stop offset="1" stop-color="#D9772E"/></radialGradient></defs>
-    <g id="iflame" style="transform-origin:45px 34px;transform:scale(0)"><path d="M45 6 C52 18 55 26 45 36 C35 26 38 18 45 6 Z" fill="url(#fl)"/></g>
-    <line x1="45" y1="34" x2="45" y2="46" stroke="#3a2a1e" stroke-width="2"/>
-    <path d="M14 46 H76 V104 Q76 116 64 116 H26 Q14 116 14 104 Z" fill="rgba(255,240,220,.08)" stroke="rgba(255,235,210,.55)" stroke-width="1.6"/>
-    <path d="M17 52 H73" stroke="rgba(255,235,210,.35)" stroke-width="1"/>
-  </svg>
-  <div class="logo-anim" id="ilogo">
-    <svg class="lotus" viewBox="0 0 200 150" aria-hidden="true">
-      <g fill="none" stroke="#9A7038" stroke-width="2.4" stroke-linejoin="round">
-        <g class="ip"><path d="M100 22 C124 50 124 92 100 118 C76 92 76 50 100 22 Z"/></g>
-        <g class="ip"><path d="M100 118 C72 108 56 76 66 46 C90 60 104 90 100 118 Z"/></g>
-        <g class="ip"><path d="M100 118 C128 108 144 76 134 46 C110 60 96 90 100 118 Z"/></g>
-        <g class="ip"><path d="M100 118 C70 124 42 110 26 88 C56 82 86 94 100 118 Z"/></g>
-        <g class="ip"><path d="M100 118 C130 124 158 110 174 88 C144 82 114 94 100 118 Z"/></g>
-      </g>
-      <path class="istar" d="M100 2 L103 10 L111 13 L103 16 L100 24 L97 16 L89 13 L97 10 Z" fill="#9A7038" transform="translate(0,-6) scale(1)" style="transform-origin:100px 7px"/>
-      <path class="istar" d="M100 124 L104 131 L100 138 L96 131 Z" fill="#9A7038" style="transform-origin:100px 131px"/>
-    </svg>
-    <div class="word" id="iword"><span>A</span><span>N</span><span>Y</span><span>A</span><span>E</span></div>
-    <div class="sub" id="isub">— BOUGIES &amp; BIJOUX —</div>
-    <div class="sub2" id="isub2">CRÉATIONS ARTISANALES</div>
-  </div>
-  <button class="skip" id="skip" type="button">Passer l’intro</button>
-</div>
+
 
 <!-- ======================= EN-TÊTE ======================= -->
 <header class="top">
@@ -1238,7 +1211,7 @@ function endIntro(){
   store('anyae-intro','1');
   intro.remove(); intro = null;
 }
-$('#skip').addEventListener('click', function(){
+var skipBtn = $('#skip'); if(skipBtn) skipBtn.addEventListener('click', function(){
   if(hasGsap) gsap.killTweensOf('*');
   if(hasGsap){ gsap.to(intro, { opacity:0, duration:.4, onComplete:endIntro }); } else endIntro();
 });
@@ -2730,7 +2703,6 @@ var t0 = -1, introDone = false, introInstant = false, startedAt = 0;
 var seen = false; try{ seen = sessionStorage.getItem('anyae-ouverture') === '1'; }catch(e){}
 function startIntro(){
   if(t0 >= 0) return;
-  if(!introInstant && !reduce){ document.documentElement.classList.add('hp-lock'); setTimeout(function(){ document.documentElement.classList.remove('hp-lock'); }, 4200); }
   hp.classList.remove('pre');
   t0 = performance.now();
   if(introInstant) t0 -= 9000;
@@ -2774,7 +2746,7 @@ function startScroll(){}
 function stopScroll(){ if(lenis){ lenis.destroy(); lenis = null; } }
 
 /* ---------- Boucle unique ---------- */
-var active = false, raf = 0, lastNow = 0, rotL = -12, rotR = 12, kCard = 0, sSm = -1, lastS = -1, lastG = 0;
+var vt = -1, rush = false, active = false, raf = 0, lastNow = 0, rotL = -12, rotR = 12, kCard = 0, sSm = -1, lastS = -1, lastG = 0;
 function css(el, p, v){ var c = el._css || (el._css = {}); if(c[p] !== v){ c[p] = v; el.style[p] = v; } }
 function tileT(el, A0, A1, g, rot){
   var w = lerp(A0.w, A1.w, g), h = lerp(A0.h, A1.h, g), x = lerp(A0.x, A1.x, g), y = lerp(A0.y, A1.y, g);
@@ -2790,7 +2762,10 @@ function loop(now){
   if(!active) return;
   raf = requestAnimationFrame(loop);
   var dt = Math.min(.05, (now - (lastNow || now)) / 1000); lastNow = now;
-  var t = t0 < 0 ? 0 : (now - t0) / 1000;
+  // si on défile pendant l'ouverture, elle se termine vite au lieu de se mélanger à la page
+  if(t0 >= 0 && !introDone && window.scrollY > 2) rush = true;
+  if(t0 < 0) vt = 0; else if(vt < 0 || introInstant) vt = (now - t0) / 1000; else vt += dt * (rush ? 6 : 1);
+  var t = vt;
   var grow = intro(t);
   var sy0 = window.scrollY; if(sSm < 0 || reduce) sSm = sy0; else { sSm += (sy0 - sSm)*(1 - Math.exp(-dt*14)); if(Math.abs(sy0 - sSm) < .25) sSm = sy0; }
   var s = sSm;
@@ -2851,7 +2826,7 @@ function enter(){
     var go = function(){ startIntro(); };
     var T3 = A.T3;
     if(introInstant) go();
-    else { (T3 && T3.fontsReady ? T3.fontsReady : Promise.resolve()).then(go); setTimeout(go, 2500); }
+    else { (T3 && T3.fontsReady ? T3.fontsReady : Promise.resolve()).then(go); setTimeout(go, 900); }
   } else if(introDone) startScroll();
   lastNow = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
 }
