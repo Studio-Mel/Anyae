@@ -41,6 +41,7 @@ a{color:inherit}
 img{max-width:100%;display:block}
 button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
+html,body{overflow-x:clip}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .serif{font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif}
 .wrap{max-width:1180px;margin:0 auto;padding:0 clamp(18px,4vw,40px)}
@@ -517,7 +518,7 @@ body.is-home main{position:relative}
 .haze{position:absolute!important;z-index:-1;left:50%;top:calc(-70 * var(--u));bottom:calc(-74 * var(--u));width:calc(900 * var(--u));transform:translateX(-50%);background:radial-gradient(closest-side,rgba(18,14,11,.8),rgba(18,14,11,.55) 50%,rgba(18,14,11,0));-webkit-mask-image:radial-gradient(closest-side,#000 45%,transparent);mask-image:radial-gradient(closest-side,#000 45%,transparent);}
 .film[data-film="bijou"] .haze{background:radial-gradient(closest-side,rgba(239,230,216,.75),rgba(239,230,216,.5) 50%,rgba(239,230,216,0))}
 .film+.wrap{position:relative;z-index:2;background:var(--bg)}
-.film+.wrap::before{content:"";position:absolute;left:-50vw;right:-50vw;bottom:100%;height:140px;background:linear-gradient(to bottom,transparent,var(--bg));pointer-events:none}
+.film+.wrap::before{content:"";position:absolute;left:50%;width:100vw;margin-left:-50vw;bottom:100%;height:140px;background:linear-gradient(to bottom,transparent,var(--bg));pointer-events:none}
 @media (max-width:820px),(max-aspect-ratio:1/1){
   .film{--u:calc(100vw / 820);height:340vh}
   .ftop{top:max(84px,calc(150 * var(--u)))}
@@ -790,7 +791,7 @@ body.is-home footer{display:none}
 
 <!-- ======================= BIJOUX ======================= -->
 <section class="view" data-view="bijoux" aria-labelledby="h-bijoux">
-  <div class="film" id="filmJ" data-film="bijou" aria-label="Des pierres choisies une à une, pour vous accompagner.">
+  <div class="film" id="filmJ" data-film="bijou" data-bead-film="1" aria-label="Des pierres choisies une à une, pour vous accompagner.">
     <div class="fstage">
       <canvas class="fcv" aria-hidden="true"></canvas>
       <div class="fhero">
@@ -1445,7 +1446,16 @@ function rng(seed){ return function(){ seed|=0; seed=seed+0x6D2B79F5|0; var t=Ma
 var matCache = {};
 function M(hex, rough, metal){ var k=hex+'|'+rough+'|'+(metal||0); if(!matCache[k]) matCache[k]=new T.MeshStandardMaterial({ color:col(hex), roughness:rough==null?.7:rough, metalness:metal||0 }); return matCache[k]; }
 function metalMat(hex){ return M(hex||'#D6D6D6', .26, 1); }
-function glassMat(tint, op){ return new T.MeshPhysicalMaterial({ color:col(tint||'#FFFFFF'), metalness:0, roughness:.05, transparent:true, opacity:op||.22, clearcoat:1, clearcoatRoughness:.03, envMapIntensity:1.8, side:T.DoubleSide, depthWrite:false }); }
+function glassMat(tint, op){
+  var m = new T.MeshPhysicalMaterial({ color:col(tint||'#FFFFFF'), metalness:0, roughness:.04, transparent:true, opacity:(op||.22)*.45, clearcoat:1, clearcoatRoughness:.02, envMapIntensity:2.6, side:T.DoubleSide, depthWrite:false });
+  // verre réel : presque invisible de face, épais et brillant sur les bords
+  m.onBeforeCompile = function(sh){
+    sh.fragmentShader = sh.fragmentShader.replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );',
+      'float fres = pow( 1.0 - abs( dot( normalize( normal ), normalize( vViewPosition ) ) ), 2.6 );\n' +
+      'gl_FragColor = vec4( outgoingLight + vec3( 0.10, 0.09, 0.07 ) * fres, clamp( diffuseColor.a + fres * 0.62, 0.0, 0.9 ) );');
+  };
+  return m;
+}
 var GEO = {};
 function geo(name){
   if(GEO[name]) return GEO[name];
@@ -1459,6 +1469,7 @@ function geo(name){
 }
 function canvasTex(w, h, draw, maxAniso){ var cv=document.createElement('canvas'); cv.width=w; cv.height=h; draw(cv.getContext('2d'), w, h); var t=new T.CanvasTexture(cv); t.encoding=T.sRGBEncoding; t.anisotropy=maxAniso||4; return t; }
 var TEX = {};
+function waxGlow(){ return TEX.waxGlow || (TEX.waxGlow = canvasTex(8,256,function(x,w,h){ var g = x.createLinearGradient(0,0,0,h); g.addColorStop(0,'#ffffff'); g.addColorStop(.18,'#8a6a4a'); g.addColorStop(.55,'#1c140c'); g.addColorStop(1,'#000000'); x.fillStyle = g; x.fillRect(0,0,w,h); })); }
 function woodRings(){ return TEX.rings || (TEX.rings = canvasTex(512,512,function(x){ x.fillStyle='#C9A47C'; x.fillRect(0,0,512,512); for(var r=250;r>4;r-=9){ x.strokeStyle = (r/9|0)%2 ? 'rgba(120,80,45,.35)' : 'rgba(255,240,215,.25)'; x.lineWidth=3+Math.random()*3; x.beginPath(); x.ellipse(256+Math.sin(r*.1)*4,256,r,r*.97,0,0,7); x.stroke(); } x.fillStyle='rgba(90,60,35,.15)'; for(var i=0;i<60;i++){ x.fillRect(256,256,Math.random()*240,1.5); x.rotate(.1); } })); }
 function woodGrain(){ return TEX.grain || (TEX.grain = canvasTex(256,256,function(x){ x.fillStyle='#C99C6A'; x.fillRect(0,0,256,256); for(var i=0;i<40;i++){ x.strokeStyle='rgba(110,70,35,'+(.1+Math.random()*.25)+')'; x.lineWidth=1+Math.random()*2; x.beginPath(); var y=Math.random()*256; x.moveTo(0,y); x.bezierCurveTo(80,y+8,170,y-8,256,y+3); x.stroke(); } })); }
 function bamboo(){ return TEX.bamboo || (TEX.bamboo = canvasTex(512,128,function(x){ x.fillStyle='#D4B184'; x.fillRect(0,0,512,128); for(var i=0;i<70;i++){ x.fillStyle='rgba(140,95,50,'+(.08+Math.random()*.15)+')'; x.fillRect(Math.random()*512,0,1+Math.random()*3,128); } x.fillStyle='rgba(120,80,40,.25)'; x.fillRect(0,0,512,8); x.fillRect(0,120,512,8); })); }
@@ -1579,7 +1590,12 @@ function renderThumb(st, obj, pose, size){
 }
 function makePlinth(kind){
   var m;
-  if(kind==='wood'){
+  if(kind==='slab'){
+    var sg2 = new T.CylinderGeometry(1.9, 1.9, .16, 96, 1);
+    m = new T.Mesh(sg2, new T.MeshPhysicalMaterial({ color:col('#2a1d15'), roughness:.32, clearcoat:.7, clearcoatRoughness:.18, envMapIntensity:.6 }));
+    var edge = new T.Mesh(new T.TorusGeometry(1.9, .03, 10, 96), m.material); edge.rotation.x = Math.PI/2; edge.position.y = .08; m.add(edge);
+    m.userData.top = .08;
+  } else if(kind==='wood'){
     m = new T.Mesh(new T.CylinderGeometry(1.7,1.78,.28,72), [M('#7A5A3E',.95), new T.MeshStandardMaterial({ map:woodRings(), roughness:.85 }), M('#7A5A3E',.95)]);
     m.userData.top = .14;
   } else {
@@ -1658,12 +1674,14 @@ function buildJar(type, o){
   var jar = new T.Mesh(new T.LatheGeometry(J.prof.map(function(p){ return new T.Vector2(p[0],p[1]); }), 80), glassMat(o.tint, o.op)); jar.material.depthWrite = false; jar.renderOrder = 5; g.add(jar);
   var h = J.waxT - J.waxB, wg = new T.CylinderGeometry(J.waxR, J.waxR, h, 72); wg.translate(0,h/2,0);
   var waxCol = o.wax || '#F4ECDD';
-  var waxMat = new T.MeshStandardMaterial({ color:col(waxCol), roughness:.6, emissive:col(waxCol), emissiveIntensity:.12 });
+  var waxMat = new T.MeshStandardMaterial({ color:col(waxCol), roughness:.55, emissive:col('#FFB060'), emissiveMap:waxGlow(), emissiveIntensity:.55 });
   var wax = new T.Mesh(wg, waxMat); wax.position.y = J.waxB; wax.castShadow = true; g.add(wax);
   var tg = new T.CircleGeometry(J.waxR-.003, 72); tg.rotateX(-Math.PI/2);
   var topMat = o.topTex ? new T.MeshStandardMaterial({ map:o.topTex, emissiveMap:o.topTex, emissive:new T.Color(1,1,1), emissiveIntensity:.42, roughness:.75 })
                         : new T.MeshStandardMaterial({ color:col(waxCol), roughness:.5, emissive:col(waxCol), emissiveIntensity:.16 });
   var top = new T.Mesh(tg, topMat); top.position.y = h + .002; wax.add(top);
+  var pool = new T.MeshPhysicalMaterial({ color:col(waxCol).multiplyScalar(.92), roughness:.06, clearcoat:1, clearcoatRoughness:.02, transparent:true, opacity:.55, emissive:col('#FF9F45'), emissiveIntensity:.16, depthWrite:false });
+  J.wicks.forEach(function(w){ var d = new T.Mesh(new T.CircleGeometry(J.wicks.length > 1 ? .26 : .36, 48), pool); d.rotation.x = -Math.PI/2; d.position.set(w[0], J.waxT + .006, w[1]); d.renderOrder = 4; g.add(d); });
   var wicks = new T.Group(); wicks.position.y = J.waxT; g.add(wicks);
   if(o.wick) setWick(wicks, J, o.wick);
   var label = makeJarLabel(o.labelText||'');
@@ -1698,7 +1716,7 @@ function orangeSlice(r){ var top=new T.MeshStandardMaterial({ map:orangeTex(), r
 function addFloaters(decor, kind, rand){
   var list = [];
   function add(o, x, y, z){ o.position.set(x,y,z); o.rotation.set(rand()*3, rand()*6, rand()*3); decor.add(o); list.push({ o:o, by:y, ph:rand()*6.28, sp:.6+rand()*.6, amp:.04+rand()*.06, rs:(rand()-.5)*.5 }); }
-  var spots = [[-1.45,.75,.3],[1.42,-.55,.4],[1.12,1.05,-.4],[-1.25,-.65,.5],[-1.05,1.35,-.5],[1.5,.35,-.2],[.2,1.45,-.7]];
+  var spots = [[-1.45,.75,.3],[1.42,-.45,.4],[1.12,1.05,-.4],[-1.3,-.45,.5],[.25,1.4,-.8]];
   spots.forEach(function(s, i){
     var o;
     if(kind==='shells') o = i%2 ? shell(.17) : shell(.12);
@@ -1743,10 +1761,11 @@ function createShowcase(o){
   function layout(){
     if(!st.resize()) return;
     var mobile = st.W < 640;
-    L.s = Math.min(o.maxS||1.2, (2*st.halfH*.62)/(o.h||2.2), (2*st.halfW*.62)/(o.w||2.3));
+    var fillK = o.fill || .62; L.s = Math.min(o.maxS||1.2, (2*st.halfH*fillK)/(o.h||2.2), (2*st.halfW*fillK)/(o.w||2.3));
     L.y = (o.yOff||.12) * L.s;
     var bottom = L.y - (o.h||2.2)/2*L.s;
-    if(o.plinth==='wood'){ plinth.scale.set(L.s,L.s,L.s); plinth.position.set(0, bottom - .3*L.s - plinth.userData.top*L.s, -.6); }
+    if(o.plinth==='slab'){ plinth.scale.set(L.s*.95,L.s,L.s*.62); plinth.position.set(0, bottom - .08*L.s - plinth.userData.top*L.s, -.4); }
+    else if(o.plinth==='wood'){ plinth.scale.set(L.s,L.s,L.s); plinth.position.set(0, bottom - .3*L.s - plinth.userData.top*L.s, -.6); }
     else { plinth.scale.set(2.6*L.s,.5*L.s,1.45*L.s); plinth.position.set(.1*L.s, bottom - .38*L.s - plinth.userData.top*L.s, -.5); }
   }
   if('ResizeObserver' in window) new ResizeObserver(layout).observe(o.canvas.parentNode); else window.addEventListener('resize', layout);
@@ -1765,14 +1784,14 @@ function createShowcase(o){
     if(i===active) return;
     var prev = active; active = i; userT = userRot = vel = 0;
     var dir = list.indexOf(i) > list.indexOf(prev) ? 1 : -1;
-    if(prev >= 0){ var p = items[prev]; if(hasGsap){ gsap.killTweensOf(p.a); gsap.to(p.a, { x:-3.4*dir, y:.4, s:.35, sp:p.a.sp+1.6*dir, duration:reduce?0:.7, ease:'power2.in', onComplete:function(){ if(active!==prev) p.root.visible=false; } }); } else p.root.visible=false; }
+    if(prev >= 0){ var p = items[prev]; if(hasGsap){ gsap.killTweensOf(p.a); gsap.to(p.a, { x:-3.4*dir, y:.3, s:.4, sp:p.a.sp+1.2*dir, duration:reduce?0:.38, ease:'power2.in', onComplete:function(){ if(active!==prev) p.root.visible=false; } }); } else p.root.visible=false; }
     var n = items[i]; n.root.visible = true;
-    if(hasGsap && !reduce){ gsap.killTweensOf(n.a); n.a.x = 3.4*dir; n.a.y=-.3; n.a.s=.35; n.a.sp=-2.6*dir; gsap.to(n.a, { x:0, y:0, s:1, sp:0, duration:1.1, ease:'power3.out', delay:prev>=0?.22:0 }); }
+    if(hasGsap && !reduce){ gsap.killTweensOf(n.a); n.a.x = 3.4*dir; n.a.y=-.3; n.a.s=.35; n.a.sp=-2.6*dir; gsap.to(n.a, { x:0, y:0, s:1, sp:0, duration:.62, ease:'power3.out', delay:prev>=0?.08:0 }); }
     else { n.a.x=0; n.a.y=0; n.a.s=1; n.a.sp=0; }
     var th = o.items[i].theme || o.theme;
     if(th){
       var box = o.canvas.parentNode;
-      if(hasGsap && prev>=0 && !reduce) gsap.to(box, { '--s1':th.s1, '--s2':th.s2, duration:1 }); else { box.style.setProperty('--s1', th.s1); box.style.setProperty('--s2', th.s2); }
+      if(hasGsap && prev>=0 && !reduce) gsap.to(box, { '--s1':th.s1, '--s2':th.s2, duration:.6 }); else { box.style.setProperty('--s1', th.s1); box.style.setProperty('--s2', th.s2); }
       if(plinthTarget && th.plinth) plinthTarget = col(th.plinth); if(plinthTarget && th.plinth && !(prev>=0)) plinth.material.color.copy(plinthTarget);
     }
     o.thumbsEl.querySelectorAll('.thumb').forEach(function(b, k){ b.setAttribute('aria-current', list[k]===i?'true':'false'); });
@@ -1791,8 +1810,8 @@ function createShowcase(o){
     if(e.key==='Home'){ userT = 0; vel = 0; e.preventDefault(); }
   });
   o.canvas.addEventListener('pointerdown', function(e){ dragging=true; lastX=e.clientX; lastT=performance.now(); vel=0; o.canvas.setPointerCapture(e.pointerId); });
-  o.canvas.addEventListener('pointermove', function(e){ if(!dragging) return; var now=performance.now(), dx=e.clientX-lastX; userT += dx*.012; vel = dx*.012/Math.max(.016,(now-lastT)/1000); lastX=e.clientX; lastT=now; });
-  function rel(){ dragging=false; }
+  o.canvas.addEventListener('pointermove', function(e){ if(!dragging) return; var now=performance.now(), dx=e.clientX-lastX; userT += dx*.011; var iv = dx*.011/Math.max(.008,(now-lastT)/1000); vel = vel*.55 + iv*.45; lastX=e.clientX; lastT=now; });
+  function rel(){ if(performance.now() - lastT > 90) vel = 0; dragging=false; }
   o.canvas.addEventListener('pointerup', rel); o.canvas.addEventListener('pointercancel', rel);
 
   var running=false, wanted=false, t=0, prevT=0, fN=0;
@@ -1803,15 +1822,16 @@ function createShowcase(o){
     requestAnimationFrame(frame);
     if(LOW && !dragging && (fN++ & 1)) return;   // 30 images/s suffisent au repos sur téléphone
     var dt = Math.min(.05, (now-prevT)/1000); prevT = now; t += dt;
-    if(!dragging){ userT += vel*dt; vel *= Math.pow(.03, dt); }
-    userRot += (userT-userRot)*Math.min(1, dt*10);
+    if(!dragging){ vel = Math.max(-16, Math.min(16, vel)); userT += vel*dt; vel *= Math.pow(.2, dt); }
+    userRot += (userT-userRot)*Math.min(1, dt*(dragging ? 28 : 12));
     drift += (driftT-drift)*Math.min(1, dt*6); lift += (liftT-lift)*Math.min(1, dt*6);
     items.forEach(function(b, i){
       if(!b.root.visible) return;
       var fl = reduce ? 0 : Math.sin(t*1.1+i)*.06*L.s;
       b.root.position.set((b.a.x + (i===active?drift:0))*L.s, L.y + (b.a.y + (i===active?lift:0))*L.s + fl, 0);
       b.root.scale.setScalar(L.s*b.a.s);
-      b.root.rotation.x = b.tiltX||0; b.root.rotation.z = b.tiltZ||0;
+      var lean = i===active && !reduce ? Math.max(-.22, Math.min(.22, -vel*.018)) : 0; b.lean = (b.lean||0) + (lean - (b.lean||0))*Math.min(1, dt*8);
+      b.root.rotation.x = b.tiltX||0; b.root.rotation.z = (b.tiltZ||0) + b.lean;
       var idle = (reduce || o.noIdle) ? 0 : Math.sin(t*.35+i)*.3 + (b.auto||0)*t;
       b.spin.rotation.y = (b.baseRot||0) + b.a.sp + idle + (i===active ? userRot : 0);
       if(b.floaters && !reduce){ b.floaters.forEach(function(f){ f.o.position.y = f.by + Math.sin(t*f.sp+f.ph)*f.amp; f.o.rotation.y += f.rs*dt; }); if(b.decor) b.decor.rotation.y = Math.sin(t*.2+i)*.08; }
@@ -1911,7 +1931,7 @@ function candleItems(texs){
       var fm = makeFlame(1, .9); fm.position.y = jar.J.waxT + .17; jar.g.add(fm);
       spin.add(jar.g); root.add(spin); root.add(decor);
       var fl = addFloaters(decor, look.floaters, rng(31+i*7));
-      return { root:root, spin:spin, decor:decor, floaters:fl, tiltX:.42, tiltZ:-.16, thumb:{ rx:.22, cy:.6, cz:5.6 } };
+      return { root:root, spin:spin, decor:decor, floaters:fl, tiltX:.2, tiltZ:-.05, thumb:{ rx:.22, cy:.6, cz:5.6 } };
     }};
   });
 }
@@ -1919,7 +1939,7 @@ function initCandles(){
   var loader = new T.TextureLoader(), texs = [];
   return Promise.all(A.CANDLES.map(function(c, i){ var src = candleImg(c); if(!src) return null; return new Promise(function(res){ loader.load(src, function(t){ t.encoding = T.sRGBEncoding; t.anisotropy = 8; texs[i] = t; res(); }, undefined, function(){ res(); }); }); })).then(function(){
     var items = candleItems(texs);
-    candleShow = createShowcase({ canvas:$('#cCanvas'), items:items, thumbsEl:$('#cThumbs'), prev:$('#cPrev'), next:$('#cNext'), onInfo:candleInfo, h:2.3, w:3.4, maxS:1.15 });
+    candleShow = createShowcase({ canvas:$('#cCanvas'), items:items, thumbsEl:$('#cThumbs'), prev:$('#cPrev'), next:$('#cNext'), onInfo:candleInfo, h:2.2, w:2.6, maxS:1.35, plinth:'slab', fill:.74, yOff:.06 });
     candleShow.setList(items.map(function(_, i){ return i; }));
     $('#cReset').addEventListener('click', function(){ candleShow.recenter(); });
     attachModels(candleShow);
@@ -1936,13 +1956,14 @@ function beadMat(b){
   if(b.k==='metal' || b.k==='disc') m = new T.MeshStandardMaterial({ color:col(b.c), metalness:1, roughness:.22 });
   else if(b.k==='trans') m = new T.MeshPhysicalMaterial({ color:col(b.c), roughness:.05, transparent:true, opacity:.55, clearcoat:1, envMapIntensity:2 });
   else if(b.k==='matte') m = new T.MeshStandardMaterial({ color:col(b.c), roughness:.75, map:b.c2?mottle(b.c,b.c2):null });
-  else m = new T.MeshPhysicalMaterial({ color:new T.Color(1,1,1), map:mottle(b.c, b.c2||b.c), roughness:.18, clearcoat:1, clearcoatRoughness:.06, envMapIntensity:1.35, sheen:0 });
+  else m = new T.MeshPhysicalMaterial({ color:new T.Color(1,1,1), map:mottle(b.c, b.c2||b.c), roughness:.22, clearcoat:1, clearcoatRoughness:.04, envMapIntensity:1.6, reflectivity:.6 });
   return (matCache[key] = m);
 }
 function makeBracelet(pat){
   var g = new T.Group(), R = 1, C = 2*Math.PI*R, seq = [], used = 0, i = 0, rr = rng(pat.length*13+3);
   while(i < 400){ var b = pat[i%pat.length]; var d = (b.k==='disc'?.035:b.r*2) + .01; if(used + d > C) break; seq.push(b); used += d; i++; }
   var k = C/used, a = 0;
+  var cord = new T.Mesh(new T.TorusGeometry(R, .012, 6, 160), new T.MeshStandardMaterial({ color:col('#E8E2D8'), roughness:.55, transparent:true, opacity:.85 })); cord.rotation.x = Math.PI/2; g.add(cord);
   seq.forEach(function(b){
     var d = ((b.k==='disc'?.035:b.r*2) + .01)*k, th = (a + d/2)/R, m;
     if(b.k==='disc'){ m = new T.Mesh(new T.CylinderGeometry(b.r,b.r,.03,20), beadMat(b)); m.rotation.set(0, Math.PI/2 - th, Math.PI/2); }
@@ -2008,7 +2029,7 @@ function initJewels(){
       var pl = photoPlate(jewelImg(j)); pl.position.y = .1; tilt.add(pl); return { root:root, spin:spin, thumb:{ cy:.4, cz:5.2 } };
     }};
   });
-  jewelShow = createShowcase({ canvas:$('#jCanvas'), items:items, thumbsEl:$('#jThumbs'), prev:$('#jPrev'), next:$('#jNext'), onInfo:jewelInfo, h:2.2, w:2.4, maxS:1.2, plinth:'wood', yOff:.18 });
+  jewelShow = createShowcase({ canvas:$('#jCanvas'), items:items, thumbsEl:$('#jThumbs'), prev:$('#jPrev'), next:$('#jNext'), onInfo:jewelInfo, h:2.2, w:2.4, maxS:1.35, plinth:'wood', yOff:.14, fill:.72 });
   setJewelCat(firstCat());
 }
 var catBox = $('#jCats');
@@ -2140,8 +2161,8 @@ function renderRecap(){
 
 function createConfigurator(){
   var st = makeStage($('#pCanvas')), scene = st.scene;
-  var plinth = makePlinth(); scene.add(plinth);
-  plinth.traverse(function(o){ if(o.isMesh && o.material && o.material.color){ o.material = o.material.clone(); o.material.color.set('#1c130d'); o.material.roughness = .8; o.material.envMapIntensity = .25; } });
+  var plinth = makePlinth('slab'); scene.add(plinth);
+  plinth.material.color.set('#20160f');
   var root = new T.Group(), spin = new T.Group(); root.add(spin); scene.add(root);
   var cur = null, extras = { decoIn:null, decoOut:null, bijou:null, tag:null, string:null };
   var L = { s:1, y:0 };
@@ -2149,8 +2170,8 @@ function createConfigurator(){
   ['bocal','bois','trois'].forEach(function(id){ var j = buildJar(id, { wax:'#F4ECDD', wick:'coton', labelText:'Votre parfum' }); var holder = new T.Group(); holder.add(j.g); scene.add(holder); thumbs[id] = renderThumb(st, holder, { rx:.18, cy:.7, cz:5.4 }); scene.remove(holder); });
   function layout(){
     if(!st.resize()) return;
-    L.s = Math.min(1.3, (2*st.halfH*.6)/2.2, (2*st.halfW*.6)/2.6); L.y = .15*L.s;
-    plinth.scale.set(2.6*L.s,.5*L.s,1.45*L.s); plinth.position.set(.1*L.s, L.y - 1.15*L.s - .27*L.s - .3*L.s, -.5);
+    L.s = Math.min(1.45, (2*st.halfH*.72)/2.2, (2*st.halfW*.72)/2.6); L.y = .08*L.s;
+    plinth.scale.set(L.s*.95, L.s, L.s*.62); plinth.position.set(0, L.y - .8*L.s - .16*L.s, -.4);
   }
   if('ResizeObserver' in window) new ResizeObserver(layout).observe($('#pStage'));
   function clearExtra(k){ if(extras[k]){ cur.g.remove(extras[k]); extras[k] = null; } }
@@ -2168,7 +2189,7 @@ function createConfigurator(){
       if(!cur) return; var J = cur.J;
       if(key==='cire'){
         var c = val==='soja' ? '#F6EFE2' : '#FAF6EE';
-        cur.waxMat.color.copy(col(c)); cur.waxMat.emissive.copy(col(c)); cur.topMat.color.copy(col(c)); cur.topMat.emissive.copy(col(c));
+        cur.waxMat.color.copy(col(c)); cur.topMat.color.copy(col(c)); cur.topMat.emissive.copy(col(c));
         if(!cur.wax.visible){ cur.wax.visible = true; if(hasGsap && !reduce){ cur.wax.scale.y = .001; gsap.to(cur.wax.scale, { y:1, duration:1.8, ease:'power2.inOut' }); } else cur.wax.scale.y = 1; }
       }
       if(key==='meche'){ setWick(cur.wicks, J, val); if(hasGsap && !reduce) cur.wicks.children.forEach(function(w){ w.scale.y = .01; gsap.to(w.scale, { y:1, duration:.8, ease:'back.out(2)' }); }); }
@@ -2238,19 +2259,19 @@ function createConfigurator(){
   var userRot=0, userT=0, vel=0, dragging=false, lastX=0, lastT=0, cv=$('#pCanvas');
   watchVisible(cv, function(){ if(wantedC){ running = true; prevT = performance.now(); requestAnimationFrame(frame); } });
   cv.addEventListener('pointerdown', function(e){ dragging=true; lastX=e.clientX; lastT=performance.now(); vel=0; cv.setPointerCapture(e.pointerId); });
-  cv.addEventListener('pointermove', function(e){ if(!dragging) return; var now=performance.now(), dx=e.clientX-lastX; userT += dx*.012; vel = dx*.012/Math.max(.016,(now-lastT)/1000); lastX=e.clientX; lastT=now; });
-  cv.addEventListener('pointerup', function(){ dragging=false; }); cv.addEventListener('pointercancel', function(){ dragging=false; });
+  cv.addEventListener('pointermove', function(e){ if(!dragging) return; var now=performance.now(), dx=e.clientX-lastX; userT += dx*.011; var iv = dx*.011/Math.max(.008,(now-lastT)/1000); vel = vel*.55 + iv*.45; lastX=e.clientX; lastT=now; });
+  cv.addEventListener('pointerup', function(){ if(performance.now() - lastT > 90) vel = 0; dragging=false; }); cv.addEventListener('pointercancel', function(){ dragging=false; });
   function frame(now){
     if(!running) return;
     if(!cv._vis){ running = false; cv._paused = true; return; }
     requestAnimationFrame(frame);
     if(LOW && !dragging && (cfN++ & 1)) return;
     var dt = Math.min(.05, (now-prevT)/1000); prevT = now; t += dt;
-    if(!dragging){ userT += vel*dt; vel *= Math.pow(.03, dt); }
-    userRot += (userT-userRot)*Math.min(1, dt*10);
+    if(!dragging){ vel = Math.max(-16, Math.min(16, vel)); userT += vel*dt; vel *= Math.pow(.2, dt); }
+    userRot += (userT-userRot)*Math.min(1, dt*(dragging ? 28 : 12));
     root.position.set(0, L.y + (reduce?0:Math.sin(t*1.1)*.05*L.s), 0);
     spin.scale.setScalar(L.s);
-    root.rotation.set(.38, 0, -.1);
+    root.rotation.set(.2, 0, -.04);
     spin.rotation.y = userRot + spinOff.v + (reduce ? 0 : Math.sin(t*.35)*.35);
     for(var i=sparks.length-1;i>=0;i--){ var p = sparks[i]; p.life += dt; p.m.position.y += p.v*dt; p.m.material.opacity = Math.max(0, .9*(1 - p.life/p.max)); if(p.life > p.max){ cur.g.remove(p.m); sparks.splice(i,1); } }
     st.r.render(scene, st.cam);
@@ -2720,8 +2741,8 @@ function setup3D(){
 var t0 = -1, introDone = false, introInstant = false, startedAt = 0;
 var seen = false; try{ seen = sessionStorage.getItem('anyae-ouverture') === '1'; }catch(e){}
 function startIntro(){
-  if(!introInstant && !reduce) document.documentElement.classList.add('hp-lock');
   if(t0 >= 0) return;
+  if(!introInstant && !reduce){ document.documentElement.classList.add('hp-lock'); setTimeout(function(){ document.documentElement.classList.remove('hp-lock'); }, 2600); }
   hp.classList.remove('pre');
   t0 = performance.now();
   if(introInstant) t0 -= 6000;
@@ -2747,10 +2768,8 @@ function intro(t){
   explore._ix = explore._iy = 0;
   if(t >= 1.65 && !introDone){ introDone = true; document.documentElement.classList.remove('hp-lock'); startScroll(); }
   // montage photo : coupes franches toutes les 2,08 s, léger zoom
-  if(t >= 1.168 && shots.length){
-    var tt = t - 1.168, n = Math.floor(tt / 2.08) % shots.length, w = (tt % 2.08) / 2.08;
-    shots.forEach(function(s, i){ s.classList.toggle('on', i === n); if(i === n) s.style.setProperty('--k', 1 + .06*w); });
-  }
+  // une seule photo, fixe (les deux autres sont déjà en haut et dans la grille)
+  if(shots.length && !shots._set){ shots._set = true; var keep = shots[shots.length - 1]; shots.forEach(function(s){ s.classList.toggle('on', s === keep); s.style.setProperty('--k', 1); }); }
   return grow;
 }
 
@@ -3193,7 +3212,20 @@ function frameFilm(box, canvas){
 function photoFilm(box, canvas){
   var IM = window.ANYAE_IMG || {}, src = IM[box.getAttribute('data-photo-film')]; if(!src) return null;
   var img = new Image(), ok = false, cx = canvas.getContext('2d'), W = 0, H = 0, D = 1;
-  img.onload = function(){ ok = true; }; img.src = src;
+  // fond d'ambiance (la même photo, très réduite = flou naturel) + photo aux bords fondus : plus de trous sur grand écran
+  var amb = document.createElement('canvas'), soft = document.createElement('canvas');
+  img.onload = function(){
+    var iw = img.naturalWidth, ih = img.naturalHeight;
+    amb.width = 48; amb.height = Math.round(48*ih/iw); var a = amb.getContext('2d'); a.drawImage(img, 0, 0, amb.width, amb.height);
+    soft.width = iw; soft.height = ih; var s = soft.getContext('2d'); s.drawImage(img, 0, 0);
+    s.globalCompositeOperation = 'destination-in';
+    var gx = s.createLinearGradient(0, 0, iw, 0); gx.addColorStop(0, 'rgba(0,0,0,0)'); gx.addColorStop(.16, '#000'); gx.addColorStop(.84, '#000'); gx.addColorStop(1, 'rgba(0,0,0,0)');
+    s.fillStyle = gx; s.fillRect(0, 0, iw, ih);
+    var gy = s.createLinearGradient(0, 0, 0, ih); gy.addColorStop(0, 'rgba(0,0,0,0)'); gy.addColorStop(.1, '#000'); gy.addColorStop(.9, '#000'); gy.addColorStop(1, 'rgba(0,0,0,0)');
+    s.fillStyle = gy; s.fillRect(0, 0, iw, ih);
+    ok = true;
+  };
+  img.src = src;
   // repères dans la photo (0..1) : centre des flammes et position des trois flammes
   var focus = [.53, .36], flames = [[.374,.278,1],[.679,.313,.9],[.607,.411,.8]];
   return {
@@ -3202,14 +3234,22 @@ function photoFilm(box, canvas){
     draw:function(t, now){
       if(!W) this.resize(); if(!ok) return;
       var iw = img.naturalWidth, ih = img.naturalHeight;
-      var fit = Math.min(W / iw, H*.94 / ih) * (W < H ? 1.25 : 1);   // la bougie entière, fin du film
+      var fit = W < H ? Math.min(W*.92 / (.79*iw), H*.8 / (.75*ih)) : H*1.02 / ih;   // la bougie entière, fin du film
       var close = Math.max(W / iw, H / ih) * 1.18;                      // près des flammes, sans perdre en netteté
       var k = smooth(clamp(t / 9.4)), e = 1 - Math.pow(1 - k, 2);
       var sc = close + (fit - close) * e;
-      var fx = focus[0] + (.5 - focus[0]) * e, fy = focus[1] + (.52 - focus[1]) * e;
+      var fx = focus[0] + (.535 - focus[0]) * e, fy = focus[1] + (.5 - focus[1]) * e;   // fin : le pot bien centré
       var dw = iw*sc, dh = ih*sc, x = W/2 - fx*dw, y = H/2 - fy*dh;
       cx.fillStyle = '#120e0b'; cx.fillRect(0, 0, W, H);
-      cx.drawImage(img, x, y, dw, dh);
+      if(dw < W*1.02 || dh < H*1.02){
+        // fond : la photo étirée en plein écran, très douce et assombrie
+        var bs = Math.max(W / amb.width, H / amb.height) * 1.08;
+        cx.imageSmoothingQuality = 'low';
+        cx.drawImage(amb, W/2 - amb.width*bs/2, H/2 - amb.height*bs/2, amb.width*bs, amb.height*bs);
+        cx.fillStyle = 'rgba(18,14,11,.55)'; cx.fillRect(0, 0, W, H);
+        cx.imageSmoothingQuality = 'high';
+        cx.drawImage(soft, x, y, dw, dh);
+      } else cx.drawImage(img, x, y, dw, dh);
       // les flammes respirent
       var tt = now / 1000;
       cx.globalCompositeOperation = 'screen';
@@ -3227,10 +3267,87 @@ function photoFilm(box, canvas){
     }
   };
 }
+
+/* ---------- Bijoux : les vraies perles de la photo se rassemblent et s'enfilent en bracelet ---------- */
+var BF = {"ring":[691.7,497.2,397.5],"W":1360,"H":1088,"b":[[305.5,425.5,60.4,1,0,127,62.5,62.5],[311.0,346.0,19.0,0,128,45,22.0,22.0],[364.5,283.5,60.4,1,174,127,63.5,62.5],[414.5,201.5,46.9,1,302,101,50.5,49.5],[496.5,156.5,57.2,1,404,121,60.5,60.5],[549.0,115.0,18.0,0,526,43,21.0,21.0],[640.5,109.5,58.4,1,570,123,61.5,60.5],[742.5,102.5,48.1,1,694,103,51.5,51.5],[828.0,133.0,58.0,1,798,123,61.0,61.0],[905.0,156.0,20.0,0,922,47,23.0,23.0],[957.5,217.5,61.3,1,970,129,63.5,63.5],[1031.5,293.5,48.2,1,1100,103,50.5,50.5],[1067.0,386.0,61.0,1,1204,129,64.0,64.0],[1094.0,456.0,20.0,0,1334,47,23.0,23.0],[1087.5,539.5,61.4,1,1382,129,63.5,63.5],[1074.5,640.5,48.5,1,1512,103,51.5,51.5],[1018.5,722.5,62.3,1,1616,131,65.5,65.5],[975.0,787.0,20.0,0,1748,47,23.0,23.0],[912.5,834.5,59.4,1,1796,125,62.5,62.5],[817.5,873.5,46.4,1,1922,99,48.5,48.5],[712.5,882.5,61.1,1,2022,129,64.5,64.5],[632.0,887.0,20.0,0,2152,47,23.0,23.0],[556.5,859.5,61.4,1,2200,129,64.5,63.5],[462.5,818.5,46.9,1,2330,101,50.5,50.5],[389.7,750.1,63.2,1,2432,133,65.7,66.1],[328.0,693.0,18.0,0,2566,43,21.0,21.0],[315.5,619.5,62.2,1,2610,131,64.5,64.5],[295.5,520.5,47.8,1,2742,103,50.5,51.5]]};
+function beadFilm(box, canvas){
+  var IM = window.ANYAE_IMG || {}; if(!IM['bf-wood'] || !IM['bf-beads']) return null;
+  var wood = new Image(), sheet = new Image(), n = 0, cx = canvas.getContext('2d'), W = 0, H = 0, D = 1;
+  wood.onload = sheet.onload = function(){ n++; }; wood.src = IM['bf-wood']; sheet.src = IM['bf-beads'];
+  var C = BF.ring, beads = BF.b.map(function(b){ return { x:b[0], y:b[1], r:b[2], big:b[3], sx:b[4], w:b[5], ox:b[6], oy:b[7] }; });
+  // ordre d'enfilage : en partant du haut, dans le sens des aiguilles d'une montre
+  beads.forEach(function(b){ b.a = (Math.atan2(b.y - C[1], b.x - C[0]) + Math.PI*2.5) % (Math.PI*2); });
+  var order = beads.slice().sort(function(p, q){ return p.a - q.a; });
+  // tas de départ : les perles versées au centre, sans trop se chevaucher
+  var seed = 7; function rnd(){ seed = (seed*16807) % 2147483647; return seed / 2147483647; }
+  var placed = [];
+  order.forEach(function(b, i){
+    var best = null, bestD = -1e9;
+    for(var k = 0; k < 80; k++){
+      var a = rnd()*Math.PI*2, d = Math.sqrt(rnd())*C[2]*.74, x = C[0] + Math.cos(a)*d, y = C[1] + Math.sin(a)*d*.9, md = 1e9;
+      placed.forEach(function(p){ md = Math.min(md, Math.hypot(p.x - x, p.y - y) - p.r - b.r); });
+      if(md > bestD){ bestD = md; best = [x, y]; } if(md > 6) break;
+    }
+    b.px = best[0]; b.py = best[1]; placed.push({ x:b.px, y:b.py, r:b.r });
+    b.t0 = 1 + i*(6.2 / order.length); b.ph = rnd()*6.28;
+    // courbe : la perle s'écarte un peu avant de venir se placer
+    var mx = (b.px + b.x)/2, my = (b.py + b.y)/2, nx = -(b.y - b.py), ny = b.x - b.px, nl = Math.hypot(nx, ny) || 1;
+    b.cx = mx + nx/nl*40*(rnd() - .5)*2; b.cy = my + ny/nl*40*(rnd() - .5)*2;
+  });
+  function eio(x){ x = clamp(x); return x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3)/2; }
+  return {
+    alive:false,
+    resize:function(){ D = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(2.2e6 / Math.max(1, canvas.clientWidth*canvas.clientHeight))); W = canvas.clientWidth*D; H = canvas.clientHeight*D; canvas.width = W; canvas.height = H; },
+    draw:function(t){
+      if(!W) this.resize(); if(n < 2) return;
+      var portrait = W < H;
+      // fond : la table en bois, plein écran, très léger recul
+      var zb = 1.12 - .08*eio(t / 10), bs = Math.max(W / wood.naturalWidth, H / wood.naturalHeight)*zb;
+      cx.drawImage(wood, (W - wood.naturalWidth*bs)/2, (H - wood.naturalHeight*bs)/2, wood.naturalWidth*bs, wood.naturalHeight*bs);
+      // le bracelet : centré, la caméra recule doucement
+      var span = 2*(C[2] + 64), base = portrait ? Math.min(W*.86, H*.5) / span : Math.min(W*.6, H*.66) / span;
+      var k = base * (1.28 - .28*eio((t - .4) / 8.2));
+      var ox = W/2 - C[0]*k, oy = H*((portrait ? .38 : .42) + (portrait ? .22 : .18)*eio((t - .5) / 6.5)) - C[1]*k;   // le tas en haut, au-dessus du texte d'accueil
+      // position de chaque perle
+      var list = beads.map(function(b){
+        var p = clamp((t - b.t0) / 1.35), e = eio(p), u = 1 - e;
+        var x = u*u*b.px + 2*u*e*b.cx + e*e*b.x, y = u*u*b.py + 2*u*e*b.cy + e*e*b.y;
+        var lift = Math.sin(Math.PI*p), click = p >= 1 ? 0 : Math.max(0, Math.sin(Math.PI*clamp((p - .82) / .18)));
+        if(p <= 0){ x += Math.sin(t*.6 + b.ph)*1.2; y += Math.cos(t*.5 + b.ph)*1.2; }
+        return { b:b, x:x, y:y, lift:lift, s:1 + .07*lift - .03*click, p:p };
+      });
+      // le fil élastique apparaît derrière les perles déjà enfilées
+      var done = order.filter(function(b){ return t >= b.t0 + 1.2; }).length;
+      if(done > 1){
+        var a0 = order[0].a, a1 = order[done - 1].a + (done === order.length ? Math.PI*2 - (order[done-1].a - a0) : 0);
+        cx.strokeStyle = 'rgba(70,52,40,.38)'; cx.lineWidth = 2.2*k; cx.beginPath();
+        cx.arc(ox + C[0]*k, oy + C[1]*k, C[2]*k, a0 - Math.PI/2, a1 - Math.PI/2); cx.stroke();
+      }
+      // ombres portées (plus longues quand la perle est soulevée)
+      list.forEach(function(q){
+        var r = q.b.r*k*q.s, sx = ox + q.x*k + r*(.14 + .25*q.lift), sy = oy + q.y*k + r*(.3 + .45*q.lift), rr = r*(1.02 + .25*q.lift);
+        var g = cx.createRadialGradient(sx, sy, rr*.15, sx, sy, rr);
+        g.addColorStop(0, 'rgba(60,38,20,' + (.42 - .2*q.lift).toFixed(3) + ')'); g.addColorStop(1, 'rgba(60,38,20,0)');
+        cx.fillStyle = g; cx.beginPath(); cx.ellipse(sx, sy, rr, rr*.82, 0, 0, Math.PI*2); cx.fill();
+      });
+      // perles : posées d'abord, celles en vol par-dessus
+      list.sort(function(a, b2){ return (a.lift > .01) - (b2.lift > .01); });
+      list.forEach(function(q){
+        var b = q.b, s = k*q.s;
+        cx.drawImage(sheet, b.sx, 0, b.w, b.w, ox + q.x*k - b.ox*s, oy + q.y*k - b.oy*s, b.w*s, b.w*s);
+      });
+      // lumière chaude et bords assombris, comme sur une photo d'atelier
+      var v = cx.createRadialGradient(W/2, H*.5, Math.min(W, H)*.35, W/2, H*.5, Math.max(W, H)*.75);
+      v.addColorStop(0, 'rgba(40,24,12,0)'); v.addColorStop(1, 'rgba(40,24,12,.38)');
+      cx.fillStyle = v; cx.fillRect(0, 0, W, H);
+    }
+  };
+}
 function setupFilm(box){
   var T3 = A.T3, canvas = $('.fcv', box), kind = box.getAttribute('data-film');
   var film = null;
   if(box.getAttribute('data-photo-film')) film = photoFilm(box, canvas);
+  else if(box.getAttribute('data-bead-film')) film = beadFilm(box, canvas);
   else if(box.getAttribute('data-frames')) film = frameFilm(box, canvas);
   if(!film && T3 && T3.has3D){ try{ film = kind === 'bijou' ? braceletFilm(T3, canvas) : candleFilm(T3, canvas); }catch(e){ film = null; } }
   var hero = $('.fhero', box), chs = $$('.fch', box).map(function(c){
@@ -3253,7 +3370,7 @@ function setupFilm(box){
         var k = Math.min(ease((tt - (c.a + n*c.st)) / .45), 1 - ease((tt - (c.b + n*.04)) / .35));
         any = Math.max(any, k);
         l.style.opacity = k;
-        if(k >= .999){ l.style.transform = ''; l.style.filter = ''; } else { l.style.transform = 'translateY(' + ((1 - k)*16) + 'px)'; l.style.filter = 'blur(' + ((1 - k)*5).toFixed(2) + 'px)'; }
+        l.style.transform = k >= .999 ? '' : 'translateY(' + ((1 - k)*16).toFixed(1) + 'px)';
       });
       if(c.haze) c.haze.style.opacity = any;
       c.el.style.visibility = any <= 0 ? 'hidden' : 'visible';
