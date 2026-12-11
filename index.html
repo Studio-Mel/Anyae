@@ -533,6 +533,9 @@ body.is-home main{position:relative}
 @media (prefers-reduced-motion: reduce){ .fhero>*{transition:none} .fcue span{animation:none} }
 .story .ph-img{border:0;background:#2a2320 center/cover no-repeat;position:relative}
 .ph-cap{position:absolute;left:14px;bottom:12px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:rgba(0,0,0,.28);padding:4px 10px;border-radius:99px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.fstage::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top,rgba(14,11,9,.72),rgba(14,11,9,0) 42%),linear-gradient(to bottom,rgba(14,11,9,.45),rgba(14,11,9,0) 26%);opacity:var(--veil,1);transition:opacity .4s}
+.film[data-film="bijou"] .fstage::after{background:linear-gradient(to top,rgba(239,230,216,.92),rgba(239,230,216,0) 44%),linear-gradient(to bottom,rgba(239,230,216,.7),rgba(239,230,216,0) 26%)}
+.fhero>*,.fch{z-index:2}
 /* ---------- Responsive ---------- */
 @media (prefers-reduced-motion: reduce){ .page-head h1,.page-head p{animation:none} }
 
@@ -740,13 +743,13 @@ body.is-home main{position:relative}
 
 <!-- ======================= BIJOUX ======================= -->
 <section class="view" data-view="bijoux" aria-labelledby="h-bijoux">
-  <div class="film" id="filmJ" data-film="bijou" aria-label="Des pierres choisies une à une, pour vous accompagner.">
+  <div class="film" id="filmJ" data-film="bijou" data-frames="films/bijou/|121|webp" aria-label="Des pierres choisies une à une, pour vous accompagner.">
     <div class="fstage">
       <canvas class="fcv" aria-hidden="true"></canvas>
       <div class="fhero">
         <p class="feb ftop">BRACELET EN PIERRES NATURELLES</p>
         <p class="fdesc">Des pierres choisies une à une,<br>pour vous accompagner.</p>
-        <div class="fcta"><a class="fbtn" href="#" data-go="shop">Découvrir les bracelets</a><a class="flink" href="#" data-go="6.6">Voir comment il naît</a></div>
+        <div class="fcta"><a class="fbtn" href="#" data-go="shop">Découvrir les bracelets</a><a class="flink" href="#" data-go="6.6">Voir de plus près</a></div>
         <div class="fcue" aria-hidden="true">DÉFILER<span></span></div>
       </div>
       <div class="fch bot" data-a="1.6" data-b="3.4"><span class="haze" aria-hidden="true"></span><p class="feb">LES PIERRES</p><h3><span class="l1">Choisies à la main,</span><span class="l2">une à une.</span></h3></div>
