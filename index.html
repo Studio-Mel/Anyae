@@ -1866,7 +1866,7 @@ function beadMat(b){
   if(b.k==='metal' || b.k==='disc') m = new T.MeshStandardMaterial({ color:col(b.c), metalness:1, roughness:.22 });
   else if(b.k==='trans') m = new T.MeshPhysicalMaterial({ color:col(b.c), roughness:.05, transparent:true, opacity:.55, clearcoat:1, envMapIntensity:2 });
   else if(b.k==='matte') m = new T.MeshStandardMaterial({ color:col(b.c), roughness:.75, map:b.c2?mottle(b.c,b.c2):null });
-  else m = new T.MeshPhysicalMaterial({ color:new T.Color(1,1,1), map:mottle(b.c, b.c2||b.c), roughness:.25, clearcoat:.8, clearcoatRoughness:.15 });
+  else m = new T.MeshPhysicalMaterial({ color:new T.Color(1,1,1), map:mottle(b.c, b.c2||b.c), roughness:.18, clearcoat:1, clearcoatRoughness:.06, envMapIntensity:1.35, sheen:0 });
   return (matCache[key] = m);
 }
 function makeBracelet(pat){
@@ -2101,6 +2101,14 @@ function createConfigurator(){
         if(!cur.wax.visible){ cur.wax.visible = true; if(hasGsap && !reduce){ cur.wax.scale.y = .001; gsap.to(cur.wax.scale, { y:1, duration:1.8, ease:'power2.inOut' }); } else cur.wax.scale.y = 1; }
       }
       if(key==='meche'){ setWick(cur.wicks, J, val); if(hasGsap && !reduce) cur.wicks.children.forEach(function(w){ w.scale.y = .01; gsap.to(w.scale, { y:1, duration:.8, ease:'back.out(2)' }); }); }
+      if(key==='meche'){
+        // la bougie s'allume dès qu'une mèche est choisie
+        if(cur.flames) cur.g.remove(cur.flames);
+        cur.flames = new T.Group(); cur.g.add(cur.flames);
+        J.wicks.forEach(function(w){ var f = makeFlame(J.wicks.length > 1 ? .8 : 1, J.wicks.length > 1 ? .5 : .9); f.position.set(w[0], J.waxT + .17, w[1]); cur.flames.add(f);
+          if(hasGsap && !reduce){ f.scale.setScalar(.001); gsap.to(f.scale, { x:1, y:1, z:1, duration:.9, delay:.5, ease:'power2.out' }); } });
+        if(cur.topMat) cur.topMat.emissiveIntensity = Math.max(cur.topMat.emissiveIntensity || 0, .22);
+      }
       if(key==='parfum'){ cur.label.draw(val); sparkle(); }
       if(key==='decoIn'){ clearExtra('decoIn'); if(val!=='aucune'){ var d = topDecor(val, J, Math.floor(Math.random()*1000)); d.position.y = J.waxT; cur.g.add(d); extras.decoIn = d; if(val!=='pierre') dropIn(d); if(val==='pierre' && hasGsap && !reduce){ var s=d.children[0], y=s.position.y; s.position.y = y+1.2; gsap.to(s.position, { y:y, duration:1.4, ease:'power2.in' }); } } }
       if(key==='decoOut'){ clearExtra('decoOut'); if(val!=='aucune'){ var o = val==='corde' ? rope(J) : ribbon(J); cur.g.add(o); extras.decoOut = o; } }
