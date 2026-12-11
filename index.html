@@ -358,8 +358,8 @@ body.is-home main{position:relative}
 
 .hp-glow{position:absolute;width:calc(620 * var(--u));aspect-ratio:1;left:50%;top:60%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(227,160,74,.55),rgba(227,160,74,.22) 45%,transparent 100%);filter:blur(calc(18 * var(--u)));pointer-events:none}
 .hp-cap{position:absolute;left:0;right:0;top:80.6%;margin:0;text-align:center;font-weight:300;font-size:max(12px,calc(13 * var(--u)));letter-spacing:.04em;color:color-mix(in srgb,var(--ink) 60%,transparent)}
-.hp-vid{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;transform-origin:0 0;will-change:transform;backface-visibility:hidden}
-.hp-vin{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0;will-change:transform;background:radial-gradient(ellipse 60% 70% at 50% 56%,#2c2017 0%,#16110e 62%,#100c0a 100%)}
+.hp-vid{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;background:#120d0a}
+.hp-vin{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:50% 55%;will-change:transform,opacity;opacity:0;background:radial-gradient(ellipse 60% 70% at 50% 56%,#2c2017 0%,#16110e 62%,#100c0a 100%)}
 .hp-poster{position:absolute;inset:0;background:#141110 center/cover no-repeat;opacity:0;transition:opacity .8s}
 .hp.no3d .hp-poster{opacity:1}
 .hp.no3d .hp-poster::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,12,11,.55),rgba(14,12,11,.15) 40%,rgba(14,12,11,.55))}
@@ -2711,23 +2711,23 @@ function startIntro(){
 function prop(el, p, v){ var c = el._pr || (el._pr = {}); if(c[p] !== v){ c[p] = v; el.style.setProperty(p, v); } }
 function intro(t){
   // t en secondes ; renvoie l'avancée de l'ouverture
-  var grow = growEase(clamp((t - 1.1) / 1.8));
-  var c = 1 - grow;
-  var bl = M.tile.l*c, bt = M.tile.t*c, sx = Math.max(.001, (W - (M.tile.l + M.tile.r)*c) / W), sy = Math.max(.001, (H - (M.tile.t + M.tile.b)*c) / H);
-  css(vid, 'transform', grow >= 1 ? 'none' : 'translate3d(' + bl.toFixed(2) + 'px,' + bt.toFixed(2) + 'px,0) scale(' + sx.toFixed(5) + ',' + sy.toFixed(5) + ')');
-  css(vin, 'transform', grow >= 1 ? 'none' : 'scale(' + (1/sx).toFixed(5) + ',' + (1/sy).toFixed(5) + ') translate3d(' + (-bl).toFixed(2) + 'px,' + (-bt).toFixed(2) + 'px,0)');
-  prop(vid, '--shade', grow.toFixed(3));
-  prop(glow, 'opacity', clamp(1 - grow*1.6).toFixed(3)); prop(cap, 'opacity', (1 - clamp((t - 1.1) / .6)).toFixed(3));
-  var np = clamp(grow*1.4).toFixed(3); prop(hp, '--navp', np); var tb = $('.top'); if(tb) prop(tb, '--navp', np);
-  var k = easeInOutCubic(clamp((t - 1.9) / 1.1));
+  // entrée plein écran : la photo sort doucement de l'ombre et se pose (plus de petite tuile)
+  var grow = 1, kf = clamp(t / 1.4), kz = easeOutCubic(clamp(t / 2.6));
+  css(vid, 'transform', 'none');
+  css(vin, 'opacity', (kf*kf*(3 - 2*kf)).toFixed(3));
+  css(vin, 'transform', kz >= 1 ? 'none' : 'scale(' + (1.07 - .07*kz).toFixed(4) + ')');
+  prop(vid, '--shade', '1');
+  prop(glow, 'opacity', '0'); prop(cap, 'opacity', '0');
+  prop(hp, '--navp', '1'); var tb = $('.top'); if(tb) prop(tb, '--navp', '1');
+  var k = 1;
   title._ix = M.titleDx*(1 - k); title._iy = M.titleDy*(1 - k);
-  var kc = easeOutCubic(clamp((t - 2.3) / .9));
+  var kc = easeOutCubic(clamp((t - .9) / 1));
   award._ix = -(award._l + award._w + 20)*(1 - kc); award._iy = 0;
   photo._ix = (portrait ? (W - photo._l + 20) : -(photo._l + photo._w + 20))*(1 - kc); photo._iy = 0;
-  var kn = easeOutCubic(clamp((t - 2.5) / .8));
+  var kn = easeOutCubic(clamp((t - .5) / 1));
   note._io = disc._io = kn; note._iy = disc._iy = 12*(1 - kn); note._ix = disc._ix = 0;
   explore._ix = explore._iy = 0;
-  if(t >= 3.3 && !introDone){ introDone = true; document.documentElement.classList.remove('hp-lock'); startScroll(); }
+  if(t >= 2.6 && !introDone){ introDone = true; document.documentElement.classList.remove('hp-lock'); startScroll(); }
   // montage photo : coupes franches toutes les 2,08 s, léger zoom
   // une seule photo, fixe (les deux autres sont déjà en haut et dans la grille)
   if(shots.length && !shots._set){ shots._set = true; var keep = shots[shots.length - 1]; shots.forEach(function(s){ s.classList.toggle('on', s === keep); s.style.setProperty('--k', 1); }); }
@@ -2764,7 +2764,7 @@ function loop(now){
   var dt = Math.min(.05, (now - (lastNow || now)) / 1000); lastNow = now;
   // si on défile pendant l'ouverture, elle se termine vite au lieu de se mélanger à la page
   if(t0 >= 0 && !introDone && window.scrollY > 2) rush = true;
-  if(t0 < 0) vt = 0; else if(vt < 0 || introInstant) vt = (now - t0) / 1000; else vt += dt * (rush ? 6 : 1);
+  if(t0 < 0) vt = 0; else if(vt < 0 || introInstant) vt = (now - t0) / 1000; else vt += dt * (rush ? 5 : 1);
   var t = vt;
   var grow = intro(t);
   var sy0 = window.scrollY; if(sSm < 0 || reduce) sSm = sy0; else { sSm += (sy0 - sSm)*(1 - Math.exp(-dt*14)); if(Math.abs(sy0 - sSm) < .25) sSm = sy0; }
