@@ -362,6 +362,8 @@ body.is-home main{position:relative}
 .hp.no3d .hp-poster{opacity:1}
 .hp.no3d .hp-poster::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,12,11,.55),rgba(14,12,11,.15) 40%,rgba(14,12,11,.55))}
 #hpCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hp-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.1s ease;pointer-events:none}
+.hp-video.on{opacity:1}
 .hp-vid::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:var(--shade,0);background:linear-gradient(90deg,rgba(14,12,11,.45),transparent 30%,transparent 62%,rgba(14,12,11,.45))}
 
 .hp-fg{position:absolute;z-index:12;color:#fff}
@@ -628,6 +630,7 @@ body.is-home main{position:relative}
     <div class="hp-vid" id="hpVid">
       <div class="hp-poster" data-img="p-allumee" role="img" aria-label="Bougie ANYAE allumée"></div>
       <canvas id="hpCanvas" aria-hidden="true"></canvas>
+      <video id="hpVideo" class="hp-video" muted playsinline preload="auto" src="films/accueil.mp4" aria-hidden="true"></video>
     </div>
     <div class="hp-fg hp-note" data-fg>
       <p class="hp-note-1">Découvrez l’univers ANYAE <span class="pill">FAIT MAIN</span></p>
@@ -671,17 +674,17 @@ body.is-home main{position:relative}
 
 <!-- ======================= BOUGIES ======================= -->
 <section class="view" data-view="bougies" aria-labelledby="h-bougies">
-  <div class="film" id="filmC" data-film="bougie" aria-label="Une bougie coulée à la main, pour ralentir le temps.">
+  <div class="film" id="filmC" data-film="bougie" data-frames="films/bougie/|121|webp" aria-label="Une bougie coulée à la main, pour ralentir le temps.">
     <div class="fstage">
       <canvas class="fcv" aria-hidden="true"></canvas>
       <div class="fhero">
         <p class="feb ftop">BOUGIE ARTISANALE · 150 G</p>
         <p class="fdesc">Une bougie coulée à la main,<br>pour ralentir le temps.</p>
-        <div class="fcta"><a class="fbtn" href="#" data-go="shop">Commander · 19,90 €</a><a class="flink" href="#" data-go="6.6">Voir comment elle s’allume</a></div>
+        <div class="fcta"><a class="fbtn" href="#" data-go="shop">Commander · 19,90 €</a><a class="flink" href="#" data-go="6.6">Voir de plus près</a></div>
         <div class="fcue" aria-hidden="true">DÉFILER<span></span></div>
       </div>
-      <div class="fch bot" data-a="1.35" data-b="3.15"><span class="haze" aria-hidden="true"></span><p class="feb">LA FLAMME</p><h3><span class="l1">Une allumette,</span><span class="l2">et tout ralentit.</span></h3></div>
-      <div class="fch" data-a="4.6" data-b="6.0"><span class="haze" aria-hidden="true"></span><p class="feb">LE SECRET</p><h3><span class="l1">Des fleurs, des coquillages,</span><span class="l2">une pierre cachée.</span></h3></div>
+      <div class="fch bot" data-a="1.35" data-b="3.15"><span class="haze" aria-hidden="true"></span><p class="feb">LA FLAMME</p><h3><span class="l1">Trois mèches,</span><span class="l2">une lumière douce.</span></h3></div>
+      <div class="fch" data-a="4.6" data-b="6.0"><span class="haze" aria-hidden="true"></span><p class="feb">LE SECRET</p><h3><span class="l1">Des pétales de rose</span><span class="l2">posés à la main.</span></h3></div>
       <div class="fch" data-a="6.45" data-b="7.95"><span class="haze" aria-hidden="true"></span><p class="feb">LE PARFUM</p><h3><span class="l1">Fragrances de Grasse,</span><span class="l2">cire végétale.</span></h3></div>
       <div class="fch" data-a="8.35" data-b="9.75"><span class="haze" aria-hidden="true"></span><p class="feb">LE MOMENT</p><h3><span class="l1">Environ 35 heures,</span><span class="l2">rien que pour vous.</span></h3><a class="fpill" href="#" data-go="shop">Choisir ma bougie</a></div>
     </div>
@@ -2612,9 +2615,14 @@ function measure(){
 /* ---------- Scène : la vraie bougie ANYAE se forme en particules, puis la photo apparaît et vit ---------- */
 var three = null;
 // flammes sur la photo (coordonnées dans l'image 1290 × 1700)
-var PHOTO = { w:1136, h:1408, cx:600, cy:740, rx:600, ry:760, flames:[[425,392,1],[771,440,.9],[690,578,.8]] };
+var PHOTO_IMG = { w:1136, h:1408, cx:600, cy:740, rx:600, ry:760, full:false, flames:[[425,392,1],[771,440,.9],[690,578,.8]] };
+// vraie vidéo de la bougie (si les fichiers du dossier films/ sont présents)
+var PHOTO_VID = { w:1280, h:720, cx:640, cy:380, rx:980, ry:560, full:true, src:'films/accueil-0.jpg', flames:[[416,277,.75],[833,320,.7],[758,491,.65]] };
+var PHOTO = PHOTO_VID;
+var hpVideo = document.getElementById('hpVideo');
 function setup3D(){
-  var T3 = A.T3, src = (window.ANYAE_IMG || {})['p-hero'];
+  var T3 = A.T3, src = hpVideo ? PHOTO_VID.src : (window.ANYAE_IMG || {})['p-hero'];
+  if(!hpVideo) PHOTO = PHOTO_IMG;
   if(!T3 || !T3.has3D || !src) return null;
   var T = T3.T, canvas = $('#hpCanvas');
   var r;
@@ -2627,6 +2635,10 @@ function setup3D(){
 
   // photo détourée en douceur (vignette ovale) pour se fondre dans le noir
   var img = new Image();
+  img.onerror = function(){
+    // pas de vidéo disponible (aperçu hors GitHub) : on revient à la photo
+    if(PHOTO === PHOTO_VID){ PHOTO = PHOTO_IMG; hpVideo = null; var v = document.getElementById('hpVideo'); if(v) v.remove(); img.src = (window.ANYAE_IMG || {})['p-hero']; }
+  };
   img.onload = function(){
     var cv = document.createElement('canvas'); cv.width = PHOTO.w; cv.height = PHOTO.h;
     var x = cv.getContext('2d'); x.drawImage(img, 0, 0, PHOTO.w, PHOTO.h);
@@ -2722,7 +2734,13 @@ function setup3D(){
       var s = 260 * d.s * f; g.scale.set(s, s*1.15, 1); g.material.opacity = .55 * fl * (.8 + .2*f);
     });
     plane.material.uniforms.uLight.value = .92 + .08*fl*(.6 + .4*Math.sin(tt*9.7)*Math.sin(tt*4.3 + 1));
+    if(hpVideo && cond >= .98 && !hpVideo._on){ showVideo(false); }
     if(t > 4.3) formDone = true;
+  }
+  function showVideo(atEnd){
+    if(!hpVideo || hpVideo._on) return; hpVideo._on = true;
+    var go = function(){ if(atEnd){ try{ hpVideo.currentTime = Math.max(0, (hpVideo.duration || 5) - .05); }catch(e){} } else { var p = hpVideo.play(); if(p && p.catch) p.catch(function(){}); } hpVideo.classList.add('on'); };
+    if(hpVideo.readyState >= 2) go(); else hpVideo.addEventListener('loadeddata', go, { once:true });
   }
   return {
     resize:resize,
@@ -2730,13 +2748,20 @@ function setup3D(){
       if(!ready) return;
       form(formDone ? 5 : t, now);
       // position : dans la tuile au chargement, puis grande au centre du héro
-      var hH = portrait ? lerp(.36*H*1.05, Math.min(.5*H, .78*W*PHOTO.h/PHOTO.w), grow) : lerp(.36*H*1.15, .8*H, grow);
-      var cy = portrait ? lerp(.6*H, .47*H, grow) : lerp(.6*H, .54*H, grow);
-      var sc = hH / PHOTO.h;
+      var hH, cy, sc;
+      if(PHOTO.full){ sc = Math.max(CW / PHOTO.w, CH / PHOTO.h); cy = CH/2; }
+      else {
+        hH = portrait ? lerp(.36*H*1.05, Math.min(.5*H, .78*W*PHOTO.h/PHOTO.w), grow) : lerp(.36*H*1.15, .8*H, grow);
+        cy = portrait ? lerp(.6*H, .47*H, grow) : lerp(.6*H, .54*H, grow);
+        sc = hH / PHOTO.h;
+      }
+      // une fois la vraie vidéo affichée, plus besoin de calculer la scène
+      if(hpVideo && hpVideo._on && hpVideo.classList.contains('shown')) return;
+      if(hpVideo && hpVideo._on && !hpVideo._t){ hpVideo._t = setTimeout(function(){ hpVideo.classList.add('shown'); }, 1200); }
       group.scale.set(sc, sc, 1); group.position.set(CW/2, -cy, 0);
       r.render(scene, cam);
     },
-    skip:function(){ formDone = true; }
+    skip:function(){ formDone = true; showVideo(true); }
   };
 }
 
@@ -3175,10 +3200,35 @@ function braceletFilm(T3, canvas){
 }
 
 /* ---------- Le moteur : défilement → temps du film → chapitres ---------- */
+/* ---------- Film tiré d'une vraie vidéo : suite d'images piochée au défilement ---------- */
+// box.dataset.frames = "dossier/|nombre|extension" (ex. "films/bougie/|96|webp")
+function frameFilm(box, canvas){
+  var spec = (box.getAttribute('data-frames') || '').split('|'); if(spec.length < 3) return null;
+  var base = spec[0], n = +spec[1], ext = spec[2], imgs = new Array(n), ready = new Array(n), cx = canvas.getContext('2d'), W = 0, H = 0, last = -1;
+  function src(i){ return base + String(i + 1).padStart(3, '0') + '.' + ext; }
+  function load(i){ if(imgs[i]) return; var im = new Image(); im.decoding = 'async'; im.onload = function(){ ready[i] = true; last = -1; }; im.src = src(i); imgs[i] = im; }
+  // d'abord une image sur huit (tout le film est vite visible), puis le reste
+  for(var k = 0; k < n; k += 8) load(k);
+  setTimeout(function(){ for(var k = 0; k < n; k++) load(k); }, 400);
+  function nearest(i){ for(var d = 0; d < n; d++){ if(ready[i - d]) return i - d; if(ready[i + d]) return i + d; } return -1; }
+  function cover(im){ var s = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth*s, h = im.naturalHeight*s; cx.drawImage(im, (W - w)/2, (H - h)/2, w, h); }
+  return {
+    resize:function(){ var d = Math.min(window.devicePixelRatio || 1, 2); W = canvas.clientWidth*d; H = canvas.clientHeight*d; canvas.width = W; canvas.height = H; last = -1; },
+    draw:function(t){
+      if(!W) this.resize();
+      var f = clamp(t / 10) * (n - 1), i = Math.floor(f), mix = f - i, a = nearest(i);
+      var sig = a + '|' + (mix*20|0);
+      if(a < 0 || sig === last) return; last = sig;
+      cover(imgs[a]);
+      if(mix > .05 && ready[i + 1] && a === i){ cx.globalAlpha = mix; cover(imgs[i + 1]); cx.globalAlpha = 1; }
+    }
+  };
+}
 function setupFilm(box){
   var T3 = A.T3, canvas = $('.fcv', box), kind = box.getAttribute('data-film');
   var film = null;
-  if(T3 && T3.has3D){ try{ film = kind === 'bijou' ? braceletFilm(T3, canvas) : candleFilm(T3, canvas); }catch(e){ film = null; } }
+  if(box.getAttribute('data-frames')) film = frameFilm(box, canvas);
+  if(!film && T3 && T3.has3D){ try{ film = kind === 'bijou' ? braceletFilm(T3, canvas) : candleFilm(T3, canvas); }catch(e){ film = null; } }
   var hero = $('.fhero', box), chs = $$('.fch', box).map(function(c){
     return { el:c, a:+c.getAttribute('data-a'), b:+c.getAttribute('data-b'), lines:$$('.feb, .l1, .l2, .fpill', c), haze:$('.haze', c), st:c.classList.contains('bot') ? .09 : .09 };
   });
