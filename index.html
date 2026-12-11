@@ -481,6 +481,53 @@ body.is-home main{position:relative}
 /* Boutons aimantés */
 .btn.mag{transition:transform .35s cubic-bezier(.2,.7,.2,1),background .3s,color .3s,box-shadow .3s}
 @media (prefers-reduced-motion: reduce){ .w>i{transform:none;transition:none} .lit .c{opacity:1} .spot{cursor:auto} }
+
+/* ---------- Film au défilement (bougies & bijoux) ---------- */
+.film{--u:min(calc(100vw / 1440),calc(100vh / 900));--ease:cubic-bezier(.22,.8,.2,1);position:relative;height:600vh;margin-top:-1px}
+.fstage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:radial-gradient(ellipse 70% 70% at 50% 55%,#2a1f17,#120e0b 70%);color:#F3E7D5}
+.film[data-film="bijou"] .fstage{background:radial-gradient(ellipse 70% 70% at 50% 55%,#efe6d8,#d9cbb5 75%);color:#2B2622}
+.fcv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.feb{margin:0;font-weight:600;text-transform:uppercase;letter-spacing:.32em;font-size:max(10px,calc(11 * var(--u)))}
+.fhero>*{position:absolute;left:0;right:0;text-align:center;opacity:0;transform:translateY(14px);transition:opacity 1s var(--ease),transform 1s var(--ease)}
+.film.on .fhero>*{opacity:1;transform:none}
+.film.ready .fhero>*{transition:none!important}
+.film.on .fdesc{transition-delay:.12s}.film.on .fcta{transition-delay:.27s}.film.on .fcue{transition-delay:.45s}
+.ftop{top:calc(110 * var(--u))}
+.fdesc{bottom:calc(128 * var(--u));margin:0;font-family:'Jost',sans-serif;font-weight:300;font-size:max(22px,calc(30 * var(--u)));letter-spacing:-.01em;line-height:1.12}
+.fcta{bottom:calc(58 * var(--u));display:flex;justify-content:center;align-items:center;gap:calc(32 * var(--u))}
+.fbtn{display:inline-flex;align-items:center;min-height:40px;height:calc(44 * var(--u));padding:0 calc(34 * var(--u));border-radius:999px;border:1px solid currentColor;background:rgba(255,255,255,.06);color:inherit;text-decoration:none;font-weight:500;font-size:max(14px,calc(16 * var(--u)));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:background .3s,color .3s}
+.fbtn:hover{background:#F3E7D5;color:#2B2622}
+.film[data-film="bijou"] .fbtn:hover{background:#2B2622;color:#fff}
+.flink{color:inherit;font-size:max(14px,calc(16 * var(--u)));text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.fcue{left:auto!important;right:calc(38 * var(--u));bottom:calc(34 * var(--u));display:flex;flex-direction:column;align-items:center;gap:8px;font-size:max(10px,calc(9.5 * var(--u)));font-weight:500;letter-spacing:.2em}
+.fcue span{width:1px;height:calc(28 * var(--u));background:currentColor;animation:cue 2.4s infinite}
+@keyframes cue{0%{transform:scaleY(0);transform-origin:top}45%{transform:scaleY(1);transform-origin:top}55%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+.fch{position:absolute;left:50%;top:calc(104 * var(--u));transform:translateX(-50%);width:min(92vw,calc(900 * var(--u)));text-align:center;isolation:isolate;visibility:hidden}
+.fch.bot{top:auto;bottom:calc(64 * var(--u))}
+.fch>*{display:block}
+.fch .feb,.fch .l1,.fch .l2,.fch .fpill{opacity:0}
+.fch h3{margin:calc(16 * var(--u)) 0 0;font-family:'Jost',sans-serif;font-weight:400;font-size:max(28px,calc(48 * var(--u)));line-height:1.04;letter-spacing:-.02em}
+.fch h3 span{display:block}
+.fch .l2{font-weight:200;opacity:.85}
+.fpill{display:inline-flex!important;width:auto;margin-top:calc(22 * var(--u));align-items:center;min-height:38px;padding:0 calc(22 * var(--u));border-radius:999px;background:#F3E7D5;color:#2B2622;text-decoration:none;font-weight:500;font-size:max(13px,calc(13.5 * var(--u)))}
+.film[data-film="bijou"] .fpill{background:#2B2622;color:#fff}
+.haze{position:absolute!important;z-index:-1;left:50%;top:calc(-70 * var(--u));bottom:calc(-74 * var(--u));width:calc(900 * var(--u));transform:translateX(-50%);background:radial-gradient(closest-side,rgba(18,14,11,.8),rgba(18,14,11,.55) 50%,rgba(18,14,11,0));-webkit-mask-image:radial-gradient(closest-side,#000 45%,transparent);mask-image:radial-gradient(closest-side,#000 45%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.film[data-film="bijou"] .haze{background:radial-gradient(closest-side,rgba(239,230,216,.75),rgba(239,230,216,.5) 50%,rgba(239,230,216,0))}
+.film+.wrap{position:relative;z-index:2;background:var(--bg)}
+.film+.wrap::before{content:"";position:absolute;left:-50vw;right:-50vw;bottom:100%;height:140px;background:linear-gradient(to bottom,transparent,var(--bg));pointer-events:none}
+@media (max-width:820px),(max-aspect-ratio:1/1){
+  .film{--u:calc(100vw / 820);height:520vh}
+  .ftop{top:max(84px,calc(150 * var(--u)))}
+  .fdesc{bottom:max(150px,calc(240 * var(--u)));font-size:max(22px,calc(46 * var(--u)))}
+  .fcta{flex-direction:column;gap:14px;bottom:max(40px,calc(90 * var(--u)))}
+  .fbtn{height:44px}
+  .fcue{display:none}
+  .fch{top:max(90px,calc(160 * var(--u)));width:94vw}
+  .fch.bot{bottom:max(56px,calc(110 * var(--u)))}
+  .fch h3{font-size:max(30px,calc(64 * var(--u)))}
+  .haze{width:min(118vw,980px);top:-48px;bottom:-52px}
+}
+@media (prefers-reduced-motion: reduce){ .fhero>*{transition:none} .fcue span{animation:none} }
 /* ---------- Responsive ---------- */
 @media (prefers-reduced-motion: reduce){ .page-head h1,.page-head p{animation:none} }
 
@@ -621,6 +668,21 @@ body.is-home main{position:relative}
 
 <!-- ======================= BOUGIES ======================= -->
 <section class="view" data-view="bougies" aria-labelledby="h-bougies">
+  <div class="film" id="filmC" data-film="bougie" aria-label="Une bougie coulée à la main, pour ralentir le temps.">
+    <div class="fstage">
+      <canvas class="fcv" aria-hidden="true"></canvas>
+      <div class="fhero">
+        <p class="feb ftop">BOUGIE ARTISANALE · 150 G</p>
+        <p class="fdesc">Une bougie coulée à la main,<br>pour ralentir le temps.</p>
+        <div class="fcta"><a class="fbtn" href="#" data-go="shop">Commander · 19,90 €</a><a class="flink" href="#" data-go="6.6">Voir comment elle s’allume</a></div>
+        <div class="fcue" aria-hidden="true">DÉFILER<span></span></div>
+      </div>
+      <div class="fch bot" data-a="1.35" data-b="3.15"><span class="haze" aria-hidden="true"></span><p class="feb">LA FLAMME</p><h3><span class="l1">Une allumette,</span><span class="l2">et tout ralentit.</span></h3></div>
+      <div class="fch" data-a="4.6" data-b="6.0"><span class="haze" aria-hidden="true"></span><p class="feb">LE SECRET</p><h3><span class="l1">Des fleurs, des coquillages,</span><span class="l2">une pierre cachée.</span></h3></div>
+      <div class="fch" data-a="6.45" data-b="7.95"><span class="haze" aria-hidden="true"></span><p class="feb">LE PARFUM</p><h3><span class="l1">Fragrances de Grasse,</span><span class="l2">cire végétale.</span></h3></div>
+      <div class="fch" data-a="8.35" data-b="9.75"><span class="haze" aria-hidden="true"></span><p class="feb">LE MOMENT</p><h3><span class="l1">Environ 35 heures,</span><span class="l2">rien que pour vous.</span></h3><a class="fpill" href="#" data-go="shop">Choisir ma bougie</a></div>
+    </div>
+  </div>
   <div class="wrap">
     <div class="page-head">
       <h1 id="h-bougies">Nos bougies</h1>
@@ -672,6 +734,21 @@ body.is-home main{position:relative}
 
 <!-- ======================= BIJOUX ======================= -->
 <section class="view" data-view="bijoux" aria-labelledby="h-bijoux">
+  <div class="film" id="filmJ" data-film="bijou" aria-label="Des pierres choisies une à une, pour vous accompagner.">
+    <div class="fstage">
+      <canvas class="fcv" aria-hidden="true"></canvas>
+      <div class="fhero">
+        <p class="feb ftop">BRACELET EN PIERRES NATURELLES</p>
+        <p class="fdesc">Des pierres choisies une à une,<br>pour vous accompagner.</p>
+        <div class="fcta"><a class="fbtn" href="#" data-go="shop">Découvrir les bracelets</a><a class="flink" href="#" data-go="6.6">Voir comment il naît</a></div>
+        <div class="fcue" aria-hidden="true">DÉFILER<span></span></div>
+      </div>
+      <div class="fch bot" data-a="1.6" data-b="3.4"><span class="haze" aria-hidden="true"></span><p class="feb">LES PIERRES</p><h3><span class="l1">Choisies à la main,</span><span class="l2">une à une.</span></h3></div>
+      <div class="fch" data-a="4.6" data-b="6.2"><span class="haze" aria-hidden="true"></span><p class="feb">LE GESTE</p><h3><span class="l1">Enfilées à l’atelier,</span><span class="l2">perle après perle.</span></h3></div>
+      <div class="fch" data-a="6.6" data-b="8.0"><span class="haze" aria-hidden="true"></span><p class="feb">L’INTENTION</p><h3><span class="l1">Chaque bracelet</span><span class="l2">porte une intention.</span></h3></div>
+      <div class="fch" data-a="8.35" data-b="9.75"><span class="haze" aria-hidden="true"></span><p class="feb">À VOUS</p><h3><span class="l1">Trouvez celui</span><span class="l2">qui vous ressemble.</span></h3><a class="fpill" href="#" data-go="shop">Voir les bracelets</a></div>
+    </div>
+  </div>
   <div class="wrap">
     <div class="page-head">
       <h1 id="h-bijoux">Nos bijoux</h1>
@@ -2098,7 +2175,7 @@ function createConfigurator(){
 }
 
 /* ---------- Outils 3D partagés avec l'accueil ---------- */
-A.T3 = { T:T, has3D:has3D, buildJar:buildJar, makeStage:makeStage, makeFlame:makeFlame, col:col, M:M, fontsReady:fontsReady, JAR:JAR };
+A.T3 = { T:T, has3D:has3D, buildJar:buildJar, makeStage:makeStage, makeFlame:makeFlame, makeBracelet:makeBracelet, makePlinth:makePlinth, col:col, M:M, fontsReady:fontsReady, JAR:JAR };
 
 /* =====================================================================
    BRANCHEMENT SUR LES VUES
@@ -2919,6 +2996,226 @@ if(!reduce && window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)'
     b.classList.add('mag'); b.style.transform = 'translate(' + (dx*.18).toFixed(1) + 'px,' + (dy*.28).toFixed(1) + 'px)';
   }, { passive:true });
 }
+})();
+
+</script>
+<script>
+/* =====================================================================
+   FILMS AU DÉFILEMENT (« Nos bougies » et « Nos bijoux »)
+   Un film de 10 secondes, piloté par le défilement : en descendant il
+   avance, en remontant il recule. Quatre chapitres apparaissent à des
+   instants fixes, puis la page produit monte par-dessus.
+   Le film est calculé en 3D en attendant les vraies vidéos du shooting :
+   il suffira de remplacer drawFrame(t) par l'image de la vidéo à l'instant t.
+   ===================================================================== */
+(function(){
+'use strict';
+var A = window.ANYAE; if(!A) return;
+var $ = A.$, $$ = A.$$, reduce = A.reduce;
+function clamp(v, a, b){ return Math.max(a==null?0:a, Math.min(b==null?1:b, v)); }
+function lerp(a, b, t){ return a + (b - a)*t; }
+function ease(x){ x = clamp(x); return 1 - Math.pow(1 - x, 3); }
+function smooth(x){ x = clamp(x); return x*x*(3 - 2*x); }
+function rng(seed){ return function(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+/* ---------- Caméra par images clés ---------- */
+function camAt(keys, t){
+  // keys : [[temps, [px,py,pz], [cx,cy,cz]], …] ; transitions adoucies
+  if(t <= keys[0][0]) return keys[0];
+  for(var i = 0; i < keys.length - 1; i++){
+    var a = keys[i], b = keys[i+1];
+    if(t <= b[0]){ var k = smooth((t - a[0]) / (b[0] - a[0])); return [t, a[1].map(function(v, j){ return lerp(v, b[1][j], k); }), a[2].map(function(v, j){ return lerp(v, b[2][j], k); })]; }
+  }
+  return keys[keys.length - 1];
+}
+function stage(T, canvas, dark){
+  var r = new T.WebGLRenderer({ canvas:canvas, antialias:true, alpha:true, powerPreference:'high-performance' });
+  r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  r.outputEncoding = T.sRGBEncoding; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = dark ? 1 : 1.05;
+  r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; r.setClearColor(0, 0);
+  var scene = new T.Scene(), cam = new T.PerspectiveCamera(32, 1, .05, 60);
+  // reflets doux
+  var env = new T.Scene(), sg = new T.SphereGeometry(10, 24, 12);
+  env.add(new T.Mesh(sg, new T.MeshBasicMaterial({ color:dark ? 0x2a1e15 : 0xf2e8da, side:T.BackSide })));
+  var pl = new T.Mesh(new T.PlaneGeometry(6, 4), new T.MeshBasicMaterial({ color:new T.Color(1, .93, .85).multiplyScalar(dark ? 1.4 : 4), side:T.DoubleSide })); pl.position.set(-5, 4, 4); pl.lookAt(0, 0, 0); env.add(pl);
+  var pm = new T.PMREMGenerator(r); scene.environment = pm.fromScene(env, .04).texture; pm.dispose();
+  return { r:r, scene:scene, cam:cam, resize:function(){ var w = canvas.clientWidth, h = canvas.clientHeight; if(!w || !h) return; r.setSize(w, h, false); cam.aspect = w/h; cam.updateProjectionMatrix(); } };
+}
+// en portrait, la caméra recule pour garder le sujet entier dans l'image
+function fit(cam, c){
+  var k = cam.aspect < 1 ? Math.pow(1 / cam.aspect, .75) : 1;
+  cam.position.set(c[2][0] + (c[1][0] - c[2][0])*k, c[2][1] + (c[1][1] - c[2][1])*k, c[2][2] + (c[1][2] - c[2][2])*k);
+  cam.lookAt(c[2][0], c[2][1], c[2][2]);
+}
+function fadeTex(T){ var c = document.createElement('canvas'); c.width = c.height = 256; var x = c.getContext('2d'); var g = x.createRadialGradient(128,128,0,128,128,128); g.addColorStop(0,'#fff'); g.addColorStop(.45,'#999'); g.addColorStop(1,'#000'); x.fillStyle = g; x.fillRect(0,0,256,256); return new T.CanvasTexture(c); }
+
+/* ---------- Film 1 : la bougie ---------- */
+function candleFilm(T3, canvas){
+  var T = T3.T, col = T3.col, S = stage(T, canvas, true), scene = S.scene;
+  scene.add(new T.HemisphereLight(col('#ffe9cf'), col('#2a1d14'), .22));
+  var key = new T.DirectionalLight(col('#ffe2c0'), .35); key.position.set(-3, 5, 4); scene.add(key);
+  // table en bois sombre
+  var wood = (function(){ var c = document.createElement('canvas'); c.width = 1024; c.height = 1024; var x = c.getContext('2d'); x.fillStyle = '#2a1c13'; x.fillRect(0,0,1024,1024); var rr = rng(5); for(var i = 0; i < 260; i++){ x.strokeStyle = 'rgba(' + (rr() < .5 ? '70,46,30' : '20,13,8') + ',' + (.08 + rr()*.18) + ')'; x.lineWidth = 1 + rr()*4; x.beginPath(); var y = rr()*1024; x.moveTo(0, y); for(var k = 0; k <= 8; k++) x.lineTo(k*128, y + Math.sin(k*.9 + i)*6 + (rr() - .5)*6); x.stroke(); } var t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(2, 2); return t; })();
+  var floor = new T.Mesh(new T.CircleGeometry(7, 64), new T.MeshStandardMaterial({ map:wood, roughness:.55, alphaMap:fadeTex(T), transparent:true, depthWrite:false }));
+  floor.rotation.x = -Math.PI/2; floor.position.y = -.8; floor.receiveShadow = true; scene.add(floor);
+  var c0 = A.CANDLES[0] || {}, topTex = null, src = c0.imgData || (A.IMG && A.IMG[c0.img]);
+  if(src){ topTex = new T.TextureLoader().load(src); topTex.encoding = T.sRGBEncoding; topTex.anisotropy = 8; }
+  var jar = T3.buildJar('bocal', { wax:'#F2EADC', topTex:topTex, wick:'bois', labelText:c0.name || 'Linge propre' });
+  jar.g.traverse(function(o){ if(o.isMesh){ o.castShadow = true; if(o.material && o.material.isMeshPhysicalMaterial) o.material.envMapIntensity = .5; } });
+  if(jar.waxMat) jar.waxMat.emissiveIntensity = .03;
+  var topBase = jar.topMat.emissiveIntensity || 0;
+  scene.add(jar.g);
+  var flame = T3.makeFlame(1, 1.8); flame.position.y = jar.J.waxT + .17; scene.add(flame);
+  // pétales et fleurs séchées éparpillés sur la table
+  var rr = rng(11), cols = ['#7E4152','#9A6672','#A88C55','#6A5482','#B8AA95'];
+  for(var i = 0; i < 14; i++){
+    var a = rr()*Math.PI*2, d = 1.15 + rr()*1.9, m = new T.Mesh(new T.SphereGeometry(1, 10, 6), new T.MeshStandardMaterial({ color:col(cols[i % cols.length]), roughness:.85 }));
+    m.scale.set(.05 + rr()*.05, .008, .035 + rr()*.03); m.position.set(Math.cos(a)*d, -.795, Math.sin(a)*d); m.rotation.y = rr()*6; m.receiveShadow = true; scene.add(m);
+  }
+  // l'allumette
+  var match = new T.Group();
+  var stick = new T.Mesh(new T.BoxGeometry(.9, .032, .032), new T.MeshStandardMaterial({ color:col('#d9b98a'), roughness:.8 })); stick.position.x = .45; match.add(stick);
+  var head = new T.Mesh(new T.SphereGeometry(.035, 12, 8), new T.MeshStandardMaterial({ color:col('#6b1f16'), roughness:.6 })); head.scale.set(1.3, 1, 1); match.add(head);
+  var mflame = T3.makeFlame(.7, .9); mflame.position.set(-.02, .03, 0); match.add(mflame);
+  match.rotation.z = -.35; scene.add(match);
+  var CAM = [
+    [0, [3.4, 1.7, 6.4], [0, -.05, 0]],
+    [2.0, [2.9, 1.45, 5.4], [0, .1, 0]],
+    [3.8, [2.4, 1.35, 4.3], [0, .3, 0]],
+    [5.0, [.02, 3.7, .55], [0, .3, 0]],
+    [6.6, [.02, 3.1, .45], [0, .3, 0]],
+    [7.6, [1.0, .95, 2.3], [0, .55, 0]],
+    [10, [.62, .78, 1.6], [0, .6, 0]]
+  ];
+  return {
+    resize:S.resize,
+    draw:function(t, now){
+      var c = camAt(CAM, t); fit(S.cam, c);
+      // l'allumette entre, s'enflamme, allume la mèche, repart
+      var mIn = smooth((t - 1.5) / 1.0), mOut = smooth((t - 3.3) / .8);
+      var tip = new T.Vector3(.03, jar.J.waxT + .2, 0);
+      match.position.set(tip.x + lerp(2.2, 0, mIn) + mOut*2.4, tip.y + lerp(.9, .02, mIn) + mOut*.6, tip.z + lerp(1.2, .05, mIn));
+      match.visible = t > 1.2 && t < 4.4;
+      var strike = clamp((t - 1.9) / .25); mflame.visible = strike > 0; mflame.scale.setScalar(Math.max(.001, ease(strike)));
+      var lit = ease((t - 2.75) / .5);
+      flame.visible = lit > 0; flame.scale.setScalar(Math.max(.001, lit));
+      jar.topMat.emissiveIntensity = topBase*.4 + .12*lit;
+      jar.g.rotation.y = -.6 + t*.05;
+      S.r.render(scene, S.cam);
+    }
+  };
+}
+
+/* ---------- Film 2 : le bracelet ---------- */
+function braceletFilm(T3, canvas){
+  var T = T3.T, col = T3.col, S = stage(T, canvas, false), scene = S.scene;
+  scene.add(new T.HemisphereLight(col('#fff6ea'), col('#b89572'), .7));
+  var key = new T.DirectionalLight(col('#fff0dc'), 1.4); key.position.set(3, 6, 4); key.castShadow = true; key.shadow.mapSize.set(1024, 1024);
+  var sc = key.shadow.camera; sc.left = -3; sc.right = 3; sc.top = 3; sc.bottom = -3; key.shadow.bias = -.0006; scene.add(key);
+  var plinth = T3.makePlinth('wood'); plinth.scale.set(1.4, 1, 1.4); scene.add(plinth);
+  var top = plinth.userData.top;
+  var j = A.BIJOUX.filter(function(b){ return b.id === 'calme-courage'; })[0] || A.BIJOUX.filter(function(b){ return b.pat; })[0];
+  var br = T3.makeBracelet(j.pat), beads = br.children.slice();
+  var holder = new T.Group(); scene.add(holder); holder.add(br);
+  var maxR = 0; beads.forEach(function(b){ maxR = Math.max(maxR, b.scale.y || .1); });
+  holder.position.y = top + maxR;
+  var rr = rng(7);
+  beads.forEach(function(b, i){
+    b.userData.to = b.position.clone(); b.userData.rot = b.rotation.clone();
+    var a = rr()*Math.PI*2, d = Math.sqrt(rr())*.75;
+    b.userData.from = new T.Vector3(-.15 + Math.cos(a)*d, 0, .25 + Math.sin(a)*d*.8);
+    b.userData.s = 2.1 + (i / beads.length)*2.7;
+  });
+  var thread = new T.Mesh(new T.TorusGeometry(1, .006, 6, 120), new T.MeshStandardMaterial({ color:col('#e8e2d8'), roughness:.4, transparent:true, opacity:0 }));
+  thread.rotation.x = Math.PI/2; br.add(thread);
+  var CAM = [
+    [0, [0, 3.6, 4.3], [0, .15, 0]],
+    [2.2, [.6, 3.3, 4.0], [0, .2, 0]],
+    [5.0, [2.6, 2.4, 3.2], [0, .3, 0]],
+    [7.0, [1.9, 1.7, 3.5], [0, .7, 0]],
+    [10, [1.0, 1.6, 3.2], [0, .85, 0]]
+  ];
+  return {
+    resize:S.resize,
+    draw:function(t, now){
+      var c = camAt(CAM, t); fit(S.cam, c);
+      beads.forEach(function(b){
+        var u = b.userData, k = ease((t - u.s) / .6);
+        b.position.lerpVectors(u.from, u.to, k); b.position.y += Math.sin(Math.PI*k)*.55;
+        b.rotation.set(u.rot.x + (1 - k)*2, u.rot.y, u.rot.z);
+      });
+      thread.material.opacity = clamp((t - 4.4) / .6)*.9;
+      // le bracelet terminé se lève et tourne doucement
+      var up = smooth((t - 6.2) / 1.6);
+      holder.position.y = top + maxR + up*.75;
+      br.rotation.x = up*1.05; holder.rotation.y = up*(t - 6.2)*.35;
+      S.r.render(scene, S.cam);
+    }
+  };
+}
+
+/* ---------- Le moteur : défilement → temps du film → chapitres ---------- */
+function setupFilm(box){
+  var T3 = A.T3, canvas = $('.fcv', box), kind = box.getAttribute('data-film');
+  var film = null;
+  if(T3 && T3.has3D){ try{ film = kind === 'bijou' ? braceletFilm(T3, canvas) : candleFilm(T3, canvas); }catch(e){ film = null; } }
+  var hero = $('.fhero', box), chs = $$('.fch', box).map(function(c){
+    return { el:c, a:+c.getAttribute('data-a'), b:+c.getAttribute('data-b'), lines:$$('.feb, .l1, .l2, .fpill', c), haze:$('.haze', c), st:c.classList.contains('bot') ? .09 : .09 };
+  });
+  var heroEls = Array.prototype.slice.call(hero.children);
+  var t = 0, running = false, raf = 0, last = 0, visible = false;
+  function target(){
+    var r = box.getBoundingClientRect(), span = Math.max(1, r.height - innerHeight);
+    var p = clamp(-r.top / span);
+    return 10*clamp((p - .015) / .97);
+  }
+  function timeToY(tt){ var r = box.getBoundingClientRect(), top = r.top + scrollY, span = r.height - innerHeight; return top + (.015 + .97*(tt/10))*span; }
+  function copy(tt){
+    var h = 1 - ease((tt - .2) / .6);
+    heroEls.forEach(function(e){ if(box.classList.contains('on')){ e.style.opacity = h; e.style.transform = 'translateY(' + ((1 - h)*-14) + 'px)'; } e.style.visibility = h <= 0 ? 'hidden' : ''; });
+    chs.forEach(function(c){
+      var any = 0;
+      c.lines.forEach(function(l, n){
+        var k = Math.min(ease((tt - (c.a + n*c.st)) / .45), 1 - ease((tt - (c.b + n*.04)) / .35));
+        any = Math.max(any, k);
+        l.style.opacity = k;
+        if(k >= .999){ l.style.transform = ''; l.style.filter = ''; } else { l.style.transform = 'translateY(' + ((1 - k)*16) + 'px)'; l.style.filter = 'blur(' + ((1 - k)*5).toFixed(2) + 'px)'; }
+      });
+      if(c.haze) c.haze.style.opacity = any;
+      c.el.style.visibility = any <= 0 ? 'hidden' : 'visible';
+    });
+  }
+  function release(){
+    var r = box.getBoundingClientRect(), out = clamp((innerHeight - r.bottom) / innerHeight), k = ease(out);
+    var st = $('.fstage', box); st.style.transform = k > 0 ? 'translateY(' + (k*18) + '%)' : '';
+    canvas.style.filter = k > 0 ? 'blur(' + (k*10).toFixed(1) + 'px)' : '';
+  }
+  function frame(now){
+    if(!running) return; raf = requestAnimationFrame(frame);
+    var dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
+    var tt = target();
+    if(reduce) t = tt; else { t += (tt - t)*(1 - Math.exp(-dt*5.5)); if(Math.abs(tt - t) < .002) t = tt; }
+    copy(t); release();
+    if(film) film.draw(t, now);
+  }
+  function start(){ if(running) return; running = true; last = 0; if(film) film.resize(); raf = requestAnimationFrame(frame); }
+  function stop(){ running = false; cancelAnimationFrame(raf); }
+  if('IntersectionObserver' in window) new IntersectionObserver(function(es){ visible = es[0].isIntersecting; if(visible) start(); else stop(); }).observe(box);
+  addEventListener('resize', function(){ if(film) film.resize(); });
+  // apparition des textes d'accroche (une seule fois)
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){ box.classList.add('on'); setTimeout(function(){ box.classList.add('ready'); }, 1700); }); });
+  // liens : aller à un instant du film, ou à la page produit
+  $$('[data-go]', box).forEach(function(a){
+    a.addEventListener('click', function(e){
+      e.preventDefault();
+      var g = a.getAttribute('data-go'), y;
+      if(g === 'shop'){ var next = box.nextElementSibling; y = next ? next.getBoundingClientRect().top + scrollY - 70 : 0; }
+      else y = timeToY(parseFloat(g));
+      window.scrollTo({ top:y, behavior:reduce ? 'auto' : 'smooth' });
+    });
+  });
+}
+$$('.film').forEach(setupFilm);
 })();
 
 </script>
