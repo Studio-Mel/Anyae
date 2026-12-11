@@ -7,7 +7,7 @@
 <meta name="description" content="ANYAE : bougies artisanales en cire végétale et parfums de Grasse, bougies personnalisées et bijoux en pierres, à Belmont-d’Azergues.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500&family=Caveat:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@100;200;300;400;500;600&family=Caveat:wght@500&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#F6F0E7; --bg2:#EFE5D6; --card:#FBF8F3; --ink:#36271D; --soft:#5E4838; --mute:#76604F;
@@ -330,6 +330,130 @@ textarea.a-in{resize:vertical;line-height:1.5}
 #aTabs::-webkit-scrollbar{display:none}
 #aTabs .tab{flex:0 0 auto}
 
+
+/* =====================================================================
+   ACCUEIL « FORMING OBJECT » : chargement → héro → panneau → grille
+   ===================================================================== */
+.hp{--u:min(calc(100vw / 1440),calc(100vh / 900));--amber:#E3A04A;position:fixed;inset:0;overflow:hidden;background:var(--bg);z-index:1}
+.hp-spacer{height:191vh}
+.view[data-view="accueil"].on{animation:none}
+body.is-home .top{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);background:transparent;border-bottom-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;z-index:40;transition:background .4s,border-color .4s}
+body.is-home::before{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+body.is-home .top .brand,body.is-home .top .brand span{color:color-mix(in srgb,#fff calc(var(--navp,0) * 100%),var(--ink))}
+body.is-home .top .wrap::after{content:"";position:absolute;left:clamp(18px,4vw,40px);right:clamp(18px,4vw,40px);bottom:0;height:1px;background:currentColor;opacity:.4}
+body.is-home .top .wrap{position:relative;color:color-mix(in srgb,#fff calc(var(--navp,0) * 100%),var(--ink))}
+body.is-home .burger{background:transparent;border-color:currentColor;color:inherit}
+body.is-home.hp-solid .top{background:var(--header-bg);border-bottom-color:color-mix(in srgb,var(--line) 60%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+body.is-home.hp-solid .top .wrap{color:var(--ink)}
+body.is-home.hp-solid .top .brand,body.is-home.hp-solid .top .brand span{color:var(--ink)}
+body.is-home.hp-solid .top .wrap::after{display:none}
+@media (min-width:861px){
+  body.is-home .menu a{color:inherit;text-transform:uppercase;font-weight:500;font-size:12.5px;letter-spacing:.06em}
+  body.is-home .menu a[aria-current="page"]{border-color:transparent}
+}
+body.is-home footer{position:relative;z-index:35}
+body.is-home main{position:relative}
+
+.hp-glow{position:absolute;width:calc(620 * var(--u));aspect-ratio:1;left:50%;top:60%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(227,160,74,.55),rgba(227,160,74,.22) 45%,transparent 100%);filter:blur(calc(18 * var(--u)));pointer-events:none}
+.hp-cap{position:absolute;left:0;right:0;top:80.6%;margin:0;text-align:center;font-weight:300;font-size:max(12px,calc(13 * var(--u)));letter-spacing:.04em;color:color-mix(in srgb,var(--ink) 60%,transparent)}
+.hp-vid{position:absolute;inset:0;background:radial-gradient(ellipse 60% 70% at 50% 56%,#2c2017 0%,#16110e 62%,#100c0a 100%);clip-path:inset(var(--ct,0) var(--cr,0) var(--cb,0) var(--cl,0) round var(--cr0,0px))}
+.hp-poster{position:absolute;inset:0;background:#141110 center/cover no-repeat;opacity:0;transition:opacity .8s}
+.hp.no3d .hp-poster{opacity:1}
+.hp.no3d .hp-poster::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,12,11,.55),rgba(14,12,11,.15) 40%,rgba(14,12,11,.55))}
+#hpCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hp-vid::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:var(--shade,0);background:linear-gradient(90deg,rgba(14,12,11,.45),transparent 30%,transparent 62%,rgba(14,12,11,.45))}
+
+.hp-fg{position:absolute;z-index:12;color:#fff}
+.hp.pre .hp-note,.hp.pre .hp-award,.hp.pre .hp-photo,.hp.pre .hp-disc{opacity:0}
+.hp-note{left:2.2%;top:12.9%;z-index:11}
+.hp-note p{margin:0}
+.hp-note-1{font-weight:500;font-size:max(12px,calc(13.5 * var(--u)))}
+.pill{display:inline-block;margin-left:calc(10 * var(--u));padding:calc(3 * var(--u)) calc(12 * var(--u));border:1px solid var(--amber);border-radius:99px;font-size:max(11px,calc(12 * var(--u)));letter-spacing:.08em}
+.hp-note-2{margin-top:calc(10 * var(--u))!important;max-width:calc(330 * var(--u));font-size:max(12px,calc(13 * var(--u)));line-height:1.45;opacity:.8}
+.hp-award{left:2.3%;top:28.6%;width:22%;height:24.6%;box-sizing:border-box;border:1px solid rgba(227,160,74,.75);border-radius:calc(16 * var(--u));padding:calc(20 * var(--u)) calc(14 * var(--u)) 0;display:flex;flex-direction:column;align-items:center;text-align:center;text-decoration:none;z-index:11;transition:background .4s}
+.hp-award:hover{background:rgba(227,160,74,.08)}
+.hp-award-row{display:flex;align-items:center;gap:calc(10 * var(--u))}
+.laurel{width:calc(46 * var(--u));height:calc(62 * var(--u));color:var(--bg)}
+.laurel.flip{transform:scaleX(-1)}
+.hp-award-mid{display:flex;flex-direction:column;align-items:center}
+.hp-award-mid small{font-size:max(11px,calc(9.5 * var(--u)));letter-spacing:.2em;color:var(--amber);font-weight:500}
+.hp-award-mid b{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:calc(34 * var(--u));letter-spacing:.12em;line-height:1.1}
+.hp-award-t{margin-top:calc(14 * var(--u));font-weight:300;font-size:max(14px,calc(22 * var(--u)))}
+.hp-award-p{margin-top:calc(6 * var(--u));font-size:max(11px,calc(12.5 * var(--u)));line-height:1.45;opacity:.8}
+.hp-award-a svg{width:calc(36 * var(--u));min-width:24px;height:12px;margin-top:calc(12 * var(--u))}
+.hp-photo{left:2.3%;top:55.6%;width:22%;height:31.8%;border-radius:calc(14 * var(--u));overflow:hidden;background:#2a2320;z-index:11}
+.hp-photo .ph{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transform:scale(var(--k,1))}
+.hp-photo .ph.on{opacity:1}
+
+.hp-title{left:69.1%;top:35.2%;color:color-mix(in srgb,#fff calc(var(--navp) * 100%),var(--ink))}
+.hp-title h1{margin:0;font-family:'Jost',sans-serif;font-weight:100;font-size:calc(112 * var(--u));line-height:.82;letter-spacing:.04em}
+.hp-title p{margin:calc(28 * var(--u)) 0 0;width:calc(390 * var(--u));font-weight:400;font-size:max(12px,calc(16.5 * var(--u)));line-height:1.6}
+.hp-disc{left:69.1%;top:62.4%;display:inline-flex;align-items:center;gap:calc(16 * var(--u));min-height:24px;font-weight:500;font-size:max(12px,calc(15 * var(--u)));letter-spacing:.32em;text-decoration:none}
+.hp-disc svg,.hp-p-disc svg{width:calc(34 * var(--u));min-width:22px;height:12px}
+.hp-explore{left:50%;top:94.3%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:calc(10 * var(--u));font-weight:500;font-size:max(11px,calc(13 * var(--u)));letter-spacing:.24em;color:color-mix(in srgb,#fff calc(var(--navp) * 100%),var(--ink))}
+.hp-explore span{width:1px;height:calc(40 * var(--u));background:currentColor;opacity:.7}
+
+.hp-panel{position:absolute;left:0;right:0;top:0;height:91vh;z-index:30;background:var(--bg);border-radius:calc(28 * var(--u)) calc(28 * var(--u)) 0 0;transform:translateY(100vh);will-change:transform;color:var(--ink)}
+.hp-p-title{position:absolute;left:0;top:0;margin:0;transform-origin:0 0;font-family:'Jost',sans-serif;font-size:calc(104 * var(--u));line-height:.82;white-space:nowrap;letter-spacing:.005em}
+.hp-p-title span{font-weight:100}
+.hp-p-title b{font-weight:600}
+.hp-p-copy{position:absolute;left:0;top:0;margin:0;width:calc(430 * var(--u));font-size:max(13px,calc(14.5 * var(--u)));line-height:1.55;color:color-mix(in srgb,var(--ink) 82%,transparent)}
+.hp-p-copy.c1{text-align:center}
+.hp-p-disc{position:absolute;left:0;top:0;display:flex;flex-wrap:wrap;gap:calc(8 * var(--u)) calc(26 * var(--u))}
+.hp-p-disc a{display:inline-flex;align-items:center;gap:calc(10 * var(--u));min-height:28px;text-decoration:none;color:var(--ink);font-weight:500;font-size:max(11px,calc(12.5 * var(--u)));letter-spacing:.22em}
+.hp-p-disc a:hover svg{transform:translateX(4px)}
+.hp-p-disc svg{transition:transform .3s}
+.hp-tile{position:absolute;display:block;overflow:hidden;border-radius:calc(14 * var(--u));box-shadow:0 calc(10 * var(--u)) calc(30 * var(--u)) rgba(26,20,12,.18);background:#2a2320}
+.hp-tile .ph{position:absolute;inset:-2%;background:center/cover no-repeat;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.hp-tile:hover .ph{transform:scale(1.04)}
+.hp-tile .ico,.hp-card .plus{position:absolute;top:calc(14 * var(--u));right:calc(14 * var(--u));width:max(24px,calc(26 * var(--u)));aspect-ratio:1;border-radius:50%;border:1px solid #fff;color:#fff;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.12)}
+.hp-tile .ico svg,.hp-card .plus svg{width:60%;height:60%}
+.hp-card{position:absolute;display:block;box-sizing:border-box;overflow:hidden;background:#221d18;color:#f3e7d5;border-radius:calc(14 * var(--u));padding:calc(30 * var(--u));text-decoration:none}
+.hp-card .plus{border-color:#f3e7d5;color:#f3e7d5;background:none}
+.hp-card-h{display:block;font-family:'Cormorant Garamond',Georgia,serif;font-weight:400;font-size:calc(36 * var(--u));line-height:1.12;padding-right:calc(30 * var(--u))}
+.hp-card-p{display:block;margin-top:calc(14 * var(--u));max-width:calc(330 * var(--u));font-size:max(12px,calc(13.5 * var(--u)));line-height:1.55;opacity:.85}
+.hp-card-l{position:absolute;right:calc(30 * var(--u));bottom:calc(26 * var(--u));display:inline-flex;align-items:center;gap:6px;font-size:max(12px,calc(13 * var(--u)));border-bottom:1px solid currentColor;padding-bottom:2px}
+.hp-card-l svg{width:16px;height:16px}
+
+@media (max-aspect-ratio:1/1){
+  .hp{--u:min(calc(100vw / 390),calc(100vh / 844))}
+  .hp-glow{width:calc(420 * var(--u))}
+  .hp-cap{top:77%}
+  .hp-note{display:none}
+  .hp-title{left:0;right:0;top:12.2%;text-align:center}
+  .hp-title h1{font-size:calc(76 * var(--u))}
+  .hp-title p{width:calc(320 * var(--u));margin:calc(16 * var(--u)) auto 0;font-size:max(12px,calc(13.5 * var(--u)))}
+  .hp-disc{left:50%;top:30.6%;transform:translateX(-50%)}
+  .hp-award{left:4.6%;top:auto;bottom:10.4%;width:44%;height:auto;padding:calc(14 * var(--u)) calc(10 * var(--u)) calc(12 * var(--u))}
+  .laurel{width:calc(26 * var(--u));height:calc(36 * var(--u))}
+  .hp-award-mid b{font-size:calc(24 * var(--u))}
+  .hp-award-t{font-size:max(13px,calc(16 * var(--u)));margin-top:calc(8 * var(--u))}
+  .hp-award-p{font-size:11px}
+  .hp-award-a{display:none}
+  .hp-photo{left:auto;right:4.6%;top:auto;bottom:10.4%;width:44%;height:calc(168 * var(--u))}
+  .hp-explore{top:93.2%}
+  .hp-explore span{height:calc(24 * var(--u))}
+  .hp-p-title{font-size:calc(48 * var(--u))}
+  .hp-p-disc{flex-direction:column;align-items:flex-start}
+  .hp-p-copy{width:calc(300 * var(--u));font-size:max(12px,calc(13.5 * var(--u)))}
+  .hp-p-disc{gap:calc(6 * var(--u)) calc(16 * var(--u))}
+  .hp-p-disc a{font-size:11px;letter-spacing:.16em}
+  .hp-card{padding:calc(14 * var(--u))}
+  .hp-card-h{font-size:calc(20 * var(--u))}
+  .hp-card-p{display:none}
+  .hp-card-l{right:calc(14 * var(--u));bottom:calc(12 * var(--u))}
+}
+@media (prefers-reduced-motion: reduce){
+  .hp *,.hp{transition:none!important;animation:none!important}
+}
+
+/* ---------- ADN global : titres fins et révélations au défilement ---------- */
+.page-head h1{font-family:'Jost',sans-serif!important;font-weight:200!important;text-transform:uppercase;letter-spacing:.01em;line-height:.92!important;font-size:clamp(40px,6.4vw,92px)!important}
+.page-head h1 b{font-weight:600}
+.rv{opacity:0;transform:translateY(18px);filter:blur(8px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1),filter .9s}
+.rv.in{opacity:1;transform:none;filter:none}
+@media (prefers-reduced-motion: reduce){ .rv{opacity:1;transform:none;filter:none;transition:none} }
+
 /* ---------- Responsive ---------- */
 @media (prefers-reduced-motion: reduce){ .page-head h1,.page-head p{animation:none} }
 
@@ -365,6 +489,7 @@ textarea.a-in{resize:vertical;line-height:1.5}
 </style>
 </head>
 <body>
+<script>try{sessionStorage.setItem('anyae-intro','1')}catch(e){}</script>
 
 <!-- ======================= INTRO ======================= -->
 <div class="intro" id="intro" aria-hidden="true">
@@ -420,30 +545,51 @@ textarea.a-in{resize:vertical;line-height:1.5}
 <main>
 <!-- ======================= ACCUEIL ======================= -->
 <section class="view" data-view="accueil" aria-labelledby="h-accueil">
-  <div class="hero">
-    <svg class="leaf" style="left:-40px;top:8%;width:260px" viewBox="0 0 200 260" aria-hidden="true"><g fill="none" stroke="var(--gold)" stroke-width="1"><path d="M20 250 C60 180 90 110 170 20"/><path d="M60 180 C40 160 30 140 34 120 C52 132 62 154 60 180Z"/><path d="M84 140 C70 118 66 98 72 80 C88 94 92 116 84 140Z"/><path d="M110 100 C100 80 100 62 108 46 C120 62 120 82 110 100Z"/><path d="M70 160 C92 154 112 158 126 170 C106 178 86 176 70 160Z"/><path d="M96 120 C118 112 136 116 150 126 C130 136 110 134 96 120Z"/></g></svg>
-    <svg class="leaf" style="right:-30px;bottom:6%;width:230px;transform:scaleX(-1)" viewBox="0 0 200 260" aria-hidden="true"><g fill="none" stroke="var(--gold)" stroke-width="1"><path d="M20 250 C60 180 90 110 170 20"/><path d="M60 180 C40 160 30 140 34 120 C52 132 62 154 60 180Z"/><path d="M84 140 C70 118 66 98 72 80 C88 94 92 116 84 140Z"/><path d="M70 160 C92 154 112 158 126 170 C106 178 86 176 70 160Z"/></g></svg>
-    <div class="hero-in">
-      <svg class="mark" viewBox="0 0 300 175" role="img" aria-label="ANYAE, bougies et bijoux">
-        <defs><linearGradient id="gold" x1="0" x2="1"><stop offset="0" stop-color="#8A5E2C"/><stop offset=".5" stop-color="#C49A5A"/><stop offset="1" stop-color="#8A5E2C"/></linearGradient></defs>
-        <g transform="translate(110 0) scale(.4)" fill="none" stroke="url(#gold)" stroke-width="5" stroke-linejoin="round">
-          <path d="M100 22 C124 50 124 92 100 118 C76 92 76 50 100 22 Z"/><path d="M100 118 C72 108 56 76 66 46 C90 60 104 90 100 118 Z"/><path d="M100 118 C128 108 144 76 134 46 C110 60 96 90 100 118 Z"/><path d="M100 118 C70 124 42 110 26 88 C56 82 86 94 100 118 Z"/><path d="M100 118 C130 124 158 110 174 88 C144 82 114 94 100 118 Z"/>
-        </g>
-        <text x="150" y="122" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-weight="500" font-size="62" letter-spacing="14" fill="url(#gold)">ANYAE</text>
-        <line x1="40" y1="146" x2="86" y2="146" stroke="url(#gold)" stroke-width="1"/><line x1="214" y1="146" x2="260" y2="146" stroke="url(#gold)" stroke-width="1"/>
-        <text x="150" y="150" text-anchor="middle" font-family="Jost, sans-serif" font-size="11" letter-spacing="4" fill="#9A7038">BOUGIES &amp; BIJOUX</text>
-        <text x="150" y="170" text-anchor="middle" font-family="Jost, sans-serif" font-size="9.5" letter-spacing="3.5" fill="#9A7038">CRÉATIONS ARTISANALES</text>
-      </svg>
-      <h1 id="h-accueil" data-edit="accueil-titre">Des bougies et des bijoux faits main, pensés pour vous</h1>
-      <p class="lead" data-edit="accueil-texte">Découvrez nos bougies en cire végétale et parfums de Grasse, composez la vôtre sur mesure ou choisissez un bijou en pierres naturelles.</p>
-      <div class="ctas">
-        <a class="btn btn-line" href="#bougies">Nos bougies</a>
-        <a class="btn btn-fill" href="#personnaliser">Personnaliser ma bougie</a>
-        <a class="btn btn-line" href="#bijoux">Nos bijoux</a>
-      </div>
-      <p class="note" data-edit="accueil-note">Atelier à Belmont-d’Azergues · Retrait sur place ou envoi en point relais</p>
+  <div class="hp" id="hp">
+    <div class="hp-glow" aria-hidden="true"></div>
+    <p class="hp-cap" aria-hidden="true">Là où naît la lumière douce.</p>
+    <div class="hp-vid" id="hpVid">
+      <div class="hp-poster" data-img="p-allumee" role="img" aria-label="Bougie ANYAE allumée"></div>
+      <canvas id="hpCanvas" aria-hidden="true"></canvas>
     </div>
+    <div class="hp-fg hp-note" data-fg>
+      <p class="hp-note-1">Découvrez l’univers ANYAE <span class="pill">FAIT MAIN</span></p>
+      <p class="hp-note-2" data-edit="accueil-note">Atelier à Belmont-d’Azergues · Retrait sur place ou envoi en point relais</p>
+    </div>
+    <a class="hp-fg hp-award" data-fg href="#histoire">
+      <span class="hp-award-row"><svg class="laurel" viewBox="0 0 46 62" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M34 58 C18 48 10 32 14 6"/><path d="M15 14 C9 12 6 8 6 4 C11 5 14 9 15 14Z"/><path d="M15 14 C20 11 22 7 21 3 C17 5 15 9 15 14Z"/><path d="M14 25 C8 24 4 20 3 15 C9 16 13 20 14 25Z"/><path d="M14 25 C20 22 23 18 23 13 C18 15 15 19 14 25Z"/><path d="M17 36 C11 36 6 33 4 28 C10 28 15 31 17 36Z"/><path d="M17 36 C23 32 26 28 26 23 C21 25 18 30 17 36Z"/><path d="M22 46 C16 47 11 45 8 40 C14 39 19 41 22 46Z"/><path d="M22 46 C27 41 30 37 30 32 C25 34 22 39 22 46Z"/><path d="M29 54 C24 56 18 55 15 51 C21 49 26 50 29 54Z"/><path d="M29 54 C33 49 35 45 34 40 C30 43 28 48 29 54Z"/></g></svg><span class="hp-award-mid"><small>ATELIER</small><b>ANYAE</b></span><svg class="laurel flip" viewBox="0 0 46 62" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M34 58 C18 48 10 32 14 6"/><path d="M15 14 C9 12 6 8 6 4 C11 5 14 9 15 14Z"/><path d="M15 14 C20 11 22 7 21 3 C17 5 15 9 15 14Z"/><path d="M14 25 C8 24 4 20 3 15 C9 16 13 20 14 25Z"/><path d="M14 25 C20 22 23 18 23 13 C18 15 15 19 14 25Z"/><path d="M17 36 C11 36 6 33 4 28 C10 28 15 31 17 36Z"/><path d="M17 36 C23 32 26 28 26 23 C21 25 18 30 17 36Z"/><path d="M22 46 C16 47 11 45 8 40 C14 39 19 41 22 46Z"/><path d="M22 46 C27 41 30 37 30 32 C25 34 22 39 22 46Z"/><path d="M29 54 C24 56 18 55 15 51 C21 49 26 50 29 54Z"/><path d="M29 54 C33 49 35 45 34 40 C30 43 28 48 29 54Z"/></g></svg></span>
+      <span class="hp-award-t">L’art de la lumière douce</span>
+      <span class="hp-award-p">Coulées à la main. Parfums de Grasse.<br>Cire végétale, décors naturels.</span>
+      <span class="hp-award-a"><svg viewBox="0 0 36 12" aria-hidden="true"><path d="M0 6h34M29 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span>
+    </a>
+    <div class="hp-fg hp-photo" data-fg aria-hidden="true">
+      <div class="ph on" data-img="p-allumee"></div><div class="ph" data-img="p-fleurs"></div><div class="ph" data-img="p-bocal-anyae"></div>
+    </div>
+    <div class="hp-fg hp-title" id="hpTitle" data-fg>
+      <h1 id="h-accueil">ANYAE</h1>
+      <p data-edit="accueil-texte">Des bougies en cire végétale et des bijoux en pierres naturelles, coulés et assemblés à la main, pour des moments de calme et de douce lumière.</p>
+    </div>
+    <a class="hp-fg hp-disc" data-fg href="#bougies">DÉCOUVRIR <svg viewBox="0 0 36 12" aria-hidden="true"><path d="M0 6h34M29 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></a>
+    <div class="hp-fg hp-explore" data-fg aria-hidden="true">EXPLORER<span></span></div>
+
+    <section class="hp-panel" id="hpPanel" aria-label="Nos créations">
+      <h2 class="hp-p-title" id="ppTitle"><span>NOTRE</span> <b>RITUEL</b></h2>
+      <p class="hp-p-copy c1" id="ppCopy1" data-edit="accueil-titre">Des bougies et des bijoux faits main, pensés pour vous. Cire végétale, parfums de Grasse, pierres naturelles.</p>
+      <p class="hp-p-copy c2" id="ppCopy2" aria-hidden="true" data-edit="accueil-titre">Des bougies et des bijoux faits main, pensés pour vous. Cire végétale, parfums de Grasse, pierres naturelles.</p>
+      <nav class="hp-p-disc" id="ppDisc" aria-label="Découvrir">
+        <a href="#bougies">BOUGIES <svg viewBox="0 0 36 12" aria-hidden="true"><path d="M0 6h34M29 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></a><a href="#personnaliser">PERSONNALISER <svg viewBox="0 0 36 12" aria-hidden="true"><path d="M0 6h34M29 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></a><a href="#bijoux">BIJOUX <svg viewBox="0 0 36 12" aria-hidden="true"><path d="M0 6h34M29 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></a>
+      </nav>
+      <a class="hp-tile" id="ppTileL" href="#bougies" aria-label="Voir nos bougies"><span class="ph" data-img="p-fleurs"></span><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16L16 8M9 8h7v7" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></span></a>
+      <a class="hp-tile" id="ppTileR" href="#bijoux" aria-label="Voir nos bijoux en pierres naturelles"><span class="ph" data-img="p-pierres"></span><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M13 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></span></a>
+      <a class="hp-card" id="ppCard" href="#personnaliser">
+        <span class="plus" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 7v10M7 12h10" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></span>
+        <span class="hp-card-h">Et si vous composiez<br>la vôtre ?</span>
+        <span class="hp-card-p">Le pot, la cire, le parfum, les décors et même un bijou caché : votre bougie prend forme sous vos yeux.</span>
+        <span class="hp-card-l">Personnaliser <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M13 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></span>
+      </a>
+    </section>
   </div>
+  <div class="hp-spacer" id="hpSpacer"></div>
 </section>
 
 <!-- ======================= BOUGIES ======================= -->
@@ -1289,9 +1435,47 @@ function setWick(group, J, kind){
     m.castShadow = true; group.add(m);
   });
 }
+
+/* ---------- Flamme (sprites additifs + lumière chaude qui vacille) ---------- */
+var FLAMETEX = {};
+function flameTex(kind){
+  if(FLAMETEX[kind]) return FLAMETEX[kind];
+  var cv = document.createElement('canvas'); cv.width = 128; cv.height = 256; var x = cv.getContext('2d');
+  if(kind==='halo'){ cv.height = 128; var g = x.createRadialGradient(64,64,0,64,64,64); g.addColorStop(0,'rgba(255,205,130,.9)'); g.addColorStop(.25,'rgba(255,170,80,.35)'); g.addColorStop(1,'rgba(255,140,40,0)'); x.fillStyle = g; x.fillRect(0,0,128,128); }
+  else {
+    x.translate(64,170); x.scale(1, kind==='core' ? 2.6 : 2.2);
+    var g2 = x.createRadialGradient(0,0,0,0,0,kind==='core'?30:58);
+    if(kind==='core'){ g2.addColorStop(0,'rgba(255,255,245,1)'); g2.addColorStop(.5,'rgba(255,236,180,.95)'); g2.addColorStop(1,'rgba(255,200,110,0)'); }
+    else { g2.addColorStop(0,'rgba(255,214,140,.95)'); g2.addColorStop(.45,'rgba(255,150,50,.55)'); g2.addColorStop(.8,'rgba(220,90,20,.12)'); g2.addColorStop(1,'rgba(200,60,10,0)'); }
+    x.fillStyle = g2; x.beginPath(); x.arc(0,0,64,0,Math.PI*2); x.fill();
+  }
+  var t = new T.CanvasTexture(cv); t.encoding = T.sRGBEncoding; FLAMETEX[kind] = t; return t;
+}
+function makeFlame(s, lightPower){
+  s = s || 1;
+  var g = new T.Group();
+  function sp(kind, w, h, op){ var m = new T.Sprite(new T.SpriteMaterial({ map:flameTex(kind), transparent:true, opacity:op, blending:T.AdditiveBlending, depthWrite:false, toneMapped:false })); m.scale.set(w*s, h*s, 1); m.renderOrder = 20; g.add(m); return m; }
+  var halo = sp('halo', 1.3, 1.3, .55); halo.position.y = .1*s;
+  var outer = sp('outer', .2, .42, 1); outer.center.set(.5, .3);
+  var core = sp('core', .09, .2, 1); core.center.set(.5, .32);
+  var light = new T.PointLight(col('#FFB55E'), lightPower==null ? 1.1 : lightPower, 5*s, 2); light.position.y = .12*s; g.add(light);
+  var seed = Math.random()*100;
+  g.userData.base = { light:light.intensity };
+  g.userData.update = function(t){
+    t += seed;
+    var f = 1 + .07*Math.sin(t*13.1) + .05*Math.sin(t*7.7+1.3) + .03*Math.sin(t*23.3+.4);
+    outer.scale.y = .42*s*f; core.scale.y = .2*s*(.6+.4*f);
+    outer.position.x = core.position.x = .006*s*Math.sin(t*2.9) + .004*s*Math.sin(t*5.3);
+    halo.material.opacity = .45 + .12*f*f - .1;
+    light.intensity = g.userData.base.light * (.82 + .2*f);
+  };
+  // anime la flamme à chaque rendu, sans boucle dédiée
+  core.onBeforeRender = function(){ g.userData.update(performance.now()/1000); };
+  return g;
+}
 function buildJar(type, o){
   var J = JAR[type], g = new T.Group();
-  var jar = new T.Mesh(new T.LatheGeometry(J.prof.map(function(p){ return new T.Vector2(p[0],p[1]); }), 80), glassMat(o.tint, o.op)); jar.renderOrder = 5; g.add(jar);
+  var jar = new T.Mesh(new T.LatheGeometry(J.prof.map(function(p){ return new T.Vector2(p[0],p[1]); }), 80), glassMat(o.tint, o.op)); jar.material.depthWrite = false; jar.renderOrder = 5; g.add(jar);
   var h = J.waxT - J.waxB, wg = new T.CylinderGeometry(J.waxR, J.waxR, h, 72); wg.translate(0,h/2,0);
   var waxCol = o.wax || '#F4ECDD';
   var waxMat = new T.MeshStandardMaterial({ color:col(waxCol), roughness:.6, emissive:col(waxCol), emissiveIntensity:.12 });
@@ -1539,6 +1723,7 @@ function candleItems(texs){
       var tex = texs[idx] || null;
       var jar = buildJar('bocal', { wax:c.wax || '#F1EAE0', topTex:tex, wick:c.wick || (c.specs && /bois/i.test(c.specs.meche||'') ? 'bois' : 'coton'), labelText:c.name });
       var root = new T.Group(), spin = new T.Group(), decor = new T.Group();
+      var fm = makeFlame(1, .9); fm.position.y = jar.J.waxT + .17; jar.g.add(fm);
       spin.add(jar.g); root.add(spin); root.add(decor);
       var fl = addFloaters(decor, look.floaters, rng(31+i*7));
       return { root:root, spin:spin, decor:decor, floaters:fl, tiltX:.42, tiltZ:-.16, thumb:{ rx:.22, cy:.6, cz:5.6 } };
@@ -1875,6 +2060,9 @@ function createConfigurator(){
   return api;
 }
 
+/* ---------- Outils 3D partagés avec l'accueil ---------- */
+A.T3 = { T:T, has3D:has3D, buildJar:buildJar, makeStage:makeStage, makeFlame:makeFlame, col:col, M:M, fontsReady:fontsReady, JAR:JAR };
+
 /* =====================================================================
    BRANCHEMENT SUR LES VUES
    ===================================================================== */
@@ -2193,6 +2381,383 @@ A.onEnter('admin', function(){
   if(!bar.parentNode) panel.parentNode.appendChild(bar);
   drawTabs(); draw(); drawBar();
 });
+})();
+
+</script>
+<script>
+/* =====================================================================
+   ACCUEIL « FORMING OBJECT »
+   1. chargement crème : la bougie se forme en particules dans une petite tuile
+   2. la tuile s'ouvre en héro plein écran sombre, le titre glisse à droite
+   3. au défilement, un panneau crème monte, puis devient une grille éditoriale
+   Tout est lié au défilement et s'inverse en remontant.
+   ===================================================================== */
+(function(){
+'use strict';
+var A = window.ANYAE; if(!A) return;
+var $ = A.$, $$ = A.$$;
+var hp = $('#hp'); if(!hp) return;
+var reduce = A.reduce;
+
+/* ---------- Photos (fichier anyae-images.js) ---------- */
+function paintImages(root){
+  var IM = window.ANYAE_IMG || {};
+  $$('[data-img]', root).forEach(function(n){ var k = n.getAttribute('data-img'); if(IM[k]) n.style.backgroundImage = 'url("' + IM[k] + '")'; });
+}
+paintImages(hp);
+
+/* ---------- Outils ---------- */
+function clamp(v, a, b){ return Math.max(a==null?0:a, Math.min(b==null?1:b, v)); }
+function lerp(a, b, t){ return a + (b - a) * t; }
+function easeOutCubic(t){ return 1 - Math.pow(1 - t, 3); }
+function easeInOutCubic(t){ return t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2; }
+function bezier(x1, y1, x2, y2){
+  return function(x){
+    if(x <= 0) return 0; if(x >= 1) return 1;
+    var t = x;
+    for(var i = 0; i < 8; i++){
+      var cx = 3*x1*t*(1-t)*(1-t) + 3*x2*t*t*(1-t) + t*t*t - x;
+      var d = 3*x1*(1-t)*(1-t) + 6*(x2-x1)*t*(1-t) + 3*(1-x2)*t*t;
+      if(Math.abs(d) < 1e-6) break; t -= cx / d; t = clamp(t);
+    }
+    return 3*y1*t*(1-t)*(1-t) + 3*y2*t*t*(1-t) + t*t*t;
+  };
+}
+var growEase = bezier(.88, .08, .48, .84);
+
+/* ---------- Éléments ---------- */
+var vid = $('#hpVid'), glow = $('.hp-glow', hp), cap = $('.hp-cap', hp);
+var title = $('#hpTitle'), note = $('.hp-note', hp), award = $('.hp-award', hp), photo = $('.hp-photo', hp), disc = $('.hp-disc', hp), explore = $('.hp-explore', hp);
+var panel = $('#hpPanel'), pT = $('#ppTitle'), pC1 = $('#ppCopy1'), pC2 = $('#ppCopy2'), pD = $('#ppDisc'), tL = $('#ppTileL'), tR = $('#ppTileR'), card = $('#ppCard');
+var spacer = $('#hpSpacer');
+var shots = $$('.ph', photo);
+var FG = [note, award, photo, title, disc, explore];
+
+/* ---------- Mesures ---------- */
+var W = 0, H = 0, u = 1, portrait = false, M = {};
+function measure(){
+  W = innerWidth; H = innerHeight; portrait = W / H <= 1;
+  u = portrait ? Math.min(W/390, H/844) : Math.min(W/1440, H/900);
+  hp.style.setProperty('--u', u + 'px');
+  panel.style.height = (.91*H) + 'px';
+  spacer.style.height = (H + .91*H) + 'px';
+  // tuile de chargement
+  var tw = portrait ? .5*W : .183*W, th = portrait ? .32*H : .36*H, cx = .5*W, cy = .6*H;
+  M.tile = { t:cy - th/2, r:W - (cx + tw/2), b:H - (cy + th/2), l:cx - tw/2 };
+  // titre : emplacement de chargement (centré en haut) vs héro
+  var prevT = title.style.translate; title.style.translate = 'none';
+  M.titleDx = portrait ? 0 : (W - title.offsetWidth)/2 - title.offsetLeft;
+  M.titleDy = portrait ? 0 : .106*H - title.offsetTop;
+  title.style.translate = prevT;
+  FG.forEach(function(e){ e._c = e.offsetTop + e.offsetHeight/2; e._l = e.offsetLeft; e._w = e.offsetWidth; });
+  // panneau : deux états (aperçu, grille)
+  var PH = .91*H;
+  var tw0 = pT.offsetWidth, dw = pD.offsetWidth;
+  var cw = portrait ? 300*u : 430*u;
+  pC1.style.width = pC2.style.width = cw + 'px';
+  var ch = pC2.offsetHeight, dh = pD.offsetHeight;
+  if(!portrait){
+    var sc1 = 88/104;
+    M.T = [{ x:(W - tw0*sc1)/2, y:.092*H, s:sc1 }, { x:24*u, y:22*u, s:1 }];
+    M.C = [{ x:(W - cw)/2, y:.092*H + 96*u }, { x:W - 170*u - cw, y:20*u }];
+    var d2y = Math.max(92*u, 20*u + ch + 10*u);
+    M.D = [{ x:(W - dw)/2, y:.092*H + Math.max(192*u, 96*u + pC1.offsetHeight + 16*u) }, { x:W - 170*u - cw, y:d2y }];
+    var gTop = 128*u, inner = PH - 160*u;
+    M.L = [{ x:.125*W - 72*u, y:.137*H - 72*u, w:144*u, h:144*u }, { x:24*u, y:gTop, w:.56*W - 32*u, h:PH - gTop - 16*u }];
+    var rw = .44*W - 32*u, rh = .58*inner - 16*u;
+    M.R = [{ x:.897*W - 72*u, y:.225*H - 72*u, w:144*u, h:144*u }, { x:W - 24*u - rw, y:PH - 16*u - rh, w:rw, h:rh }];
+    M.K = { x:W - 24*u - rw, y:gTop, w:rw, h:.42*inner };
+  } else {
+    var sc = 44/48;
+    M.T = [{ x:(W - tw0*sc)/2, y:.08*H, s:sc }, { x:16*u, y:18*u, s:1 }];
+    M.C = [{ x:(W - cw)/2, y:.08*H + 58*u }, { x:16*u, y:76*u }];
+    var dy1 = Math.max(.08*H + 150*u, .08*H + 58*u + pC1.offsetHeight + 12*u);
+    var dy2 = Math.max(174*u, 76*u + ch + 12*u);
+    M.D = [{ x:(W - dw)/2, y:dy1 }, { x:16*u, y:dy2 }];
+    var bw = .5*W - 22*u, bh = .33*PH - 12*u, by = PH - 16*u - bh;
+    var ly = dy2 + dh + 14*u;
+    M.L = [{ x:14*u, y:.08*H + 140*u, w:76*u, h:76*u }, { x:16*u, y:ly, w:W - 32*u, h:Math.max(80, by - 14*u - ly) }];
+    M.R = [{ x:W - 14*u - 76*u, y:.08*H + 162*u, w:76*u, h:76*u }, { x:W - 16*u - bw, y:by, w:bw, h:bh }];
+    M.K = { x:16*u, y:by, w:bw, h:bh };
+  }
+  card.style.left = M.K.x + 'px'; card.style.top = M.K.y + 'px'; card.style.width = M.K.w + 'px'; card.style.height = M.K.h + 'px';
+  if(three) three.resize();
+}
+
+/* ---------- Scène : la vraie bougie ANYAE se forme en particules, puis la photo apparaît et vit ---------- */
+var three = null;
+// flammes sur la photo (coordonnées dans l'image 1290 × 1700)
+var PHOTO = { w:1290, h:1700, cx:680, cy:960, rx:640, ry:820, flames:[[546,470,1],[934,540,.9],[828,700,.8]] };
+function setup3D(){
+  var T3 = A.T3, src = (window.ANYAE_IMG || {})['p-hero'];
+  if(!T3 || !T3.has3D || !src) return null;
+  var T = T3.T, canvas = $('#hpCanvas');
+  var r;
+  try{ r = new T.WebGLRenderer({ canvas:canvas, antialias:false, alpha:true, powerPreference:'high-performance' }); }catch(e){ return null; }
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  r.setPixelRatio(dpr); r.setClearColor(0x000000, 0);
+  var scene = new T.Scene(), cam = new T.OrthographicCamera(-1, 1, 1, -1, -10, 10);
+  var group = new T.Group(); scene.add(group);
+  var ready = false, uni = null, pts = null, plane = null, glows = [];
+
+  // photo détourée en douceur (vignette ovale) pour se fondre dans le noir
+  var img = new Image();
+  img.onload = function(){
+    var cv = document.createElement('canvas'); cv.width = PHOTO.w; cv.height = PHOTO.h;
+    var x = cv.getContext('2d'); x.drawImage(img, 0, 0, PHOTO.w, PHOTO.h);
+    x.globalCompositeOperation = 'destination-in';
+    x.save(); x.translate(PHOTO.cx, PHOTO.cy); x.scale(1, PHOTO.ry/PHOTO.rx);
+    var g = x.createRadialGradient(0, 0, 0, 0, 0, PHOTO.rx); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(.5, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = g; x.fillRect(-PHOTO.w, -PHOTO.h, PHOTO.w*3, PHOTO.h*3); x.restore();
+    var tex = new T.CanvasTexture(cv); tex.encoding = T.sRGBEncoding; tex.minFilter = T.LinearFilter; tex.generateMipmaps = false;
+    plane = new T.Mesh(new T.PlaneGeometry(PHOTO.w, PHOTO.h), new T.ShaderMaterial({
+      transparent:true, depthWrite:false,
+      uniforms:{ map:{ value:tex }, uReveal:{ value:0 }, uLight:{ value:1 } },
+      vertexShader:'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
+      fragmentShader:'uniform sampler2D map; uniform float uReveal; uniform float uLight; varying vec2 vUv;' +
+        'void main(){ vec4 c = texture2D(map, vUv); float d = abs(vUv.y - .52) * 2.;' +
+        ' float th = 1. - uReveal * 1.25; float a = smoothstep(th, th + .18, d);' +
+        ' float lum = dot(c.rgb, vec3(.3,.59,.11)); float k = smoothstep(.42, .72, lum);' +
+        ' c.rgb *= mix(.16, 1., k); c.a *= mix(.55, 1., k);' +
+        ' c.rgb = pow(c.rgb, vec3(2.2)) * uLight; c.rgb = pow(c.rgb, vec3(1./2.2));' +
+        ' gl_FragColor = vec4(c.rgb, c.a * a); }'
+    }));
+    group.add(plane);
+
+    // particules : échantillonnées dans la photo, plus denses là où c'est lumineux
+    var sw = 230, sh = Math.round(sw * PHOTO.h / PHOTO.w), sc = document.createElement('canvas'); sc.width = sw; sc.height = sh;
+    var sx = sc.getContext('2d'); sx.drawImage(cv, 0, 0, sw, sh);
+    var data = sx.getImageData(0, 0, sw, sh).data;
+    var N = W < 700 ? 9000 : 16000, k = 0, tries = 0;
+    var aT = new Float32Array(N*3), aS = new Float32Array(N*3), aC = new Float32Array(N*3), aR = new Float32Array(N*3);
+    var amber = [227/255, 160/255, 74/255];
+    while(k < N && tries < N*40){
+      tries++;
+      var px = Math.random()*sw, py = Math.random()*sh, i = ((py|0)*sw + (px|0))*4;
+      var al = data[i+3]/255; if(al < .3) continue;
+      var lum = (data[i]*.3 + data[i+1]*.59 + data[i+2]*.11)/255;
+      var w = Math.max(0, Math.min(1, (lum - .5) / .3)); if(Math.random() > w*w*.95 + .02) continue;
+      var X = (px/sw - .5)*PHOTO.w, Y = (.5 - py/sh)*PHOTO.h;
+      aT[k*3] = X; aT[k*3+1] = Y; aT[k*3+2] = 0;
+      var th = Math.random()*Math.PI*2, rad = PHOTO.w*(.5 + Math.random()*.9);
+      aS[k*3] = Math.cos(th)*rad; aS[k*3+1] = Y*.6 + (Math.random()-.5)*PHOTO.h*.9; aS[k*3+2] = 0;
+      for(var c = 0; c < 3; c++) aC[k*3+c] = Math.min(1, (data[i+c]/255)*.45 + amber[c]*.75);
+      aR[k*3] = Math.random()*100; aR[k*3+1] = (Y > PHOTO.h*.12 && Math.random() < .16) ? 1 : 0; aR[k*3+2] = Math.random();
+      k++;
+    }
+    var pg = new T.BufferGeometry();
+    pg.setAttribute('position', new T.BufferAttribute(aT, 3)); pg.setAttribute('aStart', new T.BufferAttribute(aS, 3));
+    pg.setAttribute('aColor', new T.BufferAttribute(aC, 3)); pg.setAttribute('aRand', new T.BufferAttribute(aR, 3));
+    pg.setDrawRange(0, k);
+    uni = { uT:{ value:0 }, uGather:{ value:0 }, uJit:{ value:1 }, uFade:{ value:1 }, uStream:{ value:1 }, uSize:{ value:3 }, uTop:{ value:PHOTO.h*.2 } };
+    pts = new T.Points(pg, new T.ShaderMaterial({
+      uniforms:uni, transparent:true, depthWrite:false, blending:T.AdditiveBlending,
+      vertexShader:'attribute vec3 aStart; attribute vec3 aColor; attribute vec3 aRand; uniform float uT,uGather,uJit,uFade,uStream,uSize,uTop; varying vec3 vC;' +
+        'void main(){ float ph = aRand.x; vec3 tg = position + vec3(sin(uT*2.1+ph), sin(uT*1.7+ph*1.3), 0.) * 9. * uJit;' +
+        ' if(aRand.y > .5){ float f = fract(uT*.3 + aRand.z); vec3 up = vec3(position.x*.6, uTop + f*700., 0.); tg = mix(tg, up, uStream); }' +
+        ' vec3 p = mix(aStart, tg, uGather); vec4 mv = modelViewMatrix * vec4(p,1.);' +
+        ' gl_Position = projectionMatrix * mv; gl_PointSize = uSize * (.55 + aRand.z * .9);' +
+        ' float tw = .5 + .5 * sin(uT*5.5 + ph*3.);' +
+        ' vC = aColor * (.35 + .65*tw) * uFade * (aRand.y > .5 ? 1. - uStream*.35 : 1.); }',
+      fragmentShader:'varying vec3 vC; void main(){ vec2 q = gl_PointCoord - .5; float d = length(q); if(d > .5) discard; float a = smoothstep(.5, 0., d); gl_FragColor = vec4(vC * a, a); }'
+    }));
+    group.add(pts);
+
+    // halos des flammes : la lumière respire
+    var ht = (function(){ var c = document.createElement('canvas'); c.width = c.height = 128; var x2 = c.getContext('2d'); var g2 = x2.createRadialGradient(64,64,0,64,64,64); g2.addColorStop(0,'rgba(255,214,150,.95)'); g2.addColorStop(.3,'rgba(255,170,80,.4)'); g2.addColorStop(1,'rgba(255,140,50,0)'); x2.fillStyle = g2; x2.fillRect(0,0,128,128); return new T.CanvasTexture(c); })();
+    PHOTO.flames.forEach(function(f){
+      var m = new T.Sprite(new T.SpriteMaterial({ map:ht, transparent:true, blending:T.AdditiveBlending, depthWrite:false, opacity:0 }));
+      m.position.set(f[0] - PHOTO.w/2, PHOTO.h/2 - f[1], 1); m.userData = { s:f[2], seed:Math.random()*50 }; group.add(m); glows.push(m);
+    });
+    ready = true; resize();
+  };
+  img.src = src;
+
+  var CW = 1, CH = 1;
+  function resize(){
+    var box = canvas.parentNode; CW = box.clientWidth; CH = box.clientHeight; if(!CW || !CH) return;
+    r.setSize(CW, CH, false);
+    cam.left = 0; cam.right = CW; cam.top = 0; cam.bottom = -CH; cam.updateProjectionMatrix();
+    if(uni) uni.uSize.value = (W < 700 ? 2.6 : 3.2) * dpr;
+  }
+  var formDone = false;
+  function form(t, now){
+    var tt = now/1000;
+    uni.uT.value = t;
+    uni.uGather.value = easeOutCubic(clamp(t / 1.4));
+    var cond = clamp((t - 2.7) / .9);
+    uni.uJit.value = 1 - cond;
+    uni.uStream.value = 1 - clamp((t - 2.2) / .7);
+    uni.uFade.value = 1 - clamp((t - 3.3) / .8);
+    pts.visible = uni.uFade.value > 0;
+    plane.material.uniforms.uReveal.value = easeInOutCubic(cond);
+    var fl = clamp((t - 2.4) / .5);
+    glows.forEach(function(g){
+      var d = g.userData, f = 1 + .08*Math.sin(tt*11.3 + d.seed) + .05*Math.sin(tt*6.1 + d.seed*2) + .03*Math.sin(tt*23 + d.seed);
+      var s = 260 * d.s * f; g.scale.set(s, s*1.15, 1); g.material.opacity = .55 * fl * (.8 + .2*f);
+    });
+    plane.material.uniforms.uLight.value = .92 + .08*fl*(.6 + .4*Math.sin(tt*9.7)*Math.sin(tt*4.3 + 1));
+    if(t > 4.3) formDone = true;
+  }
+  return {
+    resize:resize,
+    frame:function(t, grow, now){
+      if(!ready) return;
+      form(formDone ? 5 : t, now);
+      // position : dans la tuile au chargement, puis grande au centre du héro
+      var hH = portrait ? lerp(.36*H*1.05, Math.min(.5*H, .78*W*PHOTO.h/PHOTO.w), grow) : lerp(.36*H*1.15, .8*H, grow);
+      var cy = portrait ? lerp(.6*H, .47*H, grow) : lerp(.6*H, .54*H, grow);
+      var sc = hH / PHOTO.h;
+      group.scale.set(sc, sc, 1); group.position.set(CW/2, -cy, 0);
+      r.render(scene, cam);
+    },
+    skip:function(){ formDone = true; }
+  };
+}
+
+/* ---------- Ouverture ---------- */
+var t0 = -1, introDone = false, introInstant = false, startedAt = 0;
+var seen = false; try{ seen = sessionStorage.getItem('anyae-ouverture') === '1'; }catch(e){}
+function startIntro(){
+  if(t0 >= 0) return;
+  hp.classList.remove('pre');
+  t0 = performance.now();
+  if(introInstant) t0 -= 6000;
+  try{ sessionStorage.setItem('anyae-ouverture', '1'); }catch(e){}
+}
+function intro(t){
+  // t en secondes ; renvoie l'avancée de l'ouverture
+  var grow = growEase(clamp((t - .592) / .896));
+  var c = 1 - grow;
+  vid.style.setProperty('--ct', (M.tile.t*c) + 'px'); vid.style.setProperty('--cr', (M.tile.r*c) + 'px');
+  vid.style.setProperty('--cb', (M.tile.b*c) + 'px'); vid.style.setProperty('--cl', (M.tile.l*c) + 'px');
+  vid.style.setProperty('--cr0', (4*c) + 'px'); vid.style.setProperty('--shade', grow);
+  glow.style.opacity = clamp(1 - grow*1.6); cap.style.opacity = 1 - clamp((t - .592) / .35);
+  document.body.style.setProperty('--navp', clamp(grow*1.4));
+  var k = easeInOutCubic(clamp((t - .96) / .528));
+  title._ix = M.titleDx*(1 - k); title._iy = M.titleDy*(1 - k);
+  var kc = easeOutCubic(clamp((t - 1.168) / .32));
+  award._ix = -(award._l + award._w + 20)*(1 - kc); award._iy = 0;
+  photo._ix = (portrait ? (W - photo._l + 20) : -(photo._l + photo._w + 20))*(1 - kc); photo._iy = 0;
+  var kn = easeOutCubic(clamp((t - 1.232) / .368));
+  note._io = disc._io = kn; note._iy = disc._iy = 12*(1 - kn); note._ix = disc._ix = 0;
+  explore._ix = explore._iy = 0;
+  if(t >= 1.65 && !introDone){ introDone = true; startScroll(); }
+  // montage photo : coupes franches toutes les 2,08 s, léger zoom
+  if(t >= 1.168 && shots.length){
+    var tt = t - 1.168, n = Math.floor(tt / 2.08) % shots.length, w = (tt % 2.08) / 2.08;
+    shots.forEach(function(s, i){ s.classList.toggle('on', i === n); if(i === n) s.style.setProperty('--k', 1 + .06*w); });
+  }
+  return grow;
+}
+
+/* ---------- Défilement doux (Lenis) ---------- */
+var lenis = null, lenisLoading = null;
+function loadLenis(){
+  if(window.Lenis) return Promise.resolve();
+  if(lenisLoading) return lenisLoading;
+  lenisLoading = new Promise(function(res, rej){ var s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+  return lenisLoading;
+}
+function startScroll(){
+  if(reduce || lenis || !active) return;
+  loadLenis().then(function(){ if(!active || lenis || !window.Lenis) return; lenis = new window.Lenis({ lerp:.06, smoothWheel:true, syncTouch:false }); }).catch(function(){});
+}
+function stopScroll(){ if(lenis){ lenis.destroy(); lenis = null; } }
+
+/* ---------- Boucle unique ---------- */
+var active = false, raf = 0, lastNow = 0, rotL = -12, rotR = 12, kCard = 0;
+function setBox(el, b){ el.style.left = b.x + 'px'; el.style.top = b.y + 'px'; el.style.width = b.w + 'px'; el.style.height = b.h + 'px'; }
+function loop(now){
+  if(!active) return;
+  raf = requestAnimationFrame(loop);
+  var dt = Math.min(.05, (now - (lastNow || now)) / 1000); lastNow = now;
+  if(lenis) lenis.raf(now);
+  var t = t0 < 0 ? 0 : (now - t0) / 1000;
+  var grow = intro(t);
+  if(!introDone && !reduce){ if(window.scrollY > 0) window.scrollTo(0, 0); }
+  var s = lenis ? lenis.scroll : window.scrollY;
+  var maxS = .91*H;
+  var sc = Math.min(s, maxS);
+  // panneau
+  panel.style.transform = 'translateY(' + Math.max(H - sc, .09*H) + 'px)';
+  // premier plan du héro : monte, s'efface et se floute
+  FG.forEach(function(e){
+    var span = Math.min(.32*H, Math.max(1, e._c - .1*H));
+    var o = clamp((e._c - sc - .1*H) / span);
+    var io = e._io == null ? 1 : e._io;
+    if(e === award || e === photo || e === title || e === explore) io = 1;
+    e.style.translate = (e._ix || 0) + 'px ' + ((e._iy || 0) - sc) + 'px';
+    e.style.opacity = io * o;
+    e.style.filter = o < 1 ? 'blur(' + ((1 - o)*9).toFixed(2) + 'px)' : '';
+    e.style.visibility = io*o <= .001 ? 'hidden' : '';
+  });
+  // grille
+  var g = clamp((sc - .375*H) / (.535*H));
+  var T0 = M.T[0], T1 = M.T[1];
+  pT.style.transform = 'translate(' + lerp(T0.x, T1.x, g) + 'px,' + lerp(T0.y, T1.y, g) + 'px) scale(' + lerp(T0.s, T1.s, g) + ')';
+  var cx = lerp(M.C[0].x, M.C[1].x, g), cy = lerp(M.C[0].y, M.C[1].y, g), cf = clamp((g - .38) / .08);
+  pC1.style.transform = pC2.style.transform = 'translate(' + cx + 'px,' + cy + 'px)';
+  pC1.style.opacity = 1 - cf; pC2.style.opacity = cf;
+  pC1.style.visibility = cf >= 1 ? 'hidden' : ''; pC2.style.visibility = cf <= 0 ? 'hidden' : '';
+  pD.style.transform = 'translate(' + lerp(M.D[0].x, M.D[1].x, g) + 'px,' + lerp(M.D[0].y, M.D[1].y, g) + 'px)';
+  var L0 = M.L[0], L1 = M.L[1], R0 = M.R[0], R1 = M.R[1];
+  setBox(tL, { x:lerp(L0.x, L1.x, g), y:lerp(L0.y, L1.y, g), w:lerp(L0.w, L1.w, g), h:lerp(L0.h, L1.h, g) });
+  setBox(tR, { x:lerp(R0.x, R1.x, g), y:lerp(R0.y, R1.y, g), w:lerp(R0.w, R1.w, g), h:lerp(R0.h, R1.h, g) });
+  var f = reduce ? 1 : 1 - Math.pow(1 - .14, dt*60);
+  rotL += (-12*(1 - g) - rotL)*f; rotR += (12*(1 - g) - rotR)*f;
+  tL.style.transform = 'rotate(' + rotL.toFixed(2) + 'deg)'; tR.style.transform = 'rotate(' + rotR.toFixed(2) + 'deg)';
+  kCard += (clamp((g - .3) / .6) - kCard)*f;
+  card.style.transform = 'translateX(' + ((1 - easeOutCubic(kCard)) * (W - M.K.x + 30)) + 'px)';
+  card.style.visibility = kCard < .002 ? 'hidden' : '';
+  document.body.classList.toggle('hp-solid', s > maxS + 4);
+  // la 3D ne tourne que si elle est visible
+  if(three && sc < .86*H) three.frame(t, grow, now);
+}
+
+/* ---------- Entrée / sortie de la page d'accueil ---------- */
+var started3D = false;
+function enter(){
+  active = true; document.body.classList.add('is-home');
+  if(!started3D){
+    started3D = true;
+    three = setup3D();
+    if(!three) hp.classList.add('no3d');
+  }
+  measure();
+  if(reduce || seen){ introInstant = true; if(three) three.skip(); }
+  if(t0 < 0){
+    hp.classList.add('pre');
+    var go = function(){ startIntro(); };
+    var T3 = A.T3;
+    if(introInstant) go();
+    else { (T3 && T3.fontsReady ? T3.fontsReady : Promise.resolve()).then(go); setTimeout(go, 2500); }
+  } else if(introDone) startScroll();
+  lastNow = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+}
+function leave(){
+  active = false; cancelAnimationFrame(raf); stopScroll();
+  document.body.classList.remove('is-home', 'hp-solid');
+  document.body.style.removeProperty('--navp');
+}
+var rt; addEventListener('resize', function(){ if(!active) return; clearTimeout(rt); rt = setTimeout(measure, 120); });
+A.onEnter('accueil', enter);
+A.onLeave('accueil', leave);
+
+/* =====================================================================
+   ADN DU SITE SUR LES AUTRES PAGES
+   - titres fins en capitales, dernier mot appuyé
+   - révélation douce (fondu + flou) au défilement
+   ===================================================================== */
+$$('.view:not([data-view="accueil"]):not([data-view="admin"]) .page-head h1').forEach(function(h){
+  var txt = h.textContent.trim(), i = txt.lastIndexOf(' ');
+  if(i < 0) return;
+  h.textContent = txt.slice(0, i + 1); var b = document.createElement('b'); b.textContent = txt.slice(i + 1); h.appendChild(b);
+});
+if(!reduce && 'IntersectionObserver' in window){
+  var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }); }, { rootMargin:'0px 0px -8% 0px', threshold:.06 });
+  $$('.view:not([data-view="accueil"]):not([data-view="admin"]) .wrap > *').forEach(function(n){ n.classList.add('rv'); io.observe(n); });
+}
 })();
 
 </script>
