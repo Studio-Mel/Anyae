@@ -517,8 +517,8 @@ body.is-home main{position:relative}
 .film[data-film="bijou"] .fpill{background:#2B2622;color:#fff}
 .haze{position:absolute!important;z-index:-1;left:50%;top:calc(-70 * var(--u));bottom:calc(-74 * var(--u));width:calc(900 * var(--u));transform:translateX(-50%);background:radial-gradient(closest-side,rgba(18,14,11,.8),rgba(18,14,11,.55) 50%,rgba(18,14,11,0));-webkit-mask-image:radial-gradient(closest-side,#000 45%,transparent);mask-image:radial-gradient(closest-side,#000 45%,transparent);}
 .film[data-film="bijou"] .haze{background:radial-gradient(closest-side,rgba(239,230,216,.75),rgba(239,230,216,.5) 50%,rgba(239,230,216,0))}
-.film+.wrap{position:relative;z-index:2;background:var(--bg)}
-.film+.wrap::before{content:"";position:absolute;left:50%;width:100vw;margin-left:-50vw;bottom:100%;height:140px;background:linear-gradient(to bottom,transparent,var(--bg));pointer-events:none}
+.film+.wrap{position:relative;z-index:2;background:var(--bg);box-shadow:0 0 0 100vmax var(--bg);clip-path:inset(0 -100vmax)}
+.film::after{content:"";position:absolute;left:0;right:0;bottom:0;height:160px;background:linear-gradient(to bottom,rgba(0,0,0,0),var(--bg));pointer-events:none;z-index:3}
 @media (max-width:820px),(max-aspect-ratio:1/1){
   .film{--u:calc(100vw / 820);height:340vh}
   .ftop{top:max(84px,calc(150 * var(--u)))}
@@ -2652,7 +2652,7 @@ function bezier(x1, y1, x2, y2){
     return 3*y1*t*(1-t)*(1-t) + 3*y2*t*t*(1-t) + t*t*t;
   };
 }
-var growEase = bezier(.88, .08, .48, .84);
+var growEase = bezier(.6, 0, .25, 1);   // ouverture douce, sans à-coup
 
 /* ---------- Éléments ---------- */
 var vid = $('#hpVid'), glow = $('.hp-glow', hp), cap = $('.hp-cap', hp);
@@ -2731,7 +2731,7 @@ function setup3D(){
       var k = clamp((grow - .45) / .5);
       css(vid, 'opacity', (1 - k).toFixed(3));
       css(still, 'opacity', k.toFixed(3));
-      css(still, 'transform', 'scale(' + (1.06 - .06*easeOutCubic(clamp((t - 1) / 6))).toFixed(4) + ')');
+      css(still, 'transform', 'scale(' + (1.06 - .06*easeOutCubic(clamp((t - 2) / 7))).toFixed(4) + ')');
     },
     skip:function(){ css(vid, 'opacity', '0'); css(still, 'opacity', '1'); }
   };
@@ -2742,31 +2742,31 @@ var t0 = -1, introDone = false, introInstant = false, startedAt = 0;
 var seen = false; try{ seen = sessionStorage.getItem('anyae-ouverture') === '1'; }catch(e){}
 function startIntro(){
   if(t0 >= 0) return;
-  if(!introInstant && !reduce){ document.documentElement.classList.add('hp-lock'); setTimeout(function(){ document.documentElement.classList.remove('hp-lock'); }, 2600); }
+  if(!introInstant && !reduce){ document.documentElement.classList.add('hp-lock'); setTimeout(function(){ document.documentElement.classList.remove('hp-lock'); }, 4200); }
   hp.classList.remove('pre');
   t0 = performance.now();
-  if(introInstant) t0 -= 6000;
+  if(introInstant) t0 -= 9000;
   try{ sessionStorage.setItem('anyae-ouverture', '1'); }catch(e){}
 }
 function prop(el, p, v){ var c = el._pr || (el._pr = {}); if(c[p] !== v){ c[p] = v; el.style.setProperty(p, v); } }
 function intro(t){
   // t en secondes ; renvoie l'avancée de l'ouverture
-  var grow = growEase(clamp((t - .592) / .896));
+  var grow = growEase(clamp((t - 1.1) / 1.8));
   var c = 1 - grow;
   prop(vid, '--ct', (M.tile.t*c).toFixed(1) + 'px'); prop(vid, '--cr', (M.tile.r*c).toFixed(1) + 'px');
   prop(vid, '--cb', (M.tile.b*c).toFixed(1) + 'px'); prop(vid, '--cl', (M.tile.l*c).toFixed(1) + 'px');
   prop(vid, '--cr0', (4*c).toFixed(2) + 'px'); prop(vid, '--shade', grow.toFixed(3));
-  prop(glow, 'opacity', clamp(1 - grow*1.6).toFixed(3)); prop(cap, 'opacity', (1 - clamp((t - .592) / .35)).toFixed(3));
+  prop(glow, 'opacity', clamp(1 - grow*1.6).toFixed(3)); prop(cap, 'opacity', (1 - clamp((t - 1.1) / .6)).toFixed(3));
   prop(document.body, '--navp', clamp(grow*1.4).toFixed(3));
-  var k = easeInOutCubic(clamp((t - .96) / .528));
+  var k = easeInOutCubic(clamp((t - 1.9) / 1.1));
   title._ix = M.titleDx*(1 - k); title._iy = M.titleDy*(1 - k);
-  var kc = easeOutCubic(clamp((t - 1.168) / .32));
+  var kc = easeOutCubic(clamp((t - 2.3) / .9));
   award._ix = -(award._l + award._w + 20)*(1 - kc); award._iy = 0;
   photo._ix = (portrait ? (W - photo._l + 20) : -(photo._l + photo._w + 20))*(1 - kc); photo._iy = 0;
-  var kn = easeOutCubic(clamp((t - 1.232) / .368));
+  var kn = easeOutCubic(clamp((t - 2.5) / .8));
   note._io = disc._io = kn; note._iy = disc._iy = 12*(1 - kn); note._ix = disc._ix = 0;
   explore._ix = explore._iy = 0;
-  if(t >= 1.65 && !introDone){ introDone = true; document.documentElement.classList.remove('hp-lock'); startScroll(); }
+  if(t >= 3.3 && !introDone){ introDone = true; document.documentElement.classList.remove('hp-lock'); startScroll(); }
   // montage photo : coupes franches toutes les 2,08 s, léger zoom
   // une seule photo, fixe (les deux autres sont déjà en haut et dans la grille)
   if(shots.length && !shots._set){ shots._set = true; var keep = shots[shots.length - 1]; shots.forEach(function(s){ s.classList.toggle('on', s === keep); s.style.setProperty('--k', 1); }); }
@@ -3242,12 +3242,10 @@ function photoFilm(box, canvas){
       var dw = iw*sc, dh = ih*sc, x = W/2 - fx*dw, y = H/2 - fy*dh;
       cx.fillStyle = '#120e0b'; cx.fillRect(0, 0, W, H);
       if(dw < W*1.02 || dh < H*1.02){
-        // fond : la photo étirée en plein écran, très douce et assombrie
-        var bs = Math.max(W / amb.width, H / amb.height) * 1.08;
-        cx.imageSmoothingQuality = 'low';
-        cx.drawImage(amb, W/2 - amb.width*bs/2, H/2 - amb.height*bs/2, amb.width*bs, amb.height*bs);
-        cx.fillStyle = 'rgba(18,14,11,.55)'; cx.fillRect(0, 0, W, H);
-        cx.imageSmoothingQuality = 'high';
+        // fond net : la teinte chaude de la photo, sans flou
+        var bgG = cx.createRadialGradient(W/2, H*.55, 0, W/2, H*.55, Math.max(W, H)*.7);
+        bgG.addColorStop(0, 'rgb(46,21,6)'); bgG.addColorStop(.55, 'rgb(34,16,5)'); bgG.addColorStop(1, 'rgb(16,8,3)');
+        cx.fillStyle = bgG; cx.fillRect(0, 0, W, H);
         cx.drawImage(soft, x, y, dw, dh);
       } else cx.drawImage(img, x, y, dw, dh);
       // les flammes respirent
@@ -3379,8 +3377,7 @@ function setupFilm(box){
   function release(){
     var r = box.getBoundingClientRect(), out = clamp((innerHeight - r.bottom) / innerHeight), k = ease(out);
     if(k === release._k) return; release._k = k;
-    var st = $('.fstage', box); st.style.transform = k > 0 ? 'translate3d(0,' + (k*18).toFixed(2) + '%,0)' : '';
-    canvas.style.opacity = k > 0 ? (1 - k*.55).toFixed(3) : '';
+    // plus de décalage du décor en fin de film : la page suivante le recouvre proprement
   }
   function frame(now){
     if(!running) return; raf = requestAnimationFrame(frame);
