@@ -2917,12 +2917,11 @@ if(spot){
   function tick(now){
     if(!on) return; raf = requestAnimationFrame(tick);
     // sans interaction, la lumière flâne doucement autour de la flamme
-    if(now - user > 2500 && !reduce){ var t = (now - t0) / 1000; tx = .5 + Math.sin(t*.45)*.2; ty = .38 + Math.sin(t*.7 + 1)*.12; }
     if(A.LOW && (spotN++ & 1)) return;
     var k = reduce ? 1 : (A.LOW ? .16 : .085); var nx = x + (tx - x)*k, ny = y + (ty - y)*k;
-    if(Math.abs(nx - x) < .0004 && Math.abs(ny - y) < .0004 && !A.LOW) return;
+    if(Math.abs(nx - x) < .0004 && Math.abs(ny - y) < .0004) return;
     x = nx; y = ny;
-    var fl = 1 + (reduce ? 0 : .025*Math.sin(now/90) + .015*Math.sin(now/37));
+    var fl = 1;   // au repos, rien ne se redessine
     light.style.setProperty('--x', (x*100).toFixed(2) + '%'); light.style.setProperty('--y', (y*100).toFixed(2) + '%');
     light.style.setProperty('--r', 'calc(min(34vmin,300px) * ' + fl.toFixed(3) + ')');
     spot.style.setProperty('--gx', (x*100).toFixed(2) + '%'); spot.style.setProperty('--gy', (y*100).toFixed(2) + '%');
@@ -3226,7 +3225,7 @@ function photoFilm(box, canvas){
   // repères dans la photo (0..1) : centre des flammes et position des trois flammes
   var focus = [.53, .36], flames = [[.374,.278,1],[.679,.313,.9],[.607,.411,.8]];
   return {
-    alive:true,
+    alive:false,
     resize:function(){
       D = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt((A.LOW ? 1.2e6 : 2.2e6) / Math.max(1, canvas.clientWidth*canvas.clientHeight)));
       W = Math.round(canvas.clientWidth*D); H = Math.round(canvas.clientHeight*D); canvas.width = W; canvas.height = H;
