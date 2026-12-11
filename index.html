@@ -454,6 +454,33 @@ body.is-home main{position:relative}
 .rv.in{opacity:1;transform:none;filter:none}
 @media (prefers-reduced-motion: reduce){ .rv{opacity:1;transform:none;filter:none;transition:none} }
 
+
+/* ---------- Effets MotionSites, à la sauce ANYAE ---------- */
+/* Lumière qui suit le curseur */
+.spot{position:relative;height:min(78svh,720px);min-height:420px;border-radius:28px;overflow:hidden;background:#100c0a;margin:0 0 80px;cursor:none;touch-action:pan-y}
+.spot-img,.spot-light{position:absolute;inset:0;background:center 40%/cover no-repeat}
+.spot-img{filter:brightness(.22) saturate(.6) blur(1px)}
+.spot-light{--x:50%;--y:40%;--r:min(34vmin,300px);-webkit-mask-image:radial-gradient(circle var(--r) at var(--x) var(--y),#000 0%,rgba(0,0,0,.85) 35%,transparent 100%);mask-image:radial-gradient(circle var(--r) at var(--x) var(--y),#000 0%,rgba(0,0,0,.85) 35%,transparent 100%);filter:saturate(1.05) brightness(1.05)}
+.spot::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle min(18vmin,160px) at var(--gx,50%) var(--gy,40%),rgba(255,176,90,.16),transparent 70%);mix-blend-mode:screen}
+.spot-ui{position:absolute;left:clamp(18px,4vw,44px);bottom:clamp(18px,4vw,40px);right:clamp(18px,4vw,44px);color:#F3E7D5;pointer-events:none}
+.glass{display:inline-block;padding:8px 16px;border-radius:99px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4)}
+.spot-q{margin:16px 0 0;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:clamp(24px,3.4vw,40px);line-height:1.15;max-width:22ch}
+/* Rangées de photos qui glissent au défilement */
+.rows{padding:20px 0 90px;overflow:hidden}
+.rows-t{text-align:center;font-family:'Jost',sans-serif;font-weight:200;font-size:clamp(34px,5vw,72px);line-height:.95;margin:0 0 36px;letter-spacing:.01em}
+.rows-t b{font-weight:600}
+.row{display:flex;gap:16px;width:max-content;margin:0 0 16px;will-change:transform}
+.row .it{flex:0 0 auto;width:clamp(200px,24vw,340px);aspect-ratio:4/5;border-radius:16px;background:#2a2320 center/cover no-repeat;box-shadow:0 10px 30px rgba(26,20,12,.14)}
+.row .it.wide{aspect-ratio:5/4;width:clamp(240px,30vw,420px)}
+/* Mots qui montent un par un, texte qui s'éclaire au défilement */
+.w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em;margin-bottom:-.08em}
+.w>i{display:inline-block;font-style:inherit;transform:translateY(105%);transition:transform .9s cubic-bezier(.2,.75,.2,1)}
+.wd.in .w>i{transform:none}
+.lit .c{opacity:.18;transition:opacity .25s}
+.lit .c.on{opacity:1}
+/* Boutons aimantés */
+.btn.mag{transition:transform .35s cubic-bezier(.2,.7,.2,1),background .3s,color .3s,box-shadow .3s}
+@media (prefers-reduced-motion: reduce){ .w>i{transform:none;transition:none} .lit .c{opacity:1} .spot{cursor:auto} }
 /* ---------- Responsive ---------- */
 @media (prefers-reduced-motion: reduce){ .page-head h1,.page-head p{animation:none} }
 
@@ -677,6 +704,11 @@ body.is-home main{position:relative}
       <h1 id="h-histoire">Notre histoire</h1>
       <p data-edit="histoire-intro">[Phrase d’introduction à écrire avec la créatrice.]</p>
     </div>
+    <div class="spot" id="spot" aria-label="Une bougie ANYAE allumée : passez le doigt ou la souris pour l’éclairer">
+      <div class="spot-img" data-img="p-hero"></div>
+      <div class="spot-light" data-img="p-hero" aria-hidden="true"></div>
+      <div class="spot-ui"><span class="glass">Approchez la lumière</span><p class="spot-q">« Une bougie, c’est un moment qu’on s’offre. »</p></div>
+    </div>
     <div class="story">
       <div class="ph" data-photo="createur" data-alt="La créatrice d’ANYAE">[Photo de la créatrice]</div>
       <div>
@@ -702,6 +734,11 @@ body.is-home main{position:relative}
         <a class="btn btn-fill" href="#contact">Prendre rendez-vous à l’atelier</a>
       </div>
     </div>
+  </div>
+  <div class="rows" id="rows" aria-label="L’atelier en images">
+    <h2 class="rows-t"><span>L’ATELIER</span> <b>EN IMAGES</b></h2>
+    <div class="row" data-dir="-1"></div>
+    <div class="row" data-dir="1"></div>
   </div>
 </section>
 
@@ -2757,6 +2794,130 @@ $$('.view:not([data-view="accueil"]):not([data-view="admin"]) .page-head h1').fo
 if(!reduce && 'IntersectionObserver' in window){
   var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }); }, { rootMargin:'0px 0px -8% 0px', threshold:.06 });
   $$('.view:not([data-view="accueil"]):not([data-view="admin"]) .wrap > *').forEach(function(n){ n.classList.add('rv'); io.observe(n); });
+}
+})();
+
+</script>
+<script>
+/* =====================================================================
+   EFFETS INSPIRÉS DE MOTIONSITES, DANS LA DA ANYAE
+   1. lumière qui suit le curseur (Notre histoire)
+   2. rangées de photos qui glissent en sens opposé au défilement
+   3. titres qui montent mot par mot, texte qui s'éclaire en défilant
+   4. boutons aimantés (souris uniquement)
+   ===================================================================== */
+(function(){
+'use strict';
+var A = window.ANYAE; if(!A) return;
+var $ = A.$, $$ = A.$$, reduce = A.reduce;
+var IM = window.ANYAE_IMG || {};
+function paint(root){ $$('[data-img]', root).forEach(function(n){ var k = n.getAttribute('data-img'); if(IM[k]) n.style.backgroundImage = 'url("' + IM[k] + '")'; }); }
+
+/* ---------- 1. La lumière qui suit le curseur ---------- */
+var spot = $('#spot');
+if(spot){
+  paint(spot);
+  var light = $('.spot-light', spot), tx = .5, ty = .4, x = .5, y = .4, user = 0, on = false, raf = 0, t0 = performance.now();
+  function setT(e){ var r = spot.getBoundingClientRect(); tx = (e.clientX - r.left) / r.width; ty = (e.clientY - r.top) / r.height; user = performance.now(); }
+  spot.addEventListener('pointermove', setT);
+  spot.addEventListener('pointerdown', setT);
+  function tick(now){
+    if(!on) return; raf = requestAnimationFrame(tick);
+    // sans interaction, la lumière flâne doucement autour de la flamme
+    if(now - user > 2500 && !reduce){ var t = (now - t0) / 1000; tx = .5 + Math.sin(t*.45)*.2; ty = .38 + Math.sin(t*.7 + 1)*.12; }
+    var k = reduce ? 1 : .085; x += (tx - x)*k; y += (ty - y)*k;
+    var fl = 1 + (reduce ? 0 : .025*Math.sin(now/90) + .015*Math.sin(now/37));
+    light.style.setProperty('--x', (x*100).toFixed(2) + '%'); light.style.setProperty('--y', (y*100).toFixed(2) + '%');
+    light.style.setProperty('--r', 'calc(min(34vmin,300px) * ' + fl.toFixed(3) + ')');
+    spot.style.setProperty('--gx', (x*100).toFixed(2) + '%'); spot.style.setProperty('--gy', (y*100).toFixed(2) + '%');
+  }
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){ es.forEach(function(e){ on = e.isIntersecting; cancelAnimationFrame(raf); if(on) raf = requestAnimationFrame(tick); }); }).observe(spot);
+  } else { on = true; raf = requestAnimationFrame(tick); }
+}
+
+/* ---------- 2. Rangées de photos ---------- */
+var rowsBox = $('#rows');
+if(rowsBox){
+  var rows = $$('.row', rowsBox);
+  var sets = [
+    ['p-hero','p-fleurs','b-calme-courage','p-bocal-anyae','p-coquillages','b-paix-positivite','p-bocal-framboise'],
+    ['p-pierres','b-estime','p-fleur-rose','b-protection','p-allumee','b-vitalite','p-fleurs']
+  ];
+  rows.forEach(function(row, i){
+    var list = sets[i].filter(function(k){ return IM[k]; });
+    // contenu doublé pour ne jamais voir de bord vide
+    list.concat(list).forEach(function(k, j){
+      var d = document.createElement('div'); d.className = 'it' + (k === 'p-pierres' || (j % 4 === 2) ? ' wide' : ''); d.setAttribute('aria-hidden', 'true');
+      d.style.backgroundImage = 'url("' + IM[k] + '")'; row.appendChild(d);
+    });
+  });
+  var vis = false, rq = 0;
+  function move(){
+    rq = 0; var r = rowsBox.getBoundingClientRect();
+    var p = (innerHeight - r.top) / (innerHeight + r.height); // 0 → 1 pendant la traversée
+    rows.forEach(function(row){
+      var dir = +row.getAttribute('data-dir'), span = Math.max(0, row.scrollWidth/2 - innerWidth*.2);
+      var off = dir < 0 ? -p*span*.55 : -span*.55 + p*span*.55;
+      row.style.transform = 'translate3d(' + off.toFixed(1) + 'px,0,0)';
+    });
+  }
+  addEventListener('scroll', function(){ if(vis && !rq && !reduce) rq = requestAnimationFrame(move); }, { passive:true });
+  if('IntersectionObserver' in window) new IntersectionObserver(function(es){ vis = es[0].isIntersecting; if(vis) move(); }).observe(rowsBox);
+  addEventListener('resize', move);
+  A.onEnter('histoire', function(){ setTimeout(move, 50); });
+}
+
+/* ---------- 3. Mots qui montent, texte qui s'éclaire ---------- */
+function wrapWords(el, cls){
+  // garde exactement le même texte (les espaces restent des espaces), pour l'espace créatrice
+  var txt = el.textContent; el.textContent = '';
+  txt.split(/(\s+)/).forEach(function(part, i){
+    if(!part) return;
+    if(/^\s+$/.test(part)){ el.appendChild(document.createTextNode(part)); return; }
+    var s = document.createElement('span'); s.className = cls;
+    if(cls === 'w'){ var inner = document.createElement('i'); inner.textContent = part; inner.style.transitionDelay = Math.min(i*.025, .6) + 's'; s.appendChild(inner); }
+    else s.textContent = part;
+    el.appendChild(s);
+  });
+}
+if(!reduce && 'IntersectionObserver' in window){
+  var heads = $$('.story h2, .rows-t, [data-view="bougies"] .scrolly-head h2');
+  var ioW = new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); ioW.unobserve(e.target); } }); }, { threshold:.3 });
+  heads.forEach(function(h){
+    if(h.children.length && h.querySelector('b')){
+      // titres en deux graisses : on découpe chaque partie
+      Array.prototype.slice.call(h.childNodes).forEach(function(n){ if(n.nodeType === 1){ wrapWords(n, 'w'); } });
+    } else wrapWords(h, 'w');
+    h.classList.add('wd'); ioW.observe(h);
+  });
+  // le premier paragraphe de chaque histoire s'éclaire mot à mot pendant la lecture
+  var lit = $$('.story p[data-edit="histoire-1"], .story p[data-edit="savoir-1"], .story p[data-edit="atelier-texte"]');
+  lit.forEach(function(p){ wrapWords(p, 'c'); p.classList.add('lit'); });
+  var lq = 0;
+  function light2(){
+    lq = 0;
+    lit.forEach(function(p){
+      if(!p.offsetParent) return;
+      var r = p.getBoundingClientRect(), H = innerHeight;
+      var k = (H*.85 - r.top) / (H*.5 + r.height*.6);
+      var words = p.querySelectorAll('.c'), n = Math.round(Math.max(0, Math.min(1, k)) * words.length);
+      for(var i = 0; i < words.length; i++) words[i].classList.toggle('on', i < n);
+    });
+  }
+  addEventListener('scroll', function(){ if(!lq) lq = requestAnimationFrame(light2); }, { passive:true });
+  A.onEnter('histoire', function(){ setTimeout(light2, 60); });
+}
+
+/* ---------- 4. Boutons aimantés ---------- */
+if(!reduce && window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches){
+  document.addEventListener('pointermove', function(e){
+    var b = e.target.closest && e.target.closest('.btn, .hp-disc, .hp-p-disc a');
+    $$('.btn.mag').forEach(function(x){ if(x !== b){ x.style.transform = ''; x.classList.remove('mag'); } });
+    if(!b || b.disabled) return;
+    var r = b.getBoundingClientRect(), dx = e.clientX - (r.left + r.width/2), dy = e.clientY - (r.top + r.height/2);
+    b.classList.add('mag'); b.style.transform = 'translate(' + (dx*.18).toFixed(1) + 'px,' + (dy*.28).toFixed(1) + 'px)';
+  }, { passive:true });
 }
 })();
 
