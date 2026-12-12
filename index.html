@@ -55,6 +55,15 @@ html,body{overflow-x:clip}
 .ob-opt{display:inline-flex;align-items:center;gap:6px;min-height:36px}
 .ob-note{margin:12px 0 0;font-size:13px;color:var(--soft)}
 [hidden]{display:none!important}
+/* vitrines : la vraie photo d'abord, la 3D en option */
+.stage-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;transition:opacity .3s ease-out;background:#1a130e}
+.stagebox:not(.photo-mode) .stage-photo{opacity:0;pointer-events:none}
+.stagebox.photo-mode .hint,.stagebox.photo-mode .recenter,.stagebox.photo-mode .note3d{display:none}
+.view3d{position:absolute;left:14px;top:14px;z-index:4;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.55);background:rgba(20,14,10,.55);color:#fff;font:inherit;font-size:13px;letter-spacing:.04em;cursor:pointer}
+.view3d .v-off{display:none}.stagebox:not(.photo-mode) .view3d .v-on{display:none}.stagebox:not(.photo-mode) .view3d .v-off{display:inline}
+.note3d{position:absolute;left:0;right:0;top:64px;z-index:3;margin:0;text-align:center;font-size:11px;color:rgba(255,255,255,.75);pointer-events:none}
+.stagebox .nav-arrows{z-index:4}
+.thumb .pic.real img{object-fit:cover;width:100%;height:100%;border-radius:inherit;filter:none}
 .story.solo{grid-template-columns:minmax(0,1fr);max-width:760px}
 .btn.is-off{opacity:.45;pointer-events:none}
 .field .err{margin:6px 0 0;font-size:13px;color:#b4412f}
@@ -736,11 +745,14 @@ body.is-home footer{display:none}
   <div class="wrap">
     <div class="page-head">
       <h1 id="h-bougies">Nos bougies</h1>
-      <p>Cire végétale, parfums de Grasse et décors naturels. Faites tourner la bougie du bout des doigts.</p>
+      <p>Cire végétale, parfums de Grasse et décors naturels. Chaque bougie en photo, et en 3D si vous voulez la faire tourner.</p>
     </div>
     <div class="show">
-      <div class="stagebox" id="cStage">
+      <div class="stagebox photo-mode" id="cStage">
         <div class="grain" aria-hidden="true"></div>
+        <img class="stage-photo" id="cPhoto" alt="" decoding="async">
+        <button class="view3d" id="c3D" type="button" aria-pressed="false"><span class="v-on">Voir en 3D</span><span class="v-off">Voir la photo</span></button>
+        <p class="note3d" aria-hidden="true">Aperçu 3D indicatif · la photo fait foi, chaque création est unique</p>
         <canvas id="cCanvas" role="img" tabindex="0" aria-label="Bougie en 3D. Glissez, ou utilisez les flèches gauche et droite du clavier, pour la faire tourner"></canvas>
         <button class="recenter" id="cReset" type="button" aria-label="Remettre la bougie de face"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg><span>Recentrer</span></button>
         <span class="hint" aria-hidden="true">Glissez pour faire tourner</span>
@@ -806,8 +818,11 @@ body.is-home footer{display:none}
     </div>
     <div class="cats" id="jCats" role="group" aria-label="Catégories de bijoux"></div>
     <div class="show">
-      <div class="stagebox" id="jStage">
+      <div class="stagebox photo-mode" id="jStage">
         <div class="grain" aria-hidden="true"></div>
+        <img class="stage-photo" id="jPhoto" alt="" decoding="async">
+        <button class="view3d" id="j3D" type="button" aria-pressed="false"><span class="v-on">Voir en 3D</span><span class="v-off">Voir la photo</span></button>
+        <p class="note3d" aria-hidden="true">Aperçu 3D indicatif · la photo fait foi, chaque création est unique</p>
         <canvas id="jCanvas" role="img" aria-label="Bijou en 3D, glissez horizontalement pour le faire tourner"></canvas>
         <span class="hint" aria-hidden="true">Glissez pour faire tourner</span>
         <div class="nav-arrows">
@@ -1784,7 +1799,7 @@ function orangeSlice(r){ var top=new T.MeshStandardMaterial({ map:orangeTex(), r
 function addFloaters(decor, kind, rand){
   var list = [];
   function add(o, x, y, z){ o.position.set(x,y,z); o.rotation.set(rand()*3, rand()*6, rand()*3); decor.add(o); list.push({ o:o, by:y, ph:rand()*6.28, sp:.6+rand()*.6, amp:.04+rand()*.06, rs:(rand()-.5)*.5 }); }
-  var spots = [[-1.45,.75,.3],[1.42,-.45,.4],[1.12,1.05,-.4],[-1.3,-.45,.5],[.25,1.4,-.8]];
+  var spots = [[-1.12,.7,.3],[1.1,-.4,.4],[.95,.95,-.4],[-1.05,-.4,.5],[.2,1.2,-.8]];
   spots.forEach(function(s, i){
     var o;
     if(kind==='shells') o = i%2 ? shell(.17) : shell(.12);
@@ -1843,7 +1858,7 @@ function createShowcase(o){
     list.forEach(function(i){
       var it = o.items[i];
       var b = el('button', { 'class':'thumb', type:'button', 'aria-current': i===active?'true':'false' }, [
-        el('span', { 'class':'pic' }, [ el('img', { src:thumbs[i], alt:'' }) ]), el('span', { 'class':'nm', text:it.name }) ]);
+        el('span', { 'class':'pic' + (it.photo ? ' real' : '') }, [ el('img', { src:it.photo || thumbs[i], alt:'' }) ]), el('span', { 'class':'nm', text:it.name }) ]);
       b.addEventListener('click', function(){ select(i); });
       o.thumbsEl.appendChild(el('li', null, [b]));
     });
@@ -1935,6 +1950,21 @@ var AMBIANCES = {
 };
 A.AMBIANCES = AMBIANCES;
 function candleLook(c){ var a = AMBIANCES[c.ambiance] || AMBIANCES.vanillee; return { theme:a.theme, floaters:c.floaters || a.floaters }; }
+// la photo réelle remplit la scène ; s'il n'y en a pas, on montre la 3D
+function stagePhoto(p, src, alt){
+  var img = $('#' + p + 'Photo'), stage = $('#' + p + 'Stage'), btn = $('#' + p + '3D');
+  if(!img) return;
+  if(src){ if(img.getAttribute('src') !== src) img.src = src; img.alt = alt; img.hidden = false; }
+  else { img.hidden = true; img.removeAttribute('src'); if(stage.classList.contains('photo-mode') && A.T3 && A.T3.has3D) set3D(p, true); }
+  btn.hidden = !(A.T3 && A.T3.has3D) || !src;
+}
+function showOf(p){ return p === 'c' ? candleShow : jewelShow; }
+function set3D(p, on){
+  var stage = $('#' + p + 'Stage'), btn = $('#' + p + '3D'), sh = showOf(p);
+  stage.classList.toggle('photo-mode', !on); btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  if(sh){ if(on) sh.start(); else sh.stop(); }
+}
+['c','j'].forEach(function(p){ var b = $('#' + p + '3D'); if(b) b.addEventListener('click', function(){ set3D(p, $('#' + p + 'Stage').classList.contains('photo-mode')); }); });
 function candleImg(c){ return c.imgData || (c.img && A.IMG[c.img]) || null; }
 function priceOf(p){ return typeof p==='number' && p>0 ? A.euro(p) : (typeof p==='string' && p ? p : null); }
 function dispoBadge(d){ return el('span', { 'class':'dispo'+(d===false?' off':''), text: d===false ? 'Momentanément indisponible' : 'Disponible' }); }
@@ -1948,7 +1978,7 @@ function candleInfo(i, animate){
     box.appendChild(el('h2', { text:c.name }));
     if(c.tags && c.tags.length) box.appendChild(el('div', { 'class':'tags' }, c.tags.map(function(t){ return el('span', { text:t }); })));
     var ph = candleImg(c);
-    if(ph) box.appendChild(el('div', { 'class':'photo-real' }, [ el('img', { src:ph, alt:'Photo de la bougie ' + c.name, loading:'lazy' }), el('span', { text:'Photo de la création' }) ]));
+    stagePhoto('c', ph, 'Photo de la bougie ' + c.name + ', telle que vous la recevrez');
     if(c.desc) box.appendChild(el('p', { 'class':'desc', text:c.desc }));
     if(c.notes && (c.notes.tete || c.notes.coeur || c.notes.fond)){
       var nb = el('div', { 'class':'notes', 'aria-label':'Notes olfactives' });
@@ -1995,7 +2025,7 @@ function attachModels(show){
 function candleItems(texs){
   return A.CANDLES.map(function(c, idx){
     var look = candleLook(c);
-    return { name:c.name, theme:look.theme, build:function(i){
+    return { name:c.name, photo:candleImg(c), theme:look.theme, build:function(i){
       var tex = texs[idx] || null;
       var jar = buildJar('bocal', { wax:c.wax || '#F1EAE0', topTex:tex, wick:c.wick || (c.specs && /bois/i.test(c.specs.meche||'') ? 'bois' : 'coton'), labelText:c.name });
       var root = new T.Group(), spin = new T.Group(), decor = new T.Group();
@@ -2071,7 +2101,7 @@ function jewelInfo(i, animate){
     box.appendChild(el('div', { 'class':'rule' }));
     box.appendChild(el('h2', { text:j.name }));
     var src = jewelImg(j);
-    if(src) box.appendChild(el('div', { 'class':'photo-real' }, [ el('img', { src:src, alt:'Photo : ' + j.name, loading:'lazy' }), el('span', { text:'Photo de la création' }) ]));
+    stagePhoto('j', src, 'Photo du ' + j.name.charAt(0).toLowerCase() + j.name.slice(1));
     if(j.desc) box.appendChild(el('p', { 'class':'desc', text:j.desc }));
     var ul = el('ul', { 'class':'specs' });
     [['materiaux','Matériaux'],['dimensions','Dimensions']].forEach(function(f){ if(j[f[0]]) ul.appendChild(el('li', null, [ el('span', null, [ el('span', { 'class':'k', text:f[1]+' : ' }), j[f[0]] ]) ])); });
@@ -2092,7 +2122,7 @@ function photoPlate(src){
 function initJewels(){
   var items = A.BIJOUX.map(function(j){
     var short = j.name.replace(/^Bracelet /,'').replace(/^de /,''); short = short.charAt(0).toUpperCase()+short.slice(1);
-    return { name:short, theme:{ s1:'#F2E9DD', s2:'#D6C1A3' }, build:function(){
+    return { name:short, photo:jewelImg(j), theme:{ s1:'#F2E9DD', s2:'#D6C1A3' }, build:function(){
       var root = new T.Group(), spin = new T.Group(), tilt = new T.Group(); root.add(spin); spin.add(tilt);
       if(j.cat==='bracelets' && j.pat){ tilt.add(makeBracelet(j.pat)); tilt.rotation.x = 1.12; return { root:root, spin:spin, auto:.25, thumb:{ cy:2.2, cz:5.3, y:0 } }; }
       if(j.cat==='colliers' && j.stone){ var n = makeNecklace(j.stone, j.metal); n.position.y = -.1; tilt.add(n); return { root:root, spin:spin, tiltX:.08, thumb:{ cy:.3, cz:6 } }; }
@@ -2100,7 +2130,7 @@ function initJewels(){
       var pl = photoPlate(jewelImg(j)); pl.position.y = .1; tilt.add(pl); return { root:root, spin:spin, thumb:{ cy:.4, cz:5.2 } };
     }};
   });
-  jewelShow = createShowcase({ canvas:$('#jCanvas'), items:items, thumbsEl:$('#jThumbs'), prev:$('#jPrev'), next:$('#jNext'), onInfo:jewelInfo, h:2.2, w:2.4, maxS:1.35, plinth:'wood', yOff:.14, fill:.72 });
+  jewelShow = createShowcase({ canvas:$('#jCanvas'), items:items, thumbsEl:$('#jThumbs'), prev:$('#jPrev'), next:$('#jNext'), onInfo:jewelInfo, h:2.2, w:2.4, maxS:1.35, plinth:'wood', yOff:.1, fill:.62 });
   setJewelCat(firstCat());
 }
 var catBox = $('#jCats');
@@ -2385,10 +2415,10 @@ fontsReady.then(function(){
     setTimeout(go, 60);
   }
   A.onEnter('bougies', function(){
-    whenNear($('#cCanvas'), function(){ if(!candleInit) candleInit = initCandles(); candleInit.then(function(){ if(location.hash==='#bougies') candleShow.start(); }); });
+    whenNear($('#cCanvas'), function(){ if(!candleInit) candleInit = initCandles(); candleInit.then(function(){ if(location.hash==='#bougies' && !$('#cStage').classList.contains('photo-mode')) candleShow.start(); }); });
   });
   A.onLeave('bougies', function(){ if(candleShow) candleShow.stop(); });
-  A.onEnter('bijoux', function(){ whenNear($('#jCanvas'), function(){ if(!jewelShow) initJewels(); if(location.hash==='#bijoux') jewelShow.start(); }); });
+  A.onEnter('bijoux', function(){ whenNear($('#jCanvas'), function(){ if(!jewelShow) initJewels(); if(location.hash==='#bijoux' && !$('#jStage').classList.contains('photo-mode')) jewelShow.start(); }); });
   A.onLeave('bijoux', function(){ if(jewelShow) jewelShow.stop(); });
   A.onEnter('personnaliser', function(){ if(!cfg){ cfg = createConfigurator(); renderPots(); if(state.pot){ cfg.layout(); cfg.setPot(state.pot); } } if(state.pot) cfg.start(); });
   A.onLeave('personnaliser', function(){ if(cfg) cfg.stop(); });
