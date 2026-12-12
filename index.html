@@ -71,6 +71,7 @@ html,body{overflow-x:clip}
 .ob-opt{display:inline-flex;align-items:center;gap:6px;min-height:36px}
 .ob-note{margin:12px 0 0;font-size:13px;color:var(--soft)}
 [hidden]{display:none!important}
+.view.on{animation:none!important}
 /* vitrines : la vraie photo d'abord, la 3D en option */
 .stage-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;transition:opacity .3s ease-out;background:#1a130e}
 .stagebox:not(.photo-mode) .stage-photo{opacity:0;pointer-events:none}
@@ -84,6 +85,7 @@ html,body{overflow-x:clip}
 .cfg .step{margin:0 0 4px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
 .supp.tbc,.pricing .tbc span:last-child{color:var(--soft);font-style:italic}
 .msg-prev{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:4;margin:0;padding:8px 16px;border-radius:999px;background:#d8c3a0;color:#3a2a1c;font-family:Caveat,cursive;font-size:22px;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis;box-shadow:0 8px 20px -10px rgba(0,0,0,.5)}
+.formnote{margin:4px 0 12px;font-size:13px;line-height:1.5;color:var(--soft)}
 .ship{margin:-4px 0 16px;font-size:13px;color:var(--soft)}
 .btn.is-off{opacity:.45;pointer-events:none}
 .field .err{margin:6px 0 0;font-size:13px;color:#b4412f}
@@ -183,7 +185,7 @@ html,body{overflow-x:clip}
 .thumb .pic{width:92px;height:92px;display:flex;align-items:flex-end;justify-content:center}
 .thumb img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 8px rgba(70,45,25,.22));transition:transform .5s}
 .thumb .ph{width:56px;height:66px;border-radius:12px;background:var(--bg2);border:1px solid var(--line)}
-.thumb .nm{max-width:14ch;text-align:center;line-height:1.3;padding-bottom:5px;border-bottom:1px solid transparent}
+.thumb .nm{max-width:16ch;text-align:center;line-height:1.3;padding-bottom:5px;border-bottom:1px solid transparent;white-space:normal;overflow:visible;text-overflow:clip;word-break:normal;hyphens:auto}
 .thumb[aria-current="true"] .nm{border-color:var(--ink);color:var(--ink)}
 .thumb[aria-current="true"] img{transform:translateY(-5px) scale(1.07)}
 .cats{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:0 0 26px}
@@ -537,7 +539,7 @@ body.is-home main{position:relative}
 @media (prefers-reduced-motion: reduce){ .w>i{transform:none;transition:none} .lit .c{opacity:1} .spot{cursor:auto} }
 
 /* ---------- Film au défilement (bougies & bijoux) ---------- */
-.film{--u:min(calc(100vw / 1440),calc(100vh / 900));--ease:cubic-bezier(.22,.8,.2,1);position:relative;height:230vh;margin-top:-1px}
+.film{--u:min(calc(100vw / 1440),calc(100vh / 900));--ease:cubic-bezier(.22,.8,.2,1);position:relative;height:165vh;margin-top:-1px}
 .fstage{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:radial-gradient(ellipse 70% 70% at 50% 55%,#2a1f17,#120e0b 70%);color:#F3E7D5}
 .film[data-film="bijou"] .fstage{background:radial-gradient(ellipse 70% 70% at 50% 55%,#efe6d8,#d9cbb5 75%);color:#2B2622}
 .fcv{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -570,7 +572,7 @@ body.is-home main{position:relative}
 .film+.wrap{position:relative;z-index:2;background:var(--bg);box-shadow:0 0 0 100vmax var(--bg);clip-path:inset(0 -100vmax)}
 .film::after{content:"";position:absolute;left:0;right:0;bottom:0;height:160px;background:linear-gradient(to bottom,rgba(0,0,0,0),var(--bg));pointer-events:none;z-index:3}
 @media (max-width:820px),(max-aspect-ratio:1/1){
-  .film{--u:calc(100vw / 820);height:210vh}
+  .film{--u:calc(100vw / 820);height:155vh}
   .ftop{top:max(84px,calc(150 * var(--u)))}
   .fdesc{bottom:max(150px,calc(240 * var(--u)));font-size:max(22px,calc(46 * var(--u)))}
   .fcta{flex-direction:column;gap:14px;bottom:max(40px,calc(90 * var(--u)))}
@@ -759,7 +761,7 @@ body.is-home footer{display:none}
       <div class="fch bot" data-a="1.35" data-b="3.15"><span class="haze" aria-hidden="true"></span><p class="feb">LA FLAMME</p><h3><span class="l1">Trois mèches,</span><span class="l2">une lumière douce.</span></h3></div>
       <div class="fch" data-a="4.6" data-b="6.0"><span class="haze" aria-hidden="true"></span><p class="feb">LE SECRET</p><h3><span class="l1">Des pétales de rose</span><span class="l2">posés à la main.</span></h3></div>
       <div class="fch" data-a="6.45" data-b="7.95"><span class="haze" aria-hidden="true"></span><p class="feb">LE PARFUM</p><h3><span class="l1">Fragrances de Grasse,</span><span class="l2">cire végétale.</span></h3></div>
-      <div class="fch" data-a="8.35" data-b="9.75"><span class="haze" aria-hidden="true"></span><p class="feb">LE MOMENT</p><h3><span class="l1">Environ 35 heures,</span><span class="l2">rien que pour vous.</span></h3><a class="fpill" href="#" data-go="shop">Choisir ma bougie</a></div>
+      <div class="fch" data-a="8.35" data-b="9.75"><span class="haze" aria-hidden="true"></span><p class="feb">LE MOMENT</p><h3><span class="l1">Une flamme douce,</span><span class="l2">rien que pour vous.</span></h3><a class="fpill" href="#" data-go="shop">Choisir ma bougie</a></div>
     </div>
   </div>
   <div class="wrap">
@@ -957,6 +959,7 @@ body.is-home footer{display:none}
           <div class="field"><label for="mTel">Téléphone (facultatif)</label><input id="mTel" name="tel" type="tel" autocomplete="tel"></div>
           <div class="field"><label for="mObj">Objet</label><input id="mObj" name="objet" placeholder="Ex. : une question sur une bougie"></div>
           <div class="field"><label for="mTxt">Votre message</label><textarea id="mTxt" name="message" required></textarea></div>
+          <p class="formnote" data-nosend hidden></p>
           <button class="btn btn-fill" type="submit" id="mSend">Envoyer le message</button>
           <div class="msgbox" id="mOut" role="status"></div>
         </form>
@@ -968,6 +971,7 @@ body.is-home footer{display:none}
           <div class="field"><label for="rMail">E-mail</label><input id="rMail" type="email" autocomplete="email" required></div>
           <div class="field"><label for="rTel">Téléphone</label><input id="rTel" type="tel" autocomplete="tel"></div>
           <div class="field"><label for="rObj">Objet du rendez-vous (facultatif)</label><input id="rObj" placeholder="Ex. : bougie personnalisée pour un cadeau"></div>
+          <p class="formnote" data-nosend hidden></p>
           <button class="btn btn-fill" type="submit" id="rSend">Demander ce rendez-vous</button>
           <div class="msgbox" id="rOut" role="status"></div>
         </form>
@@ -1080,16 +1084,13 @@ var CANDLES = [
     specs:{ cire:'Cire de soja', meche:'Bois qui crépite', poids:'150 g', combustion:'Environ 35 heures', parfum:'Fragrance de Grasse, concentrée à 10 %', deco:'Fleurs séchées naturelles', pierre:'Œil de tigre' },
     price:19.9, theme:{ s1:'#EAE0D2', s2:'#B9A28B', plinth:'#B49C84' } },
   { id:'cerise-noire', name:'Cerise noire', img:'cerise', wax:'#F2EBDF', wick:'coton', floaters:'petals', tags:['Fruité gourmand'],
-    notes:{ tete:'Amande et frangipane', coeur:'Cerise', fond:'Vanille' },
-    specs:{ cire:'Cire de soja et coco', meche:'Coton sans plomb', combustion:'Environ 35 heures, sans fumée noire', parfum:'Parfum de Grasse' },
+    specs:{ parfum:'Parfum de Grasse' },
     price:19.9, theme:{ s1:'#F5E8E3', s2:'#DFC1B6', plinth:'#D9BFB1' } },
   { id:'ylang-ylang', name:'Ylang ylang', img:'ylang', wax:'#F1EDE6', wick:'coton', floaters:'lilac', tags:['Floral'],
-    notes:{ tete:'Jasmin', coeur:'Ylang ylang', fond:'Miel' },
-    specs:{ cire:'Cire de soja et coco', meche:'Coton sans plomb', combustion:'Environ 35 heures, sans fumée noire', parfum:'Parfum de Grasse' },
+    specs:{ parfum:'Parfum de Grasse' },
     price:19.9, theme:{ s1:'#F1ECF2', s2:'#D5CAD8', plinth:'#D3C6CF' } },
   { id:'cafe', name:'Café', img:'cafe', wax:'#EFE7DB', wick:'coton', floaters:'beans', tags:['Gourmand'],
-    notes:{ tete:'Réglisse', coeur:'Café et vanille', fond:'Caramel' },
-    specs:{ cire:'Cire de soja et coco', meche:'Coton sans plomb', combustion:'Environ 35 heures, sans fumée noire', parfum:'Parfum de Grasse' },
+    specs:{ parfum:'Parfum de Grasse' },
     price:19.9, theme:{ s1:'#F2E5D5', s2:'#C6A586', plinth:'#C09F80' } }
 ];
 var SPEC_LABELS = [
@@ -1125,13 +1126,13 @@ var CATS = [ ['colliers','Colliers'], ['bracelets','Bracelets'], ['bagues','Bagu
 
 /* ---------- Configurateur ---------- */
 var SCENTS = [
-  ['Bois de oud','Richesse orientale'],['Cèdre du Liban','Bois majestueux'],['Cerise noire explosive','Noirceur enivrante'],
+  ['Bois de oud','Richesse orientale'],['Café','Gourmand'],['Cèdre du Liban','Bois majestueux'],['Cerise noire explosive','Noirceur enivrante'],
   ['Citrouille vanillée','Épices sucrées'],['Clafoutis aux prunes','Festin pâtissier'],['Éclipse de lune','Lueur nocturne'],
   ['Fleur de coton','Légèreté aérienne'],['Fraise et menthe','Alliance givrée'],['Guimauve','Douceur réconfortante'],
   ['Jasmin','Étreinte enivrante'],['Linge propre','Fraîcheur et propreté'],['Litchi épicé','Passion orientale'],
   ['Marrons glacés','Trésors gourmands'],['Menthe & chocolat','Fraîcheur de cacao'],['Mûre myrtille','Saveur sauvage'],
   ['Patchouli poivré','Épices envoûtantes'],['Rhubarbe fraise','Fraîcheur acidulée'],['Rocher praliné','Gourmandise irrésistible'],
-  ['Thé vert','Fraîcheur vivifiante'],['Vanille épicée','Épices exquises']
+  ['Thé vert','Fraîcheur vivifiante'],['Vanille épicée','Épices exquises'],['Ylang ylang','Floral']
 ];
 // poids et dimensions : affichés seulement quand ils sont renseignés (rien n'est inventé)
 var POTS = [
@@ -1153,10 +1154,8 @@ var OPTIONS = {
   message:{ label:'Message', title:'Votre petit message', help:'Écrit à la main sur une étiquette en kraft.' }
 };
 var TAB_ORDER = ['cire','meche','parfum','decoIn','decoOut','bijou','message'];
-// Règles de compatibilité : liste blanche. Exemple à valider avec la créatrice.
-var RULES = [
-  { si:{ pot:'trois' }, interdit:{ meche:['bois'] }, pourquoi:'Le pot 3 mèches se fait en mèches coton.' }
-];
+// Règles de compatibilité : à valider avec la créatrice.
+var RULES = [];   // aucune restriction tant que la créatrice n'en a pas validé (à saisir dans son espace)
 
 /* ---------- FAQ ---------- */
 var FAQ = [
@@ -1170,8 +1169,7 @@ var FAQ = [
   ['Parfums', [
     ['Combien de senteurs proposez-vous ?','Une vingtaine : gourmandes, florales, boisées ou fraîches. Vous les retrouvez toutes dans le configurateur.']]],
   ['Bougies', [
-    ['Combien de temps dure une bougie ?','Environ 35 heures de combustion pour une bougie de 150 g. Les lampions brûlent plus de 10 heures.'],
-    ['Proposez-vous des lampions ?','Oui, des lampions en verre avec mèche en coton et cire de soja : 4,90 € parfumés, 2,90 € non parfumés pour vos décos de table.'],
+    ['Combien de temps dure une bougie ?','Comptez environ 35 heures pour une bougie de 150 g comme Linge propre ou Bois de oud. Pour les autres créations, la durée vous est précisée sur demande.'],
     ['Qu’est-ce que la pierre dans la bougie ?','Certaines bougies cachent une pierre polie (cristal de roche, œil de tigre…), à découvrir au fil de la combustion.']]],
   ['Bijoux', [
     ['Quels bijoux proposez-vous ?','Des bracelets en perles de pierres, chacun associé à une intention symbolique : sérénité, protection, confiance… D’autres créations pourront s’ajouter.']]],
@@ -1424,7 +1422,10 @@ function need(form){
   return true;
 }
 // sans adresse de réception branchée, le site ne prétend pas « envoyer » : il prépare la demande
-if(!CONFIG.email){ $('#mSend').textContent = 'Préparer ma demande'; $('#rSend').textContent = 'Préparer ma demande de rendez-vous'; }
+if(!CONFIG.email){
+  $('#mSend').textContent = 'Préparer ma demande'; $('#rSend').textContent = 'Préparer ma demande de rendez-vous';
+  $$('[data-nosend]').forEach(function(p){ p.hidden = false; p.textContent = 'Ce site n’envoie pas encore les messages lui-même. Ce bouton rédige votre demande : vous la copiez, puis vous l’envoyez à la créatrice en message privé sur Instagram ou Facebook.'; });
+}
 
 /* ---------- Demande liée à un produit (bougie, bijou, configuration) ---------- */
 var order = null;
@@ -1485,8 +1486,8 @@ function renderCal(){
   var next = el('button', { 'class':'arrow', type:'button', 'aria-label':'Mois suivant' }, [ icon('M9 18l6-6-6-6') ]);
   prev.disabled = calMonth <= new Date(today.getFullYear(), today.getMonth(), 1);
   next.disabled = new Date(calMonth.getFullYear(), calMonth.getMonth()+1, 1) > limit;
-  prev.addEventListener('click', function(){ calMonth.setMonth(calMonth.getMonth()-1); renderCal(); });
-  next.addEventListener('click', function(){ calMonth.setMonth(calMonth.getMonth()+1); renderCal(); });
+  prev.addEventListener('click', function(){ calMonth.setMonth(calMonth.getMonth()-1); pickDay = null; pickSlot = null; renderCal(); renderSlots(); });
+  next.addEventListener('click', function(){ calMonth.setMonth(calMonth.getMonth()+1); pickDay = null; pickSlot = null; renderCal(); renderSlots(); });
   calBox.appendChild(el('div', { 'class':'cal-head' }, [ prev, el('b', { text:fmtMonth.format(calMonth) }), next ]));
   var g = el('div', { 'class':'cal-grid' });
   ['L','M','M','J','V','S','D'].forEach(function(d, i){ g.appendChild(el('span', { 'class':'dn', 'aria-hidden':'true', text:d })); });
@@ -2162,7 +2163,7 @@ function jewelInfo(i, animate){
     var ul = el('ul', { 'class':'specs' });
     // même structure pour tous : seules les informations connues s'affichent
     var intent = j.intention || (j.cat === 'bracelets' ? j.name.replace(/^Bracelet (de |d’)?/i, '') : '');
-    [['intention','Intention', intent], ['pierres','Pierres', j.pierres], ['taille','Taille de poignet', j.taille], ['materiaux','Fil et fermoir', j.materiaux], ['dimensions','Dimensions', j.dimensions]].forEach(function(f){ if(f[2]) ul.appendChild(el('li', null, [ el('span', null, [ el('span', { 'class':'k', text:f[1]+' : ' }), f[2] ]) ])); });
+    [['intention','Intention', intent], ['pierres','Pierres', j.pierres], ['taille','Taille de poignet', j.taille], ['materiaux','Fil et fermoir', j.materiaux], ['dimensions','Dimensions', j.dimensions]].forEach(function(f){ if(f[2]) ul.appendChild(el('li', null, [ A.icon('M12 4l2.5 5 5.5.8-4 3.9.9 5.5L12 16.6 7.1 19.2 8 13.7 4 9.8l5.5-.8z'), el('span', null, [ el('span', { 'class':'k', text:f[1]+' : ' }), f[2] ]) ])); });
     if(ul.children.length) box.appendChild(ul);
     var pr = priceOf(j.price);
     box.appendChild(el('div', { 'class':'buyrow' }, [ pr ? el('p', { 'class':'price', text:pr }) : el('p', { 'class':'desc', style:'margin:0', text:'Prix sur demande' }), dispoBadge(j.dispo) ]));
@@ -2239,13 +2240,17 @@ function renderPots(){
 }
 function choosePot(id){
   state.pot = id;
-  Object.keys(state).forEach(function(k){ if(k!=='pot' && k!=='message') state[k]=null; });
+  // les choix déjà faits sont gardés ; seul un choix devenu impossible avec ce pot est retiré
+  var dropped = [];
+  A.TAB_ORDER.forEach(function(k){ if(k!=='message' && state[k] && allowed(k, state[k]) !== true){ dropped.push(A.OPTIONS[k].label); state[k] = null; } });
   // vérifie les règles après changement de pot
   var show = function(){
     potsBox.style.display = 'none'; cfgBox.classList.add('on');
     $('#pIntro').textContent = 'Composez votre bougie, elle prend forme sous vos yeux.';
-    tab = 'cire'; renderTabs(); renderPanel(); renderRecap();
-    if(cfg){ cfg.layout(); cfg.setPot(id); cfg.start(); }
+    tab = A.TAB_ORDER.filter(function(k){ return k==='message' ? !state.message : !state[k]; })[0] || 'cire';
+    if(cfg){ cfg.layout(); cfg.setPot(id); A.TAB_ORDER.forEach(function(k){ if(k!=='message' && state[k]) cfg.apply(k, state[k]); }); if(state.message) cfg.setMessage(state.message); cfg.start(); }
+    renderTabs(); renderPanel(); renderRecap();
+    if(dropped.length) $('#pIntro').textContent = 'Avec ce pot, choisissez à nouveau : ' + dropped.join(', ') + '.';
     if(hasGsap && !reduce) gsap.fromTo(cfgBox, { opacity:0, y:16 }, { opacity:1, y:0, duration:.6, ease:'power3.out' });
   };
   if(hasGsap && !reduce) gsap.to(potsBox.children, { opacity:0, y:-12, scale:.96, duration:.35, stagger:.06, onComplete:function(){ gsap.set(potsBox.children, { clearProps:'all' }); show(); } });
@@ -2328,7 +2333,7 @@ function renderRecap(){
   var pot = A.POTS.filter(function(p){ return p.id===state.pot; })[0]; if(!pot) return;
   var potDesc = pot.name + ([pot.poids, pot.dimensions].filter(Boolean).length ? ' (' + [pot.poids, pot.dimensions].filter(Boolean).join(', ') + ')' : '');
   var bt0 = state.bijou==='avec' && state.bijouType ? A.BIJOU_TYPES.filter(function(t){ return t.id===state.bijouType; })[0] : null;
-  var rows = [['Pot', potDesc], ['Cire', label('cire')], ['Mèche', label('meche')], ['Parfum', label('parfum')], ['Déco intérieure', label('decoIn')], ['Déco extérieure', label('decoOut')], ['Bijou', label('bijou') + (bt0 ? ' · ' + bt0.name : '')], ['Message', state.message ? '« '+state.message+' »' : null]];
+  var rows = [['Pot', potDesc], ['Cire', label('cire')], ['Mèche', label('meche')], ['Parfum', label('parfum')], ['Déco intérieure', label('decoIn')], ['Déco extérieure', label('decoOut')], ['Bijou', label('bijou') ? label('bijou') + (bt0 ? ' · ' + bt0.name : '') : null], ['Message', state.message ? '« '+state.message+' »' : null]];
   recap.appendChild(el('ul', null, rows.map(function(r){ return el('li', null, [ el('span', { text:r[0] }), r[1] || '·' ]); })));
   var supps = [], tbc = [];
   ['cire','meche','parfum','decoIn','decoOut','bijou'].forEach(function(k){ var v = state[k]; if(!v) return; var p = optPrice(k, v); if(p === null) tbc.push(label(k)); else if(p > 0) supps.push([label(k), p]); });
