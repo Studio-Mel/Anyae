@@ -349,7 +349,7 @@ body.is-home.hp-solid .top{background:var(--header-bg);border-bottom-color:color
 body.is-home.hp-solid .top .wrap{color:var(--ink)}
 body.is-home.hp-solid .top .brand,body.is-home.hp-solid .top .brand span{color:var(--ink)}
 body.is-home.hp-solid .top .wrap::after{display:none}
-@media (min-width:861px){
+@media (min-width:1101px){
   body.is-home .menu a{color:inherit;text-transform:uppercase;font-weight:500;font-size:12.5px;letter-spacing:.06em}
   body.is-home .menu a[aria-current="page"]{border-color:transparent}
 }
@@ -490,7 +490,7 @@ body.is-home main{position:relative}
 
 /* ---------- Film au défilement (bougies & bijoux) ---------- */
 .film{--u:min(calc(100vw / 1440),calc(100vh / 900));--ease:cubic-bezier(.22,.8,.2,1);position:relative;height:380vh;margin-top:-1px}
-.fstage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:radial-gradient(ellipse 70% 70% at 50% 55%,#2a1f17,#120e0b 70%);color:#F3E7D5}
+.fstage{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:radial-gradient(ellipse 70% 70% at 50% 55%,#2a1f17,#120e0b 70%);color:#F3E7D5}
 .film[data-film="bijou"] .fstage{background:radial-gradient(ellipse 70% 70% at 50% 55%,#efe6d8,#d9cbb5 75%);color:#2B2622}
 .fcv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .feb{margin:0;font-weight:600;text-transform:uppercase;letter-spacing:.32em;font-size:max(10px,calc(11 * var(--u)))}
@@ -590,7 +590,7 @@ body.is-home footer{display:none}
   .cfg .stagebox{position:relative;top:0}
   .story{grid-template-columns:minmax(0,1fr)}
 }
-@media (max-width:860px){
+@media (max-width:1100px){
   .burger{display:inline-flex}
   .menu{display:none;position:absolute;top:calc(100% + 8px);right:clamp(18px,4vw,40px);flex-direction:column;gap:0;background:var(--card);border:1px solid var(--line);padding:10px 22px;border-radius:20px;box-shadow:0 24px 40px -24px rgba(40,20,10,.5);min-width:240px}
   .menu.open{display:flex}
@@ -1425,8 +1425,8 @@ function glassMat(tint, op){
   // verre réel : presque invisible de face, épais et brillant sur les bords
   m.onBeforeCompile = function(sh){
     sh.fragmentShader = sh.fragmentShader.replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );',
-      'float fres = pow( 1.0 - abs( dot( normalize( normal ), normalize( vViewPosition ) ) ), 2.6 );\n' +
-      'gl_FragColor = vec4( outgoingLight + vec3( 0.10, 0.09, 0.07 ) * fres, clamp( diffuseColor.a + fres * 0.62, 0.0, 0.9 ) );');
+      'float fres = pow( 1.0 - abs( dot( normalize( normal ), normalize( vViewPosition ) ) ), 3.4 );\n' +
+      'gl_FragColor = vec4( outgoingLight + vec3( 0.03, 0.028, 0.022 ) * fres, clamp( diffuseColor.a + fres * 0.34, 0.0, 0.7 ) );');
   };
   return m;
 }
@@ -1648,11 +1648,11 @@ function buildJar(type, o){
   var jar = new T.Mesh(new T.LatheGeometry(J.prof.map(function(p){ return new T.Vector2(p[0],p[1]); }), 80), glassMat(o.tint, o.op)); jar.material.depthWrite = false; jar.renderOrder = 5; g.add(jar);
   var h = J.waxT - J.waxB, wg = new T.CylinderGeometry(J.waxR, J.waxR, h, 72); wg.translate(0,h/2,0);
   var waxCol = o.wax || '#F4ECDD';
-  var waxMat = new T.MeshStandardMaterial({ color:col(waxCol), roughness:.55, emissive:col('#FFB060'), emissiveMap:waxGlow(), emissiveIntensity:.55 });
+  var waxMat = new T.MeshStandardMaterial({ color:col(waxCol).multiplyScalar(.93), roughness:.62, emissive:col('#FFA850'), emissiveMap:waxGlow(), emissiveIntensity:.22 });
   var wax = new T.Mesh(wg, waxMat); wax.position.y = J.waxB; wax.castShadow = true; g.add(wax);
   var tg = new T.CircleGeometry(J.waxR-.003, 72); tg.rotateX(-Math.PI/2);
-  var topMat = o.topTex ? new T.MeshStandardMaterial({ map:o.topTex, emissiveMap:o.topTex, emissive:new T.Color(1,1,1), emissiveIntensity:.42, roughness:.75 })
-                        : new T.MeshStandardMaterial({ color:col(waxCol), roughness:.5, emissive:col(waxCol), emissiveIntensity:.16 });
+  var topMat = o.topTex ? new T.MeshStandardMaterial({ map:o.topTex, emissiveMap:o.topTex, emissive:new T.Color(1,1,1), emissiveIntensity:.22, roughness:.75 })
+                        : new T.MeshStandardMaterial({ color:col(waxCol), roughness:.5, emissive:col(waxCol), emissiveIntensity:.06 });
   var top = new T.Mesh(tg, topMat); top.position.y = h + .002; wax.add(top);
   var pool = new T.MeshPhysicalMaterial({ color:col(waxCol).multiplyScalar(.92), roughness:.06, clearcoat:1, clearcoatRoughness:.02, transparent:true, opacity:.55, emissive:col('#FF9F45'), emissiveIntensity:.16, depthWrite:false });
   J.wicks.forEach(function(w){ var d = new T.Mesh(new T.CircleGeometry(J.wicks.length > 1 ? .26 : .36, 48), pool); d.rotation.x = -Math.PI/2; d.position.set(w[0], J.waxT + .006, w[1]); d.renderOrder = 4; g.add(d); });
@@ -1672,7 +1672,7 @@ function buildJar(type, o){
     var lid = new T.Group();
     var cyl = new T.Mesh(new T.CylinderGeometry(.75,.75,.2,64), [new T.MeshStandardMaterial({ map:bamboo(), roughness:.7 }), M('#CFAE84',.65), M('#CFAE84',.65)]); cyl.castShadow = true; lid.add(cyl);
     var seal = new T.Mesh(new T.CylinderGeometry(.68,.68,.1,64), M('#ECE5D8',.9)); seal.position.y = -.14; lid.add(seal);
-    lid.position.set(.2,1.32,-.4); lid.rotation.set(.8,0,.25); g.add(lid); g.userData.lid = lid;
+    lid.position.set(0,.92,0); g.add(lid); g.userData.lid = lid;   // couvercle fermé (vignette) ; retiré pendant la personnalisation
   }
   return { g:g, wax:wax, waxMat:waxMat, top:top, topMat:topMat, wicks:wicks, label:label, J:J, type:type };
 }
@@ -2155,7 +2155,7 @@ function createConfigurator(){
     setPot:function(id){
       if(cur){ spin.remove(cur.g); }
       Object.keys(extras).forEach(function(k){ extras[k] = null; });
-      cur = buildJar(id, { wax:'#F6EFE2', labelText:'Votre parfum' }); spin.add(cur.g);
+      cur = buildJar(id, { wax:'#F6EFE2', labelText:'Votre parfum' }); if(cur.g.userData.lid) cur.g.userData.lid.visible = false; spin.add(cur.g);
       cur.wax.scale.y = .001; cur.wax.visible = false;
       if(hasGsap && !reduce){ root.scale.setScalar(.01); spinOff.v = -2.6; gsap.to(spinOff, { v:0, duration:1.2, ease:'power3.out' }); gsap.to(root.scale, { x:1, y:1, z:1, duration:1, ease:'back.out(1.4)' }); }
     },
@@ -2274,7 +2274,7 @@ fontsReady.then(function(){
     // préparée pendant que l'on regarde le haut de la page, pas en plein défilement
     var done = false, go = function(){ if(done) return; done = true; io.disconnect(); fn(); };
     var io = new IntersectionObserver(function(es){ if(es[0].isIntersecting) go(); }, { rootMargin:'900px 0px' }); io.observe(el);
-    setTimeout(function(){ (window.requestIdleCallback || function(f){ setTimeout(f, 1); })(go, { timeout:600 }); }, 900);
+    setTimeout(go, 60);
   }
   A.onEnter('bougies', function(){
     whenNear($('#cCanvas'), function(){ if(!candleInit) candleInit = initCandles(); candleInit.then(function(){ if(location.hash==='#bougies') candleShow.start(); }); });
@@ -2668,7 +2668,9 @@ function measure(){
     M.C = [{ x:(W - cw)/2, y:.092*H + 96*u }, { x:W - 170*u - cw, y:20*u }];
     var d2y = Math.max(92*u, 20*u + ch + 10*u);
     M.D = [{ x:(W - dw)/2, y:.092*H + Math.max(192*u, 96*u + pC1.offsetHeight + 16*u) }, { x:W - 170*u - cw, y:d2y }];
-    var gTop = 128*u, foot = 48*u, inner = PH - 160*u - foot;
+    // la grille commence sous le titre ET sous le texte/liens de droite (plus de chevauchement sur iPad)
+    var titleBottom = 22*u + pT.offsetHeight, linksBottom = d2y + dh;
+    var gTop = Math.max(128*u, titleBottom + 18*u, linksBottom + 18*u), foot = 48*u, inner = PH - gTop - 32*u - foot;
     M.L = [{ x:.125*W - 72*u, y:.137*H - 72*u, w:144*u, h:144*u }, { x:.12*W, y:gTop, w:.36*W, h:PH - gTop - 16*u - foot }];
     var rw = .34*W, rh = .56*inner - 16*u;
     M.R = [{ x:.897*W - 72*u, y:.225*H - 72*u, w:144*u, h:144*u }, { x:.52*W, y:PH - 16*u - foot - rh, w:rw, h:rh }];
