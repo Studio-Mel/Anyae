@@ -42,6 +42,20 @@ img{max-width:100%;display:block}
 button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
 html,body{overflow-x:clip}
+.orderbox{border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:0 0 16px;background:var(--card)}
+.ob-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.ob-k{width:100%;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.ob-head b{font-family:var(--serif,inherit);font-size:19px;font-weight:500}
+.ob-p{color:var(--soft)}
+.ob-x{margin-left:auto;background:none;border:0;padding:6px 0;font:inherit;font-size:13px;color:var(--soft);text-decoration:underline;cursor:pointer}
+.ob-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:12px 0 0;border:0;padding:0}
+.ob-row label,.ob-row legend{font-size:14px}
+.ob-row legend{float:left;margin-right:6px}
+.ob-row input[type=number]{width:76px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);font:inherit;background:transparent;color:inherit}
+.ob-opt{display:inline-flex;align-items:center;gap:6px;min-height:36px}
+.ob-note{margin:12px 0 0;font-size:13px;color:var(--soft)}
+.btn.is-off{opacity:.45;pointer-events:none}
+.field .err{margin:6px 0 0;font-size:13px;color:#b4412f}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .serif{font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif}
 .wrap{max-width:1180px;margin:0 auto;padding:0 clamp(18px,4vw,40px)}
@@ -887,11 +901,21 @@ body.is-home footer{display:none}
           <button class="tab" role="tab" id="ftRdv" aria-selected="false" aria-controls="fRdv" type="button">Prendre rendez-vous</button>
         </div>
         <form id="fMsg" role="tabpanel" aria-labelledby="ftMsg" novalidate>
+          <div class="orderbox" id="mOrder" hidden>
+            <div class="ob-head"><span class="ob-k" id="mOrderKind">Votre demande</span><b id="mOrderName"></b><span class="ob-p" id="mOrderPrice"></span><button type="button" class="ob-x" id="mOrderX">Retirer</button></div>
+            <div class="ob-row" id="mOrderQtyRow"><label for="mQty">Quantité</label><input id="mQty" type="number" min="1" max="20" value="1" inputmode="numeric"></div>
+            <fieldset class="ob-row" id="mOrderShipRow"><legend>Réception</legend>
+              <label class="ob-opt"><input type="radio" name="ship" value="Retrait à l’atelier" checked> Retrait à l’atelier</label>
+              <label class="ob-opt"><input type="radio" name="ship" value="Envoi en point relais Mondial Relay (4,49 €)"> Envoi Mondial Relay (4,49 €)</label>
+            </fieldset>
+            <p class="ob-note">C’est une demande : la créatrice vous répond pour confirmer la commande.</p>
+          </div>
           <div class="field"><label for="mNom">Nom</label><input id="mNom" name="nom" autocomplete="name" required></div>
           <div class="field"><label for="mMail">E-mail</label><input id="mMail" name="email" type="email" autocomplete="email" required></div>
           <div class="field"><label for="mTel">Téléphone (facultatif)</label><input id="mTel" name="tel" type="tel" autocomplete="tel"></div>
+          <div class="field"><label for="mObj">Objet</label><input id="mObj" name="objet" placeholder="Ex. : une question sur une bougie"></div>
           <div class="field"><label for="mTxt">Votre message</label><textarea id="mTxt" name="message" required></textarea></div>
-          <button class="btn btn-fill" type="submit">Envoyer le message</button>
+          <button class="btn btn-fill" type="submit" id="mSend">Envoyer le message</button>
           <div class="msgbox" id="mOut" role="status"></div>
         </form>
         <form id="fRdv" role="tabpanel" aria-labelledby="ftRdv" hidden novalidate>
@@ -902,7 +926,7 @@ body.is-home footer{display:none}
           <div class="field"><label for="rMail">E-mail</label><input id="rMail" type="email" autocomplete="email" required></div>
           <div class="field"><label for="rTel">Téléphone</label><input id="rTel" type="tel" autocomplete="tel"></div>
           <div class="field"><label for="rObj">Objet du rendez-vous (facultatif)</label><input id="rObj" placeholder="Ex. : bougie personnalisée pour un cadeau"></div>
-          <button class="btn btn-fill" type="submit">Demander ce rendez-vous</button>
+          <button class="btn btn-fill" type="submit" id="rSend">Demander ce rendez-vous</button>
           <div class="msgbox" id="rOut" role="status"></div>
         </form>
       </div>
@@ -1290,7 +1314,7 @@ window.ANYAE.sendRequest = function(outBox, subject, body){
     location.href = 'mailto:' + CONFIG.email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
     outBox.appendChild(el('p', { text:'Votre messagerie s’ouvre avec votre demande prête à envoyer.' }));
   } else {
-    outBox.appendChild(el('p', { text:'L’envoi automatique sera bientôt activé. En attendant, copiez votre demande et envoyez-la à la créatrice sur Instagram ou Facebook.' }));
+    outBox.appendChild(el('p', { text:'Votre demande est prête. L’envoi direct depuis le site n’est pas encore en place : copiez-la, puis envoyez-la à la créatrice en message privé sur Instagram ou Facebook. Elle vous répondra pour confirmer.' }));
     var pre = el('textarea', { readonly:'', 'aria-label':'Votre demande', style:'width:100%;min-height:130px;margin-top:10px;font:inherit;font-size:14px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)' });
     pre.value = subject + '\n\n' + body;
     var copy = el('button', { 'class':'btn btn-fill', type:'button', text:'Copier ma demande' });
@@ -1317,18 +1341,58 @@ function showForm(rdv){
 ftMsg.addEventListener('click', function(){ showForm(false); });
 ftRdv.addEventListener('click', function(){ showForm(true); });
 if(!CONFIG.rdvActif){ ftRdv.hidden = true; }
+// messages d'erreur clairs, sous chaque champ
+var ERR = { nom:'Indiquez votre nom.', email:'Indiquez une adresse e-mail valide, par exemple prenom@exemple.fr.', message:'Écrivez votre message.' };
 function need(form){
   var bad = null;
-  $$('[required]', form).forEach(function(i){ var ok = i.value.trim() && (i.type!=='email' || /.+@.+\..+/.test(i.value)); i.setAttribute('aria-invalid', ok?'false':'true'); if(!ok && !bad) bad = i; });
+  $$('[required]', form).forEach(function(i){
+    var v = i.value.trim(), ok = !!v && (i.type!=='email' || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v));
+    i.setAttribute('aria-invalid', ok?'false':'true');
+    var f = i.closest('.field'), p = f && f.querySelector('.err');
+    if(!ok && f){ if(!p){ p = el('p', { 'class':'err', id:i.id + 'Err' }); f.appendChild(p); i.setAttribute('aria-describedby', p.id); } p.textContent = i.type==='email' ? ERR.email : (ERR[i.name] || 'Ce champ est obligatoire.'); }
+    else if(p) p.remove();
+    if(!ok && !bad) bad = i;
+  });
   if(bad){ bad.focus(); return false; }
   return true;
 }
+// sans adresse de réception branchée, le site ne prétend pas « envoyer » : il prépare la demande
+if(!CONFIG.email){ $('#mSend').textContent = 'Préparer ma demande'; $('#rSend').textContent = 'Préparer ma demande de rendez-vous'; }
+
+/* ---------- Demande liée à un produit (bougie, bijou, configuration) ---------- */
+var order = null;
+function showOrder(){
+  var box = $('#mOrder'); box.hidden = !order; if(!order) return;
+  $('#mOrderKind').textContent = order.kind==='info' ? 'Votre demande d’informations' : order.kind==='custom' ? 'Votre bougie personnalisée' : 'Votre demande de commande';
+  $('#mOrderName').textContent = order.name; $('#mOrderPrice').textContent = order.price || '';
+  $('#mOrderQtyRow').hidden = order.kind==='info'; $('#mOrderShipRow').hidden = order.kind==='info';
+  $('#mQty').value = 1;
+}
+$('#mOrderX').addEventListener('click', function(){ order = null; showOrder(); $('#mObj').value = ''; $('#mTxt').value = ''; $('#mObj').focus(); });
+window.ANYAE.prefill = function(o){
+  if(typeof o === 'string') o = { message:o };
+  showForm(false);
+  order = o.name ? o : null; showOrder();
+  $('#mObj').value = o.subject || '';
+  $('#mTxt').value = o.message || '';
+  $('#mOut').textContent = ''; $('#mOut').classList.remove('on');
+};
 fMsg.addEventListener('submit', function(e){
   e.preventDefault(); if(!need(fMsg)) return;
-  var body = 'Nom : '+$('#mNom').value+'\nE-mail : '+$('#mMail').value+($('#mTel').value?'\nTéléphone : '+$('#mTel').value:'')+'\n\n'+$('#mTxt').value;
-  window.ANYAE.sendRequest($('#mOut'), 'Message depuis le site ANYAE', body);
+  var lines = ['Nom : '+$('#mNom').value.trim(), 'E-mail : '+$('#mMail').value.trim()];
+  if($('#mTel').value.trim()) lines.push('Téléphone : '+$('#mTel').value.trim());
+  if(order){
+    lines.push('');
+    lines.push((order.kind==='info' ? 'Produit : ' : 'Commande : ') + order.name + (order.price ? ' (' + order.price + ')' : ''));
+    if(order.kind!=='info'){
+      var q = Math.max(1, parseInt($('#mQty').value, 10) || 1), sh = $('input[name="ship"]:checked', fMsg);
+      lines.push('Quantité : ' + q); lines.push('Réception : ' + (sh ? sh.value : 'à préciser'));
+    }
+  }
+  var subject = $('#mObj').value.trim() || (order ? (order.kind==='info' ? 'Demande d’informations · ' : 'Demande de commande · ') + order.name : 'Message depuis le site ANYAE');
+  var body = lines.join('\n') + '\n\n' + $('#mTxt').value.trim();
+  window.ANYAE.sendRequest($('#mOut'), subject + ' · ANYAE', body);
 });
-window.ANYAE.prefill = function(text){ showForm(false); $('#mTxt').value = text; };
 
 /* ---------- Calendrier de rendez-vous ---------- */
 var calBox = $('#cal'), slotsBox = $('#slots'), slotLabel = $('#slotLabel');
@@ -1876,7 +1940,10 @@ function candleInfo(i, animate){
     var pr = priceOf(c.price);
     box.appendChild(el('div', { 'class':'buyrow' }, [ pr ? el('p', { 'class':'price', text:pr }) : null, dispoBadge(c.dispo) ]));
     var cta = el('a', { 'class':'btn btn-fill', href:'#contact', text: c.dispo===false ? 'Être prévenu·e de son retour' : 'Commander cette bougie' });
-    cta.addEventListener('click', function(){ A.prefill(c.dispo===false ? 'Bonjour, pouvez-vous me prévenir quand la bougie « ' + c.name + ' » sera de nouveau disponible ?' : 'Bonjour, je souhaiterais commander la bougie « ' + c.name + ' ».'); });
+    cta.addEventListener('click', function(){
+      if(c.dispo===false) A.prefill({ kind:'info', name:'Bougie « ' + c.name + ' »', subject:'Retour en stock · ' + c.name, message:'Bonjour, pouvez-vous me prévenir quand la bougie « ' + c.name + ' » sera de nouveau disponible ?' });
+      else A.prefill({ kind:'order', name:'Bougie « ' + c.name + ' »', price:pr || '', subject:'Commande · bougie ' + c.name, message:'Bonjour,\n\nJe souhaite commander la bougie « ' + c.name + ' »' + (pr ? ' (' + pr + ')' : '') + '.\n\nMa question éventuelle : ' });
+    });
     box.appendChild(cta);
   }, animate);
 }
@@ -1991,7 +2058,7 @@ function jewelInfo(i, animate){
     var pr = priceOf(j.price);
     box.appendChild(el('div', { 'class':'buyrow' }, [ pr ? el('p', { 'class':'price', text:pr }) : el('p', { 'class':'desc', style:'margin:0', text:'Prix sur demande' }), dispoBadge(j.dispo) ]));
     var cta = el('a', { 'class':'btn btn-fill', href:'#contact', text:'Me renseigner' });
-    cta.addEventListener('click', function(){ A.prefill('Bonjour, je souhaiterais des informations sur : ' + j.name + '.'); });
+    cta.addEventListener('click', function(){ A.prefill({ kind:'info', name:j.name, price:pr || 'Prix sur demande', subject:'Informations · ' + j.name, message:'Bonjour,\n\nJe souhaiterais des informations sur « ' + j.name + ' » (prix, pierres, taille de poignet).\n\nMa question : ' }); });
     box.appendChild(cta);
   }, animate);
 }
@@ -2133,14 +2200,24 @@ function renderRecap(){
   recap.appendChild(det);
   recap.appendChild(el('div', { 'class':'total' }, [ el('small', { text:'Prix total estimé, confirmé par la créatrice' }), el('b', { text:A.euro(total) }) ]));
   var ready = state.cire && state.meche && state.parfum;
-  var send = el('button', { 'class':'btn btn-fill', type:'button', text:'Envoyer ma demande' });
-  if(!ready){ send.disabled = true; recap.appendChild(el('p', { style:'font-size:13px;color:var(--mute);margin:0 0 10px', text:'Choisissez au moins la cire, la mèche et le parfum.' })); }
+  var send = el('a', { 'class':'btn btn-fill', href:'#contact', text:'Préparer ma demande de commande' });
+  var copyBtn = el('button', { 'class':'btn btn-line', type:'button', text:'Copier ma demande' });
+  if(!ready){ recap.appendChild(el('p', { style:'font-size:13px;color:var(--mute);margin:0 0 10px', text:'Choisissez au moins la cire, la mèche et le parfum.' })); }
   var out = el('div', { 'class':'msgbox', role:'status' });
-  send.addEventListener('click', function(){
-    var body = 'Bonjour, voici la bougie que j’aimerais commander :\n\n' + rows.filter(function(r){ return r[1]; }).map(function(r){ return r[0]+' : '+r[1]; }).join('\n') + '\n\nPrix de base : ' + A.euro(pot.price) + supps.map(function(s){ return '\nSupplément ' + s[0] + ' : ' + A.euro(s[1]); }).join('') + '\nPrix total estimé : ' + A.euro(total);
-    A.sendRequest(out, 'Demande de bougie personnalisée · ANYAE', body);
+  function recapText(){
+    return 'Bonjour, voici la bougie que j’aimerais commander :\n\n' + rows.filter(function(r){ return r[1]; }).map(function(r){ return r[0]+' : '+r[1]; }).join('\n') + '\n\nPrix de base : ' + A.euro(pot.price) + supps.map(function(s){ return '\nSupplément ' + s[0] + ' : ' + A.euro(s[1]); }).join('') + '\nPrix total estimé : ' + A.euro(total);
+  }
+  send.addEventListener('click', function(e){
+    if(!ready){ e.preventDefault(); return; }
+    A.prefill({ kind:'custom', name:'Bougie personnalisée · ' + pot.name, price:'total estimé ' + A.euro(total), subject:'Commande · bougie personnalisée', message:recapText() });
   });
-  recap.appendChild(send); recap.appendChild(out);
+  copyBtn.addEventListener('click', function(){
+    var t = 'Demande de bougie personnalisée · ANYAE\n\n' + recapText(), ok = false;
+    try{ if(navigator.clipboard){ navigator.clipboard.writeText(t); ok = true; } }catch(err){}
+    copyBtn.textContent = ok ? 'Demande copiée' : 'Copie impossible sur cet appareil';
+  });
+  if(!ready){ send.setAttribute('aria-disabled', 'true'); send.classList.add('is-off'); copyBtn.disabled = true; }
+  recap.appendChild(el('div', { 'class':'row' }, [send, copyBtn])); recap.appendChild(out);
 }
 
 function createConfigurator(){
