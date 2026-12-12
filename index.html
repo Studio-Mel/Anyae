@@ -65,6 +65,9 @@ html,body{overflow-x:clip}
 .stagebox .nav-arrows{z-index:4}
 .thumb .pic.real img{object-fit:cover;width:100%;height:100%;border-radius:inherit;filter:none}
 .story.solo{grid-template-columns:minmax(0,1fr);max-width:760px}
+.cfg .step{margin:0 0 4px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.supp.tbc,.pricing .tbc span:last-child{color:var(--soft);font-style:italic}
+.msg-prev{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:4;margin:0;padding:8px 16px;border-radius:999px;background:#d8c3a0;color:#3a2a1c;font-family:Caveat,cursive;font-size:22px;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis;box-shadow:0 8px 20px -10px rgba(0,0,0,.5)}
 .ship{margin:-4px 0 16px;font-size:13px;color:var(--soft)}
 .btn.is-off{opacity:.45;pointer-events:none}
 .field .err{margin:6px 0 0;font-size:13px;color:#b4412f}
@@ -1104,11 +1107,16 @@ var SCENTS = [
   ['Patchouli poivré','Épices envoûtantes'],['Rhubarbe fraise','Fraîcheur acidulée'],['Rocher praliné','Gourmandise irrésistible'],
   ['Thé vert','Fraîcheur vivifiante'],['Vanille épicée','Épices exquises']
 ];
+// poids et dimensions : affichés seulement quand ils sont renseignés (rien n'est inventé)
 var POTS = [
-  { id:'bocal', name:'Bocal à fermeture', sub:'Le grand classique, 150 g', price:19.9 },
-  { id:'bois',  name:'Pot couvercle bois', sub:'Couvercle en bambou', price:13 },
-  { id:'trois', name:'Pot 3 mèches', sub:'Large, pour les grandes pièces', price:23 }
+  { id:'bocal', name:'Bocal à fermeture', sub:'Le grand classique', poids:'150 g', dimensions:'', price:19.9 },
+  { id:'bois',  name:'Pot couvercle bois', sub:'Couvercle en bambou', poids:'', dimensions:'', price:13 },
+  { id:'trois', name:'Pot 3 mèches', sub:'Large, pour les grandes pièces', poids:'', dimensions:'', price:23 }
 ];
+// options payantes possibles : leur prix vient de l'espace créatrice (EXTRA.supp). Sans prix renseigné → « prix à confirmer », jamais 0 €.
+var OPTION_EXTRAS = { decoIn:['fleurs','coquillages','pierre'], decoOut:['corde','ruban'], bijou:['avec'] };
+// types de bijou caché : à remplir avec la créatrice (nom, prix) ; tant que la liste est vide, on ne propose pas de choix
+var BIJOU_TYPES = [];
 var OPTIONS = {
   cire:   { label:'Cire', title:'La cire', help:'Une cire végétale, coulée à la main.', items:[['soja','Cire de soja'],['soja-coco','Cire de soja et coco']] },
   meche:  { label:'Mèche', title:'La mèche', help:'Douce flamme ou petit crépitement de feu de bois.', items:[['coton','Coton sans plomb'],['bois','Bois qui crépite']] },
@@ -1212,7 +1220,7 @@ function swap(container, fill, animate){
     }});
   } else { fill(); }
 }
-window.ANYAE = { FAQ:FAQ, TEXTS:TEXTS, PHOTOS:PHOTOS, EXTRA:EXTRA, STOCKS:STOCKS, LOG:LOG, DRAFT:DRAFT, PUBLISHED:PUBLISHED, snapshot:snapshot, saveDraft:saveDraft, clearDraft:clearDraft, CONFIG:CONFIG, IMG:IMG, BIMG:BIMG, CANDLES:CANDLES, BIJOUX:BIJOUX, CATS:CATS, SCENTS:SCENTS, POTS:POTS, OPTIONS:OPTIONS, TAB_ORDER:TAB_ORDER, RULES:RULES,
+window.ANYAE = { FAQ:FAQ, TEXTS:TEXTS, PHOTOS:PHOTOS, EXTRA:EXTRA, STOCKS:STOCKS, LOG:LOG, DRAFT:DRAFT, PUBLISHED:PUBLISHED, snapshot:snapshot, saveDraft:saveDraft, clearDraft:clearDraft, CONFIG:CONFIG, IMG:IMG, BIMG:BIMG, CANDLES:CANDLES, BIJOUX:BIJOUX, CATS:CATS, SCENTS:SCENTS, POTS:POTS, OPTIONS:OPTIONS, TAB_ORDER:TAB_ORDER, OPTION_EXTRAS:OPTION_EXTRAS, BIJOU_TYPES:BIJOU_TYPES, RULES:RULES,
   $:$, $$:$$, el:el, icon:icon, euro:euro, reduce:reduce, hasGsap:hasGsap, swap:swap, SPEC_LABELS:SPEC_LABELS };
 
 /* =====================================================================
@@ -2174,7 +2182,7 @@ function renderPots(){
   A.POTS.filter(function(p){ return p.actif!==false; }).forEach(function(p){
     var IMP = window.ANYAE_IMG || {}, photo = IMP['pot-' + p.id];
     var img = photo ? el('img', { src:photo, alt:p.name, 'class':'pot-photo' }) : cfg && cfg.thumbs[p.id] ? el('img', { src:cfg.thumbs[p.id], alt:'' }) : el('span', { 'class':'ph', style:'width:60%;aspect-ratio:3/4;border-radius:18px;background:var(--bg2);border:1px solid var(--line)' });
-    var b = el('button', { 'class':'pot', type:'button' }, [ el('span', { 'class':'pic' }, [img]), el('span', null, [ el('b', { text:p.name }), el('br'), el('small', { text:p.sub + ' · ' + A.euro(p.price) }) ]) ]);
+    var b = el('button', { 'class':'pot', type:'button' }, [ el('span', { 'class':'pic' }, [img]), el('span', null, [ el('b', { text:p.name }), el('br'), el('small', { text:[p.sub, p.poids, p.dimensions].filter(Boolean).join(', ') + ' · ' + A.euro(p.price) }) ]) ]);
     b.addEventListener('click', function(){ choosePot(p.id); });
     potsBox.appendChild(b);
   });
@@ -2211,7 +2219,7 @@ function renderTabs(){
 function nextTab(){ var i = A.TAB_ORDER.indexOf(tab); if(i < A.TAB_ORDER.length-1){ tab = A.TAB_ORDER[i+1]; } renderTabs(); renderPanel(); }
 function renderPanel(){
   var O = A.OPTIONS[tab]; panel.textContent = '';
-  panel.appendChild(el('h3', { text:O.title })); panel.appendChild(el('p', { 'class':'help', text:O.help }));
+  panel.appendChild(el('p', { 'class':'step', text:'Étape ' + (A.TAB_ORDER.indexOf(tab) + 1) + ' sur ' + A.TAB_ORDER.length })); panel.appendChild(el('h3', { text:O.title })); panel.appendChild(el('p', { 'class':'help', text:O.help }));
   var needWax = ['decoIn','bijou'].indexOf(tab) >= 0 && !state.cire;
   if(needWax){ panel.appendChild(el('p', { text:'Choisissez d’abord une cire pour remplir le pot.' })); var go=el('button',{ 'class':'btn btn-line', type:'button', text:'Choisir la cire' }); go.addEventListener('click', function(){ tab='cire'; renderTabs(); renderPanel(); }); panel.appendChild(go); return; }
   if(tab==='message'){
@@ -2219,18 +2227,43 @@ function renderPanel(){
     var inp = el('input', { id:'pMsg', maxlength:'40', placeholder:'Ex. : Joyeux anniversaire Maman', autocomplete:'off' }); inp.value = state.message;
     var cnt = el('p', { 'class':'count', 'aria-live':'polite', text: state.message.length + ' / 40' });
     var tmr = null;
-    inp.addEventListener('input', function(){ state.message = inp.value; cnt.textContent = inp.value.length + ' / 40'; clearTimeout(tmr); tmr = setTimeout(function(){ if(cfg) cfg.setMessage(state.message); renderTabs(); renderRecap(); }, 220); });
+    inp.addEventListener('input', function(){ state.message = inp.value; cnt.textContent = inp.value.length + ' / 40'; clearTimeout(tmr); tmr = setTimeout(function(){ if(cfg) cfg.setMessage(state.message); msgPreview(); renderTabs(); renderRecap(); }, 220); });
     f.appendChild(inp); panel.appendChild(f); panel.appendChild(cnt); return;
   }
   var box = el('div', { 'class':'opts' + (tab==='parfum'?' scroll':'') , role:'group', 'aria-label':O.title });
   O.items.filter(function(it){ return !A.EXTRA.off[tab+':'+it[0]]; }).forEach(function(it){
     var ok = allowed(tab, it[0]), sp = A.EXTRA.supp[tab+':'+it[0]];
-    var b = el('button', { 'class':'opt', type:'button', 'aria-pressed': state[tab]===it[0]?'true':'false' }, [ it[1], it[2] ? el('small', { text:it[2] }) : null, sp>0 ? el('small', { 'class':'supp', text:'+ ' + A.euro(sp) }) : null, ok!==true ? el('small', { text:ok }) : null ]);
+    var b = el('button', { 'class':'opt', type:'button', 'aria-pressed': state[tab]===it[0]?'true':'false' }, [ it[1], it[2] ? el('small', { text:it[2] }) : null, priceTag(tab, it[0]), ok!==true ? el('small', { text:ok }) : null ]);
     if(ok!==true) b.disabled = true;
     b.addEventListener('click', function(){ pick(tab, it[0]); });
     box.appendChild(b);
   });
   panel.appendChild(box);
+  if(tab==='bijou' && state.bijou==='avec' && A.BIJOU_TYPES.length){
+    var tb = el('div', { 'class':'opts', role:'group', 'aria-label':'Type de bijou' });
+    A.BIJOU_TYPES.forEach(function(t){ var b = el('button', { 'class':'opt', type:'button', 'aria-pressed': state.bijouType===t.id?'true':'false' }, [ t.name, typeof t.price === 'number' ? el('small', { 'class':'supp', text:t.price > 0 ? '+ ' + A.euro(t.price) : 'inclus' }) : el('small', { 'class':'supp', text:'prix à confirmer' }) ]); b.addEventListener('click', function(){ state.bijouType = t.id; renderRecap(); renderPanel(); }); tb.appendChild(b); });
+    panel.appendChild(el('p', { 'class':'help', text:'Quel bijou ?' })); panel.appendChild(tb);
+  }
+}
+// prix d'une option : « + 3 € », « inclus », « prix à confirmer » ou rien (choix de base compris dans le prix du pot)
+function msgPreview(){
+  var st = $('#pStage'), m = $('#pMsgPrev', st);
+  if(!m){ m = el('p', { 'class':'msg-prev', id:'pMsgPrev', 'aria-live':'polite' }); st.appendChild(m); }
+  m.hidden = !state.message; m.textContent = state.message ? 'Étiquette : « ' + state.message + ' »' : '';
+}
+function optPrice(key, val){
+  var sp = A.EXTRA.supp[key+':'+val];
+  if(typeof sp === 'number') return sp;
+  if(key==='message') return null;
+  var ex = A.OPTION_EXTRAS[key];
+  return ex && ex.indexOf(val) >= 0 ? null : 0;
+}
+function priceTag(key, val){
+  var p = optPrice(key, val), ex = A.OPTION_EXTRAS[key];
+  if(p === null) return el('small', { 'class':'supp tbc', text:'prix à confirmer' });
+  if(p > 0) return el('small', { 'class':'supp', text:'+ ' + A.euro(p) });
+  if(ex && ex.indexOf(val) >= 0) return el('small', { 'class':'supp', text:'inclus' });
+  return null;
 }
 function pick(key, val){
   state[key] = val;
@@ -2243,27 +2276,32 @@ function label(key){ var v = state[key]; if(!v) return null; var it = A.OPTIONS[
 function renderRecap(){
   recap.textContent = '';
   var pot = A.POTS.filter(function(p){ return p.id===state.pot; })[0]; if(!pot) return;
-  var rows = [['Pot', pot.name], ['Cire', label('cire')], ['Mèche', label('meche')], ['Parfum', label('parfum')], ['Déco intérieure', label('decoIn')], ['Déco extérieure', label('decoOut')], ['Bijou', label('bijou')], ['Message', state.message ? '« '+state.message+' »' : null]];
+  var potDesc = pot.name + ([pot.poids, pot.dimensions].filter(Boolean).length ? ' (' + [pot.poids, pot.dimensions].filter(Boolean).join(', ') + ')' : '');
+  var bt0 = state.bijou==='avec' && state.bijouType ? A.BIJOU_TYPES.filter(function(t){ return t.id===state.bijouType; })[0] : null;
+  var rows = [['Pot', potDesc], ['Cire', label('cire')], ['Mèche', label('meche')], ['Parfum', label('parfum')], ['Déco intérieure', label('decoIn')], ['Déco extérieure', label('decoOut')], ['Bijou', label('bijou') + (bt0 ? ' · ' + bt0.name : '')], ['Message', state.message ? '« '+state.message+' »' : null]];
   recap.appendChild(el('ul', null, rows.map(function(r){ return el('li', null, [ el('span', { text:r[0] }), r[1] || '·' ]); })));
-  var supps = [];
-  ['cire','meche','parfum','decoIn','decoOut','bijou'].forEach(function(k){ var v = state[k]; if(!v) return; var sp = A.EXTRA.supp[k+':'+v]; if(sp>0) supps.push([label(k), sp]); });
-  if(state.message && A.EXTRA.supp['message:oui']>0) supps.push(['Message personnalisé', A.EXTRA.supp['message:oui']]);
+  var supps = [], tbc = [];
+  ['cire','meche','parfum','decoIn','decoOut','bijou'].forEach(function(k){ var v = state[k]; if(!v) return; var p = optPrice(k, v); if(p === null) tbc.push(label(k)); else if(p > 0) supps.push([label(k), p]); });
+  if(state.bijou==='avec' && state.bijouType){ var bt = A.BIJOU_TYPES.filter(function(t){ return t.id===state.bijouType; })[0]; if(bt){ if(typeof bt.price === 'number'){ if(bt.price > 0) supps.push([bt.name, bt.price]); } else tbc.push(bt.name); } }
+  if(state.message){ var mp = A.EXTRA.supp['message:oui']; if(typeof mp === 'number'){ if(mp > 0) supps.push(['Message personnalisé', mp]); } else tbc.push('Message personnalisé'); }
   var total = pot.price + supps.reduce(function(a, s){ return a + s[1]; }, 0);
+  var partial = tbc.length > 0;
   var det = el('div', { 'class':'pricing' }, [ el('div', null, [ el('span', { text:'Prix de base · ' + pot.name }), el('span', { text:A.euro(pot.price) }) ]) ]);
   supps.forEach(function(s){ det.appendChild(el('div', null, [ el('span', { text:'Supplément · ' + s[0] }), el('span', { text:'+ ' + A.euro(s[1]) }) ])); });
+  tbc.forEach(function(n){ det.appendChild(el('div', { 'class':'tbc' }, [ el('span', { text:n }), el('span', { text:'prix à confirmer' }) ])); });
   recap.appendChild(det);
-  recap.appendChild(el('div', { 'class':'total' }, [ el('small', { text:'Prix total estimé, confirmé par la créatrice' }), el('b', { text:A.euro(total) }) ]));
+  recap.appendChild(el('div', { 'class':'total' }, [ el('small', { text: partial ? 'Total partiel : les options « prix à confirmer » s’y ajouteront, la créatrice vous donne le prix exact' : 'Prix total estimé, confirmé par la créatrice' }), el('b', { text: partial ? A.euro(total) + ' + options' : A.euro(total) }) ]));
   var ready = state.cire && state.meche && state.parfum;
   var send = el('a', { 'class':'btn btn-fill', href:'#contact', text:'Préparer ma demande de commande' });
   var copyBtn = el('button', { 'class':'btn btn-line', type:'button', text:'Copier ma demande' });
   if(!ready){ recap.appendChild(el('p', { style:'font-size:13px;color:var(--mute);margin:0 0 10px', text:'Choisissez au moins la cire, la mèche et le parfum.' })); }
   var out = el('div', { 'class':'msgbox', role:'status' });
   function recapText(){
-    return 'Bonjour, voici la bougie que j’aimerais commander :\n\n' + rows.filter(function(r){ return r[1]; }).map(function(r){ return r[0]+' : '+r[1]; }).join('\n') + '\n\nPrix de base : ' + A.euro(pot.price) + supps.map(function(s){ return '\nSupplément ' + s[0] + ' : ' + A.euro(s[1]); }).join('') + '\nPrix total estimé : ' + A.euro(total);
+    return 'Bonjour, voici la bougie que j’aimerais commander :\n\n' + rows.filter(function(r){ return r[1]; }).map(function(r){ return r[0]+' : '+r[1]; }).join('\n') + '\n\nPrix de base : ' + A.euro(pot.price) + supps.map(function(s){ return '\nSupplément ' + s[0] + ' : ' + A.euro(s[1]); }).join('') + tbc.map(function(n){ return '\n' + n + ' : prix à confirmer'; }).join('') + (partial ? '\nTotal partiel : ' + A.euro(total) + ' + options à confirmer' : '\nPrix total estimé : ' + A.euro(total));
   }
   send.addEventListener('click', function(e){
     if(!ready){ e.preventDefault(); return; }
-    A.prefill({ kind:'custom', name:'Bougie personnalisée · ' + pot.name, price:'total estimé ' + A.euro(total), subject:'Commande · bougie personnalisée', message:recapText() });
+    A.prefill({ kind:'custom', name:'Bougie personnalisée · ' + pot.name, price: partial ? 'total partiel ' + A.euro(total) + ' + options' : 'total estimé ' + A.euro(total), subject:'Commande · bougie personnalisée', message:recapText() });
   });
   copyBtn.addEventListener('click', function(){
     var t = 'Demande de bougie personnalisée · ANYAE\n\n' + recapText(), ok = false;
@@ -2576,7 +2614,7 @@ var VIEWS = {
     productList(W.BIJOUX, 'j');
   },
   config: function(){
-    title('Configurateur', 'Coupez une option en rupture, fixez les suppléments, et ne laissez proposer que les associations que vous avez validées pour une combustion sûre.');
+    title('Configurateur', 'Coupez une option en rupture, fixez les suppléments (vide = « prix à confirmer », 0 = inclus), et ne laissez proposer que les associations que vous avez validées pour une combustion sûre.');
     var pb = h('div', { 'class':'req' }, [ h('strong', {}, ['Pots']) ]);
     W.POTS.forEach(function(p){
       var what = 'Pot « ' + p.name + ' » modifié';
@@ -2590,8 +2628,8 @@ var VIEWS = {
       var tbo = h('tbody');
       O.items.forEach(function(it, idx){
         var key = k + ':' + it[0];
-        var sp = h('input', { type:'number', step:'0.5', min:'0', inputmode:'decimal', 'aria-label':'Supplément ' + it[1] }); sp.value = W.EXTRA.supp[key] > 0 ? String(W.EXTRA.supp[key]) : '';
-        sp.addEventListener('input', function(){ var v = parseFloat(sp.value.replace(',','.')); if(isNaN(v) || v<=0) delete W.EXTRA.supp[key]; else W.EXTRA.supp[key] = v; changed('Suppléments modifiés'); });
+        var sp = h('input', { type:'number', step:'0.5', min:'0', inputmode:'decimal', 'aria-label':'Supplément ' + it[1] }); sp.value = typeof W.EXTRA.supp[key] === 'number' ? String(W.EXTRA.supp[key]) : ''; sp.placeholder = 'à confirmer';
+        sp.addEventListener('input', function(){ var v = parseFloat(sp.value.replace(',','.')); if(isNaN(v) || v<0) delete W.EXTRA.supp[key]; else W.EXTRA.supp[key] = v; changed('Suppléments modifiés'); });
         var cells = [ it[1], sp,
           toggle(!W.EXTRA.off[key], ['Oui','En rupture'], function(v){ if(v) delete W.EXTRA.off[key]; else W.EXTRA.off[key] = 1; changed('Options du configurateur modifiées'); }),
           toggle(!W.EXTRA.nonValide[key], ['Validée','Non validée'], function(v){ if(v) delete W.EXTRA.nonValide[key]; else W.EXTRA.nonValide[key] = 1; changed('Validations de sécurité modifiées'); }) ];
@@ -2606,7 +2644,7 @@ var VIEWS = {
       panel.appendChild(box);
     });
     var msg = { v: W.EXTRA.supp['message:oui'] };
-    var mi = num(msg, 'v', 'Suppléments modifiés'); mi.addEventListener('input', function(){ if(msg.v>0) W.EXTRA.supp['message:oui'] = msg.v; else delete W.EXTRA.supp['message:oui']; });
+    var mi = num(msg, 'v', 'Suppléments modifiés'); mi.addEventListener('input', function(){ if(typeof msg.v === 'number' && msg.v >= 0) W.EXTRA.supp['message:oui'] = msg.v; else delete W.EXTRA.supp['message:oui']; });
     panel.appendChild(h('div', { 'class':'req' }, [ h('strong', {}, ['Message personnalisé']), field('Supplément (€)', mi) ]));
     // Règles d'incompatibilité
     var rb = h('div', { 'class':'req' }, [ h('strong', {}, ['Associations interdites']), h('p', {}, ['Quand le client a choisi un élément, ces options lui sont bloquées.']) ]);
