@@ -31,5 +31,6 @@ window.ANYAE_IMG = {
 "bf-beads": "img/bf-beads.webp",
 "pot-bocal": "img/pot-bocal.webp",
 "pot-bois": "img/pot-bois.webp",
-"pot-trois": "img/pot-trois.webp"
+"pot-trois": "img/pot-trois.webp",
+"fond-perso": "img/fond-perso.webp"
 };

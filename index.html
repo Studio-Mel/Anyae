@@ -78,8 +78,27 @@ html,body{overflow-x:clip}
 .stagebox.photo-mode .hint,.stagebox.photo-mode .recenter,.stagebox.photo-mode .note3d{display:none}
 .view3d{position:absolute;left:14px;top:14px;z-index:4;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.55);background:rgba(20,14,10,.55);color:#fff;font:inherit;font-size:13px;letter-spacing:.04em;cursor:pointer}
 .view3d .v-off{display:none}.stagebox:not(.photo-mode) .view3d .v-on{display:none}.stagebox:not(.photo-mode) .view3d .v-off{display:inline}
-.note3d{position:absolute;left:0;right:0;top:64px;z-index:3;margin:0;text-align:center;font-size:11px;color:rgba(255,255,255,.75);pointer-events:none}
+.note3d{display:block;position:absolute;left:16px;right:auto;top:16px;max-width:52%;z-index:3;margin:0;text-align:left;line-height:1.35;font-size:11px;color:#3B2A1E;background:rgba(250,244,234,.82);padding:5px 10px;border-radius:12px;pointer-events:none}
 .stagebox .nav-arrows{z-index:4}
+.film.film-mobile{height:auto}
+.film.film-mobile .fstage{position:relative;height:56vh;min-height:340px;max-height:520px;background-size:cover;background-position:center 45%;color:#F6EEE3}
+.film.film-mobile .fcv,.film.film-mobile .fch,.film.film-mobile .fcue,.film.film-mobile .fstage::after{display:none}
+.film.film-mobile .fhero>*{opacity:1;transform:none;text-shadow:0 1px 12px rgba(0,0,0,.55)}
+.film.film-mobile .fbtn{color:#F6EEE3;border-color:rgba(246,238,227,.85);background:rgba(20,14,10,.35)}
+.film.film-mobile .fpill{background:#F6EEE3;color:#2B2622}
+.film.film-mobile+.wrap .page-head{padding-top:22px}
+#pStage.with-photo-bg{background-size:cover;background-position:center;background-repeat:no-repeat}
+#pStage.with-photo-bg::before{display:none}
+.story-creatrice .ph.pending{display:flex;align-items:flex-end;justify-content:center;min-height:320px;border-radius:22px;background:radial-gradient(ellipse 70% 60% at 50% 40%,rgba(201,162,102,.22),transparent 70%),linear-gradient(160deg,#2a1f17,#15100c);border:1px solid rgba(201,162,102,.35);color:#E9DCC7}
+.story-creatrice .ph.pending::before{content:"";position:absolute;inset:0;margin:auto;width:84px;height:64px;background:no-repeat center/contain url("img/lotus.svg");opacity:.7;filter:saturate(.8)}
+.story-creatrice .ph.pending{position:relative}
+.ph-pending{position:relative;margin:0 0 22px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#D9C3A0}
+[data-edit].pending{font-style:normal}
+p[data-edit].pending{color:var(--soft)}
+.real-photo{margin:0 0 20px}
+.real-photo img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:18px;box-shadow:0 18px 34px -24px rgba(40,22,10,.6)}
+.real-photo figcaption{margin-top:8px;font-size:12px;letter-spacing:.06em;color:var(--soft)}
+@media (min-width:821px){.real-photo img{aspect-ratio:16/10;max-height:240px}}
 .thumb .pic.real img{object-fit:cover;width:100%;height:100%;border-radius:inherit;filter:none}
 .story.solo{grid-template-columns:minmax(0,1fr);max-width:760px}
 .cfg .step{margin:0 0 4px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
@@ -185,7 +204,7 @@ html,body{overflow-x:clip}
 .thumb .pic{width:92px;height:92px;display:flex;align-items:flex-end;justify-content:center}
 .thumb img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 8px rgba(70,45,25,.22));transition:transform .5s}
 .thumb .ph{width:56px;height:66px;border-radius:12px;background:var(--bg2);border:1px solid var(--line)}
-.thumb .nm{max-width:16ch;text-align:center;line-height:1.3;padding-bottom:5px;border-bottom:1px solid transparent;white-space:normal;overflow:visible;text-overflow:clip;word-break:normal;hyphens:auto}
+.thumb .nm{max-width:16ch;text-align:center;line-height:1.3;padding-bottom:5px;border-bottom:1px solid transparent;white-space:normal;overflow:visible;text-overflow:clip;word-break:normal;hyphens:manual;overflow-wrap:normal}
 .thumb[aria-current="true"] .nm{border-color:var(--ink);color:var(--ink)}
 .thumb[aria-current="true"] img{transform:translateY(-5px) scale(1.07)}
 .cats{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:0 0 26px}
@@ -749,7 +768,7 @@ body.is-home footer{display:none}
 
 <!-- ======================= BOUGIES ======================= -->
 <section class="view" data-view="bougies" aria-labelledby="h-bougies">
-  <div class="film" id="filmC" data-film="bougie" data-photo-film="p-hero" aria-label="Une bougie coulée à la main, pour ralentir le temps.">
+  <div class="film" id="filmC" data-film="bougie" data-photo-film="p-hero" data-photo-mobile="p-hero" aria-label="Une bougie coulée à la main, pour ralentir le temps.">
     <div class="fstage">
       <canvas class="fcv" aria-hidden="true"></canvas>
       <div class="fhero">
@@ -767,13 +786,11 @@ body.is-home footer{display:none}
   <div class="wrap">
     <div class="page-head">
       <h1 id="h-bougies">Nos bougies</h1>
-      <p>Cire végétale, parfums de Grasse et décors naturels. Chaque bougie en photo, et en 3D si vous voulez la faire tourner.</p>
+      <p>Cire végétale, parfums de Grasse et décors naturels. Faites tourner chaque bougie en 3D, avec la photo de la création juste à côté.</p>
     </div>
     <div class="show">
-      <div class="stagebox photo-mode" id="cStage">
+      <div class="stagebox" id="cStage">
         <div class="grain" aria-hidden="true"></div>
-        <img class="stage-photo" id="cPhoto" alt="" decoding="async">
-        <button class="view3d" id="c3D" type="button" aria-pressed="false"><span class="v-on">Voir en 3D</span><span class="v-off">Voir la photo</span></button>
         <p class="note3d" aria-hidden="true">Aperçu 3D indicatif · la photo fait foi, chaque création est unique</p>
         <canvas id="cCanvas" role="img" tabindex="0" aria-label="Bougie en 3D. Glissez, ou utilisez les flèches gauche et droite du clavier, pour la faire tourner"></canvas>
         <button class="recenter" id="cReset" type="button" aria-label="Remettre la bougie de face"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg><span>Recentrer</span></button>
@@ -818,7 +835,7 @@ body.is-home footer{display:none}
 
 <!-- ======================= BIJOUX ======================= -->
 <section class="view" data-view="bijoux" aria-labelledby="h-bijoux">
-  <div class="film" id="filmJ" data-film="bijou" data-bead-film="1" aria-label="Des pierres choisies une à une, pour vous accompagner.">
+  <div class="film" id="filmJ" data-film="bijou" data-bead-film="1" data-photo-mobile="p-bracelet" aria-label="Des pierres choisies une à une, pour vous accompagner.">
     <div class="fstage">
       <canvas class="fcv" aria-hidden="true"></canvas>
       <div class="fhero">
@@ -840,10 +857,8 @@ body.is-home footer{display:none}
     </div>
     <div class="cats" id="jCats" role="group" aria-label="Catégories de bijoux"></div>
     <div class="show">
-      <div class="stagebox photo-mode" id="jStage">
+      <div class="stagebox" id="jStage">
         <div class="grain" aria-hidden="true"></div>
-        <img class="stage-photo" id="jPhoto" alt="" decoding="async">
-        <button class="view3d" id="j3D" type="button" aria-pressed="false"><span class="v-on">Voir en 3D</span><span class="v-off">Voir la photo</span></button>
         <p class="note3d" aria-hidden="true">Aperçu 3D indicatif · la photo fait foi, chaque création est unique</p>
         <canvas id="jCanvas" role="img" aria-label="Bijou en 3D, glissez horizontalement pour le faire tourner"></canvas>
         <span class="hint" aria-hidden="true">Glissez pour faire tourner</span>
@@ -873,11 +888,11 @@ body.is-home footer{display:none}
       <div class="spot-light" data-img="p-hero" aria-hidden="true"></div>
       <div class="spot-ui"><span class="glass">Approchez la lumière</span><p class="spot-q">« Une bougie, c’est un moment qu’on s’offre. »</p></div>
     </div>
-    <div class="story">
-      <div class="ph" data-photo="createur" data-alt="La créatrice d’ANYAE">[Photo de la créatrice]</div>
+    <div class="story story-creatrice" data-keep>
+      <div class="ph" data-photo="createur" data-alt="La créatrice d’ANYAE" data-pending="Portrait de la créatrice à venir">[Photo de la créatrice]</div>
       <div>
-        <h2 data-edit="histoire-titre">[Titre : la naissance d’ANYAE]</h2>
-        <p data-edit="histoire-1">[Son histoire, son parcours, ce qui l’a amenée à créer des bougies et des bijoux. Texte à recueillir auprès de la créatrice.]</p>
+        <h2 data-edit="histoire-titre" data-pending="La créatrice">[Titre : la naissance d’ANYAE]</h2>
+        <p data-edit="histoire-1" data-pending="Son histoire, son parcours et ce qui l’a amenée aux bougies et aux bijoux seront racontés ici très bientôt.">[Son histoire, son parcours, ce qui l’a amenée à créer des bougies et des bijoux. Texte à recueillir auprès de la créatrice.]</p>
         <p data-edit="histoire-2">[Sa passion et ce qu’elle veut transmettre avec ses créations.]</p>
       </div>
     </div>
@@ -941,7 +956,7 @@ body.is-home footer{display:none}
       </div>
       <div class="panel">
         <div class="formtabs" role="tablist" aria-label="Type de demande">
-          <button class="tab" role="tab" id="ftMsg" aria-selected="true" aria-controls="fMsg" type="button">Envoyer un message</button>
+          <button class="tab" role="tab" id="ftMsg" aria-selected="true" aria-controls="fMsg" type="button">Préparer un message</button>
           <button class="tab" role="tab" id="ftRdv" aria-selected="false" aria-controls="fRdv" type="button">Prendre rendez-vous</button>
         </div>
         <form id="fMsg" role="tabpanel" aria-labelledby="ftMsg" novalidate>
@@ -1187,11 +1202,11 @@ var FAQ = [
    Quand Supabase sera branché, seules ces fonctions changeront.
    ===================================================================== */
 var TEXTS = {}, PHOTOS = {}, EXTRA = { supp:{}, off:{}, nonValide:{} }, STOCKS = [], LOG = [];
-function snapshot(){ return JSON.parse(JSON.stringify({ CONFIG:CONFIG, CANDLES:CANDLES, BIJOUX:BIJOUX, POTS:POTS, OPTIONS:OPTIONS, RULES:RULES, FAQ:FAQ, TEXTS:TEXTS, PHOTOS:PHOTOS, EXTRA:EXTRA, STOCKS:STOCKS, LOG:LOG })); }
+function snapshot(){ return JSON.parse(JSON.stringify({ CONFIG:CONFIG, CANDLES:CANDLES, BIJOUX:BIJOUX, POTS:POTS, BIJOU_TYPES:BIJOU_TYPES, OPTIONS:OPTIONS, RULES:RULES, FAQ:FAQ, TEXTS:TEXTS, PHOTOS:PHOTOS, EXTRA:EXTRA, STOCKS:STOCKS, LOG:LOG })); }
 function applyData(d){
   if(!d || typeof d!=='object') return;
   if(d.CONFIG) Object.keys(d.CONFIG).forEach(function(k){ CONFIG[k] = d.CONFIG[k]; });
-  if(d.CANDLES) CANDLES = d.CANDLES; if(d.BIJOUX) BIJOUX = d.BIJOUX; if(d.POTS) POTS = d.POTS;
+  if(d.CANDLES) CANDLES = d.CANDLES; if(d.BIJOUX) BIJOUX = d.BIJOUX; if(d.POTS) POTS = d.POTS; if(d.BIJOU_TYPES) BIJOU_TYPES = d.BIJOU_TYPES;
   if(d.OPTIONS) OPTIONS = d.OPTIONS; if(d.RULES) RULES = d.RULES; if(d.FAQ) FAQ = d.FAQ;
   if(d.TEXTS) TEXTS = d.TEXTS; if(d.PHOTOS) PHOTOS = d.PHOTOS; if(d.STOCKS) STOCKS = d.STOCKS; if(d.LOG) LOG = d.LOG;
   if(d.EXTRA){ EXTRA = { supp:d.EXTRA.supp||{}, off:d.EXTRA.off||{}, nonValide:d.EXTRA.nonValide||{} }; }
@@ -1533,9 +1548,20 @@ $$('[data-edit]').forEach(function(n){ var k = n.getAttribute('data-edit'); if(t
 /* aucun texte provisoire visible : tout « [ … ] » est masqué, et le bloc entier s'il ne reste rien à lire (réactivé dès qu'un vrai texte est saisi) */
 window.ANYAE.hidePlaceholders = function(){
   var isPh = function(e){ var t = (e.textContent || '').trim(); return !t || /^\[[\s\S]*\]$/.test(t); };
-  $$('[data-edit]').forEach(function(e){ e.hidden = isPh(e); });
-  $$('.ph[data-photo]').forEach(function(e){ e.hidden = !e.style.backgroundImage && !e.querySelector('img') && isPh(e); });
+  // le texte d'origine (même provisoire) est gardé pour l'espace créatrice
+  $$('[data-edit]').forEach(function(e){ if(!e.hasAttribute('data-orig')) e.setAttribute('data-orig', e.textContent.trim()); });
+  $$('[data-edit]').forEach(function(e){
+    var ph = isPh(e) || (e.classList.contains('pending') && e.textContent === e.getAttribute('data-pending'));
+    if(ph && e.hasAttribute('data-pending')){ e.textContent = e.getAttribute('data-pending'); e.classList.add('pending'); e.hidden = false; }
+    else { e.classList.remove('pending'); e.hidden = ph; }
+  });
+  $$('.ph[data-photo]').forEach(function(e){
+    var empty = !e.style.backgroundImage && !e.querySelector('img') && (isPh(e) || e.classList.contains('pending'));
+    if(empty && e.hasAttribute('data-pending')){ e.classList.add('pending'); e.textContent = ''; e.appendChild(el('span', { 'class':'ph-pending', text:e.getAttribute('data-pending') })); e.hidden = false; }
+    else e.hidden = empty;
+  });
   $$('.story').forEach(function(st){
+    if(st.hasAttribute('data-keep')){ st.hidden = false; return; }
     var txt = $$('p[data-edit], p:not([data-edit])', st).filter(function(p){ return !p.hidden; });
     st.hidden = txt.length === 0;
     var cols = $$(':scope > *', st).filter(function(c){ return !c.hidden; });
@@ -1601,6 +1627,12 @@ function geo(name){
 }
 function canvasTex(w, h, draw, maxAniso){ var cv=document.createElement('canvas'); cv.width=w; cv.height=h; draw(cv.getContext('2d'), w, h); var t=new T.CanvasTexture(cv); t.encoding=T.sRGBEncoding; t.anisotropy=maxAniso||4; return t; }
 var TEX = {};
+function marbleTex(){ return TEX.marble || (TEX.marble = canvasTex(512,512,function(x,w,h){
+  x.fillStyle = '#EDE3D3'; x.fillRect(0,0,w,h);
+  var seed = 11; function r(){ seed = (seed*16807) % 2147483647; return seed/2147483647; }
+  for(var i=0;i<2600;i++){ x.fillStyle = 'rgba(' + (180+r()*50|0) + ',' + (160+r()*40|0) + ',' + (130+r()*40|0) + ',' + (.05+r()*.08).toFixed(3) + ')'; x.fillRect(r()*w, r()*h, 2+r()*6, 1+r()*3); }
+  for(var v=0; v<7; v++){ x.strokeStyle = 'rgba(150,125,95,' + (.10+r()*.18).toFixed(3) + ')'; x.lineWidth = .6 + r()*1.6; x.beginPath(); var px = r()*w, py = 0; x.moveTo(px, py); for(var k=0;k<8;k++){ px += (r()-.5)*90; py += h/8; x.lineTo(px, py); } x.stroke(); }
+})); }
 function contactTex(){ return TEX.contact || (TEX.contact = canvasTex(128,128,function(x,w,h){ var g = x.createRadialGradient(64,64,8,64,64,64); g.addColorStop(0,'rgba(20,12,6,.85)'); g.addColorStop(.42,'rgba(20,12,6,.45)'); g.addColorStop(1,'rgba(20,12,6,0)'); x.fillStyle = g; x.fillRect(0,0,w,h); })); }
 function waxGlow(){ return TEX.waxGlow || (TEX.waxGlow = canvasTex(8,256,function(x,w,h){ var g = x.createLinearGradient(0,0,0,h); g.addColorStop(0,'#ffffff'); g.addColorStop(.18,'#8a6a4a'); g.addColorStop(.55,'#1c140c'); g.addColorStop(1,'#000000'); x.fillStyle = g; x.fillRect(0,0,w,h); })); }
 function woodRings(){ return TEX.rings || (TEX.rings = canvasTex(512,512,function(x){ x.fillStyle='#C9A47C'; x.fillRect(0,0,512,512); for(var r=250;r>4;r-=9){ x.strokeStyle = (r/9|0)%2 ? 'rgba(120,80,45,.35)' : 'rgba(255,240,215,.25)'; x.lineWidth=3+Math.random()*3; x.beginPath(); x.ellipse(256+Math.sin(r*.1)*4,256,r,r*.97,0,0,7); x.stroke(); } x.fillStyle='rgba(90,60,35,.15)'; for(var i=0;i<60;i++){ x.fillRect(256,256,Math.random()*240,1.5); x.rotate(.1); } })); }
@@ -1724,7 +1756,13 @@ function renderThumb(st, obj, pose, size){
 }
 function makePlinth(kind){
   var m;
-  if(kind==='slab'){
+  if(kind==='marble'){
+    // socle en travertin crème, mat, avec un fin liseré doré
+    var mm = new T.MeshPhysicalMaterial({ color:col('#FFFFFF'), map:marbleTex(), roughness:.42, clearcoat:.25, clearcoatRoughness:.35, envMapIntensity:.35 });
+    m = new T.Mesh(new T.CylinderGeometry(1.75, 1.82, .34, 96, 1), mm);
+    var lip = new T.Mesh(new T.TorusGeometry(1.755, .012, 8, 128), new T.MeshStandardMaterial({ color:col('#C9A266'), metalness:.85, roughness:.3 })); lip.rotation.x = Math.PI/2; lip.position.y = .17; m.add(lip);
+    m.userData.top = .17;
+  } else if(kind==='slab'){
     var sg2 = new T.CylinderGeometry(1.9, 1.9, .16, 96, 1);
     m = new T.Mesh(sg2, new T.MeshPhysicalMaterial({ color:col('#2a1d15'), roughness:.45, clearcoat:.3, clearcoatRoughness:.3, envMapIntensity:.25 }));
     var edge = new T.Mesh(new T.TorusGeometry(1.9, .03, 10, 96), m.material); edge.rotation.x = Math.PI/2; edge.position.y = .08; m.add(edge);
@@ -2005,21 +2043,12 @@ var AMBIANCES = {
 };
 A.AMBIANCES = AMBIANCES;
 function candleLook(c){ var a = AMBIANCES[c.ambiance] || AMBIANCES.vanillee; return { theme:a.theme, floaters:c.floaters || a.floaters }; }
-// la photo réelle remplit la scène ; s'il n'y en a pas, on montre la 3D
+// la 3D est la vue principale ; la vraie photo est affichée à côté (ordinateur) ou en dessous (téléphone), en tête de la fiche
 function stagePhoto(p, src, alt){
-  var img = $('#' + p + 'Photo'), stage = $('#' + p + 'Stage'), btn = $('#' + p + '3D');
-  if(!img) return;
-  if(src){ if(img.getAttribute('src') !== src) img.src = src; img.alt = alt; img.hidden = false; }
-  else { img.hidden = true; img.removeAttribute('src'); if(stage.classList.contains('photo-mode') && A.T3 && A.T3.has3D) set3D(p, true); }
-  btn.hidden = !(A.T3 && A.T3.has3D) || !src;
+  var box = $('#' + p + 'Info'); if(!box || !src) return;
+  var fig = el('figure', { 'class':'real-photo' }, [ el('img', { src:src, alt:alt, loading:'lazy', decoding:'async' }), el('figcaption', { text:'Photo de la création · elle fait foi' }) ]);
+  box.insertBefore(fig, box.firstChild);
 }
-function showOf(p){ return p === 'c' ? candleShow : jewelShow; }
-function set3D(p, on){
-  var stage = $('#' + p + 'Stage'), btn = $('#' + p + '3D'), sh = showOf(p);
-  stage.classList.toggle('photo-mode', !on); btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-  if(sh){ if(on) sh.start(); else sh.stop(); }
-}
-['c','j'].forEach(function(p){ var b = $('#' + p + '3D'); if(b) b.addEventListener('click', function(){ set3D(p, $('#' + p + 'Stage').classList.contains('photo-mode')); }); });
 function candleImg(c){ return c.imgData || (c.img && A.IMG[c.img]) || null; }
 function priceOf(p){ return typeof p==='number' && p>0 ? A.euro(p) : (typeof p==='string' && p ? p : null); }
 function dispoBadge(d){ return el('span', { 'class':'dispo'+(d===false?' off':''), text: d===false ? 'Momentanément indisponible' : 'Disponible' }); }
@@ -2265,7 +2294,7 @@ function renderTabs(){
   tabsBox.textContent = '';
   A.TAB_ORDER.forEach(function(k){
     var done = k==='message' ? !!state.message : !!state[k];
-    var b = el('button', { 'class':'tab'+(done?' done':''), role:'tab', type:'button', id:'tab-'+k, 'aria-selected': tab===k?'true':'false', 'aria-controls':'pPanel' }, [ el('span', { 'class':'dot', 'aria-hidden':'true' }), A.OPTIONS[k].label ]);
+    var b = el('button', { 'class':'tab'+(done?' done':''), role:'tab', type:'button', id:'tab-'+k, 'aria-selected': tab===k?'true':'false', 'aria-controls':'pPanel' }, [ el('span', { 'class':'dot', 'aria-hidden':'true' }), stepName(k) ]);
     b.addEventListener('click', function(){ tab = k; renderTabs(); renderPanel(); });
     tabsBox.appendChild(b);
   });
@@ -2274,7 +2303,7 @@ function renderTabs(){
 function nextTab(){ var i = A.TAB_ORDER.indexOf(tab); if(i < A.TAB_ORDER.length-1){ tab = A.TAB_ORDER[i+1]; } renderTabs(); renderPanel(); }
 function renderPanel(){
   var O = A.OPTIONS[tab]; panel.textContent = '';
-  panel.appendChild(el('p', { 'class':'step', text:'Étape ' + (A.TAB_ORDER.indexOf(tab) + 1) + ' sur ' + A.TAB_ORDER.length })); panel.appendChild(el('h3', { text:O.title })); panel.appendChild(el('p', { 'class':'help', text:O.help }));
+  panel.appendChild(el('p', { 'class':'step', text:'Étape ' + (A.TAB_ORDER.indexOf(tab) + 1) + ' sur ' + A.TAB_ORDER.length })); panel.appendChild(el('h3', { text: tab==='meche' && state.pot==='trois' ? 'Le type des 3 mèches' : O.title })); panel.appendChild(el('p', { 'class':'help', text:O.help }));
   var needWax = ['decoIn','bijou'].indexOf(tab) >= 0 && !state.cire;
   if(needWax){ panel.appendChild(el('p', { text:'Choisissez d’abord une cire pour remplir le pot.' })); var go=el('button',{ 'class':'btn btn-line', type:'button', text:'Choisir la cire' }); go.addEventListener('click', function(){ tab='cire'; renderTabs(); renderPanel(); }); panel.appendChild(go); return; }
   if(tab==='message'){
@@ -2301,6 +2330,7 @@ function renderPanel(){
   }
 }
 // prix d'une option : « + 3 € », « inclus », « prix à confirmer » ou rien (choix de base compris dans le prix du pot)
+function stepName(k){ return k==='meche' && state.pot==='trois' ? 'Type des 3 mèches' : A.OPTIONS[k].label; }
 function msgPreview(){
   var st = $('#pStage'), m = $('#pMsgPrev', st);
   if(!m){ m = el('p', { 'class':'msg-prev', id:'pMsgPrev', 'aria-live':'polite' }); st.appendChild(m); }
@@ -2333,7 +2363,7 @@ function renderRecap(){
   var pot = A.POTS.filter(function(p){ return p.id===state.pot; })[0]; if(!pot) return;
   var potDesc = pot.name + ([pot.poids, pot.dimensions].filter(Boolean).length ? ' (' + [pot.poids, pot.dimensions].filter(Boolean).join(', ') + ')' : '');
   var bt0 = state.bijou==='avec' && state.bijouType ? A.BIJOU_TYPES.filter(function(t){ return t.id===state.bijouType; })[0] : null;
-  var rows = [['Pot', potDesc], ['Cire', label('cire')], ['Mèche', label('meche')], ['Parfum', label('parfum')], ['Déco intérieure', label('decoIn')], ['Déco extérieure', label('decoOut')], ['Bijou', label('bijou') ? label('bijou') + (bt0 ? ' · ' + bt0.name : '') : null], ['Message', state.message ? '« '+state.message+' »' : null]];
+  var rows = [['Pot', potDesc], ['Cire', label('cire')], [stepName('meche'), label('meche')], ['Parfum', label('parfum')], ['Déco intérieure', label('decoIn')], ['Déco extérieure', label('decoOut')], ['Bijou', label('bijou') ? label('bijou') + (bt0 ? ' · ' + bt0.name : '') : null], ['Message', state.message ? '« '+state.message+' »' : null]];
   recap.appendChild(el('ul', null, rows.map(function(r){ return el('li', null, [ el('span', { text:r[0] }), r[1] || '·' ]); })));
   var supps = [], tbc = [];
   ['cire','meche','parfum','decoIn','decoOut','bijou'].forEach(function(k){ var v = state[k]; if(!v) return; var p = optPrice(k, v); if(p === null) tbc.push(label(k)); else if(p > 0) supps.push([label(k), p]); });
@@ -2369,8 +2399,8 @@ function renderRecap(){
 
 function createConfigurator(){
   var st = makeStage($('#pCanvas')), scene = st.scene;
-  var plinth = makePlinth('slab'); scene.add(plinth);
-  plinth.material.color.set('#20160f');
+  var plinth = makePlinth('marble'); scene.add(plinth);
+  (function(){ var IMf = window.ANYAE_IMG || {}, st = $('#pStage'); if(st && IMf['fond-perso']){ st.classList.add('with-photo-bg'); st.style.backgroundImage = 'url("' + IMf['fond-perso'] + '")'; } })();
   var root = new T.Group(), spin = new T.Group(); root.add(spin); scene.add(root);
   var cur = null, extras = { decoIn:null, decoOut:null, bijou:null, tag:null, string:null };
   var L = { s:1, y:0 };
@@ -2379,7 +2409,7 @@ function createConfigurator(){
   function layout(){
     if(!st.resize()) return;
     L.s = Math.min(1.45, (2*st.halfH*.72)/2.2, (2*st.halfW*.72)/2.6); L.y = .08*L.s;
-    plinth.scale.set(L.s*.95, L.s, L.s*.62); plinth.position.set(0, L.y - .8*L.s - .16*L.s, -.4);
+    plinth.scale.set(L.s*.78, L.s, L.s*.78); plinth.position.set(0, L.y - .8*L.s - .17*L.s, -.1);
   }
   if('ResizeObserver' in window) new ResizeObserver(layout).observe($('#pStage'));
   function clearExtra(k){ if(extras[k]){ cur.g.remove(extras[k]); extras[k] = null; } }
@@ -2398,7 +2428,7 @@ function createConfigurator(){
       if(key==='cire'){
         var c = val==='soja' ? '#F6EFE2' : '#FAF6EE';
         cur.waxMat.color.copy(col(c)); cur.topMat.color.copy(col(c)); cur.topMat.emissive.copy(col(c));
-        if(!cur.wax.visible){ cur.wax.visible = true; if(hasGsap && !reduce){ cur.wax.scale.y = .001; gsap.to(cur.wax.scale, { y:1, duration:1.8, ease:'power2.inOut' }); } else cur.wax.scale.y = 1; }
+        if(!cur.wax.visible || cur.wax.scale.y < .999){ cur.wax.visible = true; if(hasGsap && !reduce && !LOW){ gsap.killTweensOf(cur.wax.scale); cur.wax.scale.y = Math.max(.05, cur.wax.scale.y); gsap.to(cur.wax.scale, { y:1, duration:1.2, ease:'power2.out', overwrite:true }); } else cur.wax.scale.y = 1; }
       }
       if(key==='meche'){ setWick(cur.wicks, J, val); if(hasGsap && !reduce) cur.wicks.children.forEach(function(w){ w.scale.y = .01; gsap.to(w.scale, { y:1, duration:.8, ease:'back.out(2)' }); }); }
       if(key==='meche'){
@@ -2511,10 +2541,10 @@ fontsReady.then(function(){
     setTimeout(go, 60);
   }
   A.onEnter('bougies', function(){
-    whenNear($('#cCanvas'), function(){ if(!candleInit) candleInit = initCandles(); candleInit.then(function(){ if(location.hash==='#bougies' && !$('#cStage').classList.contains('photo-mode')) candleShow.start(); }); });
+    whenNear($('#cCanvas'), function(){ if(!candleInit) candleInit = initCandles(); candleInit.then(function(){ if(location.hash==='#bougies') candleShow.start(); }); });
   });
   A.onLeave('bougies', function(){ if(candleShow) candleShow.stop(); });
-  A.onEnter('bijoux', function(){ whenNear($('#jCanvas'), function(){ if(!jewelShow) initJewels(); if(location.hash==='#bijoux' && !$('#jStage').classList.contains('photo-mode')) jewelShow.start(); }); });
+  A.onEnter('bijoux', function(){ whenNear($('#jCanvas'), function(){ if(!jewelShow) initJewels(); if(location.hash==='#bijoux') jewelShow.start(); }); });
   A.onLeave('bijoux', function(){ if(jewelShow) jewelShow.stop(); });
   A.onEnter('personnaliser', function(){ if(!cfg){ cfg = createConfigurator(); renderPots(); if(state.pot){ cfg.layout(); cfg.setPot(state.pot); } } if(state.pot) cfg.start(); });
   A.onLeave('personnaliser', function(){ if(cfg) cfg.stop(); });
@@ -2617,11 +2647,16 @@ function productList(list, kind){
       A.SPEC_LABELS.forEach(function(s){ sp.appendChild(field(s[1], txt(p.specs, s[0], what))); });
       body.appendChild(h('p', { 'class':'a-sub' }, ['Caractéristiques : un champ vide n’est pas affiché sur le site.']));
       body.appendChild(sp);
+      body.appendChild(field('Parfum proposé dans « Personnaliser ma bougie »', select([['','Non précisé (rien n’est affiché)'],['oui','Oui'],['non','Non : la fiche l’indique']], p.enPerso===true?'oui':p.enPerso===false?'non':'', function(v){ if(v==='oui') p.enPerso = true; else if(v==='non') p.enPerso = false; else delete p.enPerso; changed(what); })));
       body.appendChild(field('Modèle 3D (lien vers un fichier .glb ou .gltf)', txt(p, 'model', what, 'Ex. modeles/linge-propre.glb'), 'S’il est renseigné, il remplace le pot dessiné. Sans modèle, la photo du dessus est utilisée.'));
     } else {
+      body.appendChild(h('p', { 'class':'a-sub' }, ['Ces champs reprennent la fiche du site, dans le même ordre. Un champ vide n’est pas affiché.']));
       var g2 = h('div', { 'class':'a-grid2' });
-      g2.appendChild(field('Matériaux', txt(p, 'materiaux', what, 'Ex. Améthyste, acier inoxydable')));
-      g2.appendChild(field('Dimensions', txt(p, 'dimensions', what, 'Ex. Tour de poignet 17 cm')));
+      g2.appendChild(field('Intention', txt(p, 'intention', what, 'Par défaut : tirée du nom du bracelet')));
+      g2.appendChild(field('Pierres', txt(p, 'pierres', what, 'Ex. Amazonite, onyx, howlite')));
+      g2.appendChild(field('Taille de poignet', txt(p, 'taille', what, 'Ex. 16 à 18 cm')));
+      g2.appendChild(field('Fil et fermoir', txt(p, 'materiaux', what, 'Ex. Fil élastique, perles en acier inoxydable')));
+      g2.appendChild(field('Dimensions', txt(p, 'dimensions', what, 'Ex. perles de 8 mm')));
       body.appendChild(g2);
     }
     var cur = p.imgData || (kind==='b' ? (p.img && A.IMG[p.img]) : (p.photo && A.BIMG[p.photo]));
@@ -2664,7 +2699,7 @@ var VIEWS = {
     productList(W.CANDLES, 'b');
   },
   bijoux: function(){
-    title('Bijoux', 'Les catégories sans bijou sont masquées sur le site. Un bijou sans modèle 3D est présenté avec sa photo.');
+    title('Bijoux', 'Même ordre et mêmes informations que la page « Nos bijoux ». Les catégories sans bijou sont masquées sur le site.');
     panel.appendChild(h('div', { 'class':'a-row', style:'margin-bottom:14px' }, [ btn('+ Ajouter un bijou', 'fill', function(){ W.BIJOUX.push({ id:'j-' + Date.now(), cat:'colliers', name:'Nouveau bijou', price:null, dispo:false }); changed('Bijou ajouté'); draw(); panel.lastElementChild.open = true; }) ]));
     productList(W.BIJOUX, 'j');
   },
@@ -2673,7 +2708,7 @@ var VIEWS = {
     var pb = h('div', { 'class':'req' }, [ h('strong', {}, ['Pots']) ]);
     W.POTS.forEach(function(p){
       var what = 'Pot « ' + p.name + ' » modifié';
-      pb.appendChild(h('div', { 'class':'a-line' }, [ field('Nom', txt(p, 'name', what)), field('Prix de base (€)', num(p, 'price', what)), toggle(p.actif!==false, ['Proposé','Masqué'], function(v){ p.actif = v; changed(what); }) ]));
+      pb.appendChild(h('div', { 'class':'a-line' }, [ field('Nom', txt(p, 'name', what)), field('Description', txt(p, 'sub', what)), field('Poids', txt(p, 'poids', what, 'Ex. 150 g')), field('Dimensions', txt(p, 'dimensions', what, 'Ex. 8 × 10 cm')), field('Prix de base (€)', num(p, 'price', what)), toggle(p.actif!==false, ['Proposé','Masqué'], function(v){ p.actif = v; changed(what); }) ]));
     });
     panel.appendChild(pb);
     A.TAB_ORDER.filter(function(k){ return k!=='message' && W.OPTIONS[k]; }).forEach(function(k){
@@ -2698,6 +2733,11 @@ var VIEWS = {
       }
       panel.appendChild(box);
     });
+    W.BIJOU_TYPES = W.BIJOU_TYPES || [];
+    var bjb = h('div', { 'class':'req' }, [ h('strong', {}, ['Bijou caché : types proposés']), h('p', {}, ['Tant que la liste est vide, le client choisit seulement « avec » ou « sans » bijou. Prix vide = « prix à confirmer », 0 = inclus.']) ]);
+    W.BIJOU_TYPES.forEach(function(t, ti){ bjb.appendChild(h('div', { 'class':'a-line' }, [ field('Bijou', txt(t, 'name', 'Bijoux cachés modifiés', 'Ex. Bague dorée')), field('Prix (€)', num(t, 'price', 'Bijoux cachés modifiés')), btn('Retirer', 'danger', function(){ W.BIJOU_TYPES.splice(ti, 1); changed('Bijoux cachés modifiés'); draw(); }) ])); });
+    bjb.appendChild(btn('+ Ajouter un type de bijou', '', function(){ W.BIJOU_TYPES.push({ id:'bj-' + Date.now(), name:'', price:null }); changed('Bijoux cachés modifiés'); draw(); }));
+    panel.appendChild(bjb);
     var msg = { v: W.EXTRA.supp['message:oui'] };
     var mi = num(msg, 'v', 'Suppléments modifiés'); mi.addEventListener('input', function(){ if(typeof msg.v === 'number' && msg.v >= 0) W.EXTRA.supp['message:oui'] = msg.v; else delete W.EXTRA.supp['message:oui']; });
     panel.appendChild(h('div', { 'class':'req' }, [ h('strong', {}, ['Message personnalisé']), field('Supplément (€)', mi) ]));
@@ -2737,13 +2777,14 @@ var VIEWS = {
     panel.appendChild(btn('+ Ajouter une matière', 'fill', function(){ W.STOCKS.push({ nom:'', qte:null, unite:'', seuil:null }); changed('Stocks modifiés'); draw(); }));
   },
   contenus: function(){
-    title('Textes & photos', 'Les textes entre crochets sont à remplacer par les vôtres.');
+    title('Textes & photos', 'Tous les textes modifiables du site, page par page. Un texte entre crochets est « en attente » : il n’apparaît pas tel quel sur le site.');
     var seen = {};
     A.$$('[data-edit]').forEach(function(n){
       var k = n.getAttribute('data-edit'); if(seen[k]) return; seen[k] = 1;
-      if(typeof W.TEXTS[k]!=='string') W.TEXTS[k] = n.textContent.trim();
+      if(typeof W.TEXTS[k]!=='string') W.TEXTS[k] = (n.getAttribute('data-orig') || n.textContent).trim();
       var sec = n.closest('[data-view]'), where = sec ? ({ accueil:'Accueil', histoire:'Notre histoire', contact:'Contact' })[sec.getAttribute('data-view')] || '' : '';
-      panel.appendChild(field(where + ' · ' + k.replace(/-/g,' '), area(W.TEXTS, k, 'Textes modifiés', n.tagName==='H1'||n.tagName==='H2' ? 2 : 3)));
+      var NAMES = { 'accueil-note':'Accueil · petit encadré', 'accueil-texte':'Accueil · texte principal', 'accueil-titre':'Accueil · texte de « Notre rituel »', 'histoire-intro':'Notre histoire · introduction', 'histoire-titre':'Notre histoire · titre de la partie créatrice', 'histoire-1':'Notre histoire · son histoire et son parcours', 'histoire-2':'Notre histoire · sa passion, ce qu’elle veut transmettre', 'savoir-1':'Notre histoire · savoir-faire (1)', 'savoir-2':'Notre histoire · savoir-faire (2)', 'savoir-3':'Notre histoire · savoir-faire (3)', 'atelier-titre':'Notre histoire · titre de l’atelier', 'atelier-texte':'Notre histoire · texte de l’atelier', 'contact-intro':'Contact · introduction' };
+      panel.appendChild(field(NAMES[k] || (where + ' · ' + k.replace(/-/g,' ')), area(W.TEXTS, k, 'Textes modifiés', n.tagName==='H1'||n.tagName==='H2' ? 2 : 3), /^\[/.test(W.TEXTS[k]||'') ? 'En attente : tant que ce texte reste entre crochets, le site affiche un emplacement « à venir » ou le masque.' : null));
     });
     [['createur','Photo de la créatrice'],['atelier','Photo de l’atelier']].forEach(function(p){
       var pv = h('div', { 'class':'a-photo' }, [ W.PHOTOS[p[0]] ? h('img', { src:W.PHOTOS[p[0]], alt:'' }) : h('span', {}, ['Pas encore de photo']) ]);
@@ -2772,7 +2813,13 @@ var VIEWS = {
     g.appendChild(field('Adresse de l’atelier', txt(C, 'adresse', w)));
     g.appendChild(field('Lien Instagram', txt(C, 'instagram', w)));
     g.appendChild(field('Lien Facebook', txt(C, 'facebook', w)));
+    g.appendChild(field('Téléphone professionnel', txt(C, 'telephone', w, 'Vide = non affiché')));
+    g.appendChild(field('Ville affichée', txt(C, 'ville', w)));
+    g.appendChild(field('Livraison (texte affiché sur les fiches et le contact)', txt(C, 'livraison', w)));
+    var dl = { v: C.rdvDelaiJours }; var di = num(dl, 'v', w); di.step = '1'; di.addEventListener('input', function(){ C.rdvDelaiJours = typeof dl.v === 'number' ? Math.max(1, Math.round(dl.v)) : 1; });
+    g.appendChild(field('Délai minimum avant un rendez-vous (jours)', di, '1 = à partir du lendemain'));
     panel.appendChild(g);
+    panel.appendChild(h('div', { 'class':'req' }, [ h('div', { 'class':'a-top' }, [ h('strong', {}, ['Adresse de l’atelier sur le site']), toggle(C.adresseVisible!==false, ['Adresse complète','Ville seulement'], function(v){ C.adresseVisible = v; changed(w); }) ]), h('p', {}, ['« Ville seulement » affiche : Atelier à ' + (C.ville||'Belmont-d’Azergues') + ' — adresse communiquée lors de la confirmation du rendez-vous.']) ]));
     var box = h('div', { 'class':'req' });
     box.appendChild(h('div', { 'class':'a-top' }, [ h('strong', {}, ['Prise de rendez-vous en ligne']), toggle(C.rdvActif!==false, ['Ouverte','Fermée'], function(v){ C.rdvActif = v; changed('Horaires modifiés'); }) ]));
     box.appendChild(h('p', {}, ['Jours proposés']));
@@ -3557,6 +3604,13 @@ function beadFilm(box, canvas){
 }
 function setupFilm(box){
   var T3 = A.T3, canvas = $('.fcv', box), kind = box.getAttribute('data-film');
+  // téléphone : une courte bannière photo, lisible tout de suite, puis directement le premier produit
+  if(window.matchMedia('(max-width: 820px)').matches && box.getAttribute('data-photo-mobile')){
+    var IMm = window.ANYAE_IMG || {}, src = IMm[box.getAttribute('data-photo-mobile')];
+    box.classList.add('film-mobile');
+    if(src) $('.fstage', box).style.backgroundImage = 'linear-gradient(to top, rgba(14,10,8,.82), rgba(14,10,8,.15) 55%, rgba(14,10,8,.45)), url("' + src + '")';
+    return;
+  }
   var film = null;
   if(box.getAttribute('data-photo-film')) film = photoFilm(box, canvas);
   else if(box.getAttribute('data-bead-film')) film = beadFilm(box, canvas);
