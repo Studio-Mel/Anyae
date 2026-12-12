@@ -65,6 +65,7 @@ html,body{overflow-x:clip}
 .stagebox .nav-arrows{z-index:4}
 .thumb .pic.real img{object-fit:cover;width:100%;height:100%;border-radius:inherit;filter:none}
 .story.solo{grid-template-columns:minmax(0,1fr);max-width:760px}
+.ship{margin:-4px 0 16px;font-size:13px;color:var(--soft)}
 .btn.is-off{opacity:.45;pointer-events:none}
 .field .err{margin:6px 0 0;font-size:13px;color:#b4412f}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -1051,15 +1052,15 @@ var CANDLES = [
     price:19.9, theme:{ s1:'#EAE0D2', s2:'#B9A28B', plinth:'#B49C84' } },
   { id:'cerise-noire', name:'Cerise noire', img:'cerise', wax:'#F2EBDF', wick:'coton', floaters:'petals', tags:['Fruité gourmand'],
     notes:{ tete:'Amande et frangipane', coeur:'Cerise', fond:'Vanille' },
-    specs:{ cire:'Cire de soja et coco, non parfumée', meche:'Coton sans plomb', combustion:'Environ 35 heures, sans fumée noire', parfum:'Parfum de Grasse' },
+    specs:{ cire:'Cire de soja et coco', meche:'Coton sans plomb', combustion:'Environ 35 heures, sans fumée noire', parfum:'Parfum de Grasse' },
     price:19.9, theme:{ s1:'#F5E8E3', s2:'#DFC1B6', plinth:'#D9BFB1' } },
   { id:'ylang-ylang', name:'Ylang ylang', img:'ylang', wax:'#F1EDE6', wick:'coton', floaters:'lilac', tags:['Floral'],
     notes:{ tete:'Jasmin', coeur:'Ylang ylang', fond:'Miel' },
-    specs:{ cire:'Cire de soja et coco, non parfumée', meche:'Coton sans plomb', combustion:'Environ 35 heures, sans fumée noire', parfum:'Parfum de Grasse' },
+    specs:{ cire:'Cire de soja et coco', meche:'Coton sans plomb', combustion:'Environ 35 heures, sans fumée noire', parfum:'Parfum de Grasse' },
     price:19.9, theme:{ s1:'#F1ECF2', s2:'#D5CAD8', plinth:'#D3C6CF' } },
   { id:'cafe', name:'Café', img:'cafe', wax:'#EFE7DB', wick:'coton', floaters:'beans', tags:['Gourmand'],
     notes:{ tete:'Réglisse', coeur:'Café et vanille', fond:'Caramel' },
-    specs:{ cire:'Cire de soja et coco, non parfumée', meche:'Coton sans plomb', combustion:'Environ 35 heures, sans fumée noire', parfum:'Parfum de Grasse' },
+    specs:{ cire:'Cire de soja et coco', meche:'Coton sans plomb', combustion:'Environ 35 heures, sans fumée noire', parfum:'Parfum de Grasse' },
     price:19.9, theme:{ s1:'#F2E5D5', s2:'#C6A586', plinth:'#C09F80' } }
 ];
 var SPEC_LABELS = [
@@ -1990,6 +1991,8 @@ function candleInfo(i, animate){
     if(ul.children.length) box.appendChild(ul);
     var pr = priceOf(c.price);
     box.appendChild(el('div', { 'class':'buyrow' }, [ pr ? el('p', { 'class':'price', text:pr }) : null, dispoBadge(c.dispo) ]));
+    box.appendChild(el('p', { 'class':'ship', text:'Retrait à l’atelier de Belmont-d’Azergues ou envoi en point relais Mondial Relay (4,49 €).' }));
+    if(c.enPerso === false) box.appendChild(el('p', { 'class':'ship', text:'Ce parfum n’est pas proposé dans « Personnaliser ma bougie ».' }));
     var cta = el('a', { 'class':'btn btn-fill', href:'#contact', text: c.dispo===false ? 'Être prévenu·e de son retour' : 'Commander cette bougie' });
     cta.addEventListener('click', function(){
       if(c.dispo===false) A.prefill({ kind:'info', name:'Bougie « ' + c.name + ' »', subject:'Retour en stock · ' + c.name, message:'Bonjour, pouvez-vous me prévenir quand la bougie « ' + c.name + ' » sera de nouveau disponible ?' });
