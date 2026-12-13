@@ -1018,6 +1018,7 @@ body.is-home footer{display:none}
     <div class="page-head" style="text-align:left;padding-bottom:10px">
       <h1 id="h-admin">Espace créatrice</h1>
       <p class="demo" id="aStatus"></p>
+      <p style="margin-top:10px"><a class="btn btn-fill" href="gestion.html">Ouvrir la gestion complète (ERP)</a></p>
     </div>
     <div class="tabs" role="tablist" id="aTabs" aria-label="Sections de l’espace créatrice"></div>
     <div id="aPanel" role="tabpanel" style="margin-bottom:80px"></div>
@@ -1063,6 +1064,8 @@ body.is-home footer{display:none}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="anyae-images.js"></script>
 <script src="anyae-data.js"></script>
+<script src="anyae-config.js"></script>
+<script>(function(c){ if(c && c.url && c.anonKey){ document.write('<script src="' + c.url.replace(/\/$/, '') + '/storage/v1/object/public/site/anyae-data.js?v=' + Math.floor(Date.now()/60000) + '"><\/script>'); } })(window.ANYAE_SUPABASE);</script>
 <script>
 (function(){
 'use strict';
@@ -1084,7 +1087,9 @@ var CONFIG = {
   // réseaux sociaux : le seul endroit à modifier pour passer à un compte ANYAE
   instagram: 'https://www.instagram.com/laeti.bertrandbarisci/',
   facebook: 'https://www.facebook.com/share/g/19vk2qK8P6/',
-  livraison: 'Retrait à l’atelier ou envoi en point relais Mondial Relay (4,49 €).'
+  envoiPrix: 4.49,                   // prix de l'envoi Mondial Relay : la seule valeur à modifier ({envoi} dans les textes)
+  livraison: 'Retrait à l’atelier ou envoi en point relais Mondial Relay ({envoi}).',
+  mentions: ''                       // mentions légales (texte), à renseigner avec les informations validées de la créatrice
 };
 
 var IMG = { linge:(window.ANYAE_IMG||{})['linge'], oud:(window.ANYAE_IMG||{})['oud'], cerise:(window.ANYAE_IMG||{})['cerise'], ylang:(window.ANYAE_IMG||{})['ylang'], cafe:(window.ANYAE_IMG||{})['cafe'] };
@@ -1197,7 +1202,7 @@ var FAQ = [
   ['Bijoux', [
     ['Quels bijoux proposez-vous ?','Des bracelets en perles de pierres, chacun associé à une intention symbolique : sérénité, protection, confiance… D’autres créations pourront s’ajouter.']]],
   ['Livraison', [
-    ['Comment récupérer ma commande ?','Retrait à l’atelier à Belmont-d’Azergues, ou envoi en point relais Mondial Relay pour 4,49 €.']]],
+    ['Comment récupérer ma commande ?','Retrait à l’atelier à Belmont-d’Azergues, ou envoi en point relais Mondial Relay pour {envoi}.']]],
   ['Entretien', [
     ['Comment bien allumer ma bougie la première fois ?','Laissez-la brûler jusqu’à ce que toute la surface de cire soit fondue, en général 1 à 2 heures. Cela évite qu’elle se creuse au centre.'],
     ['Quelques règles de sécurité ?','Ne laissez jamais une bougie allumée sans surveillance, éloignez-la des courants d’air, des enfants et des animaux, et éteignez-la quand il reste environ 1 cm de cire.']]]
@@ -1210,11 +1215,15 @@ var FAQ = [
    Quand Supabase sera branché, seules ces fonctions changeront.
    ===================================================================== */
 var TEXTS = {}, PHOTOS = {}, EXTRA = { supp:{}, off:{}, nonValide:{} }, STOCKS = [], LOG = [];
-function snapshot(){ return JSON.parse(JSON.stringify({ CONFIG:CONFIG, CANDLES:CANDLES, BIJOUX:BIJOUX, POTS:POTS, BIJOU_TYPES:BIJOU_TYPES, OPTIONS:OPTIONS, RULES:RULES, FAQ:FAQ, TEXTS:TEXTS, PHOTOS:PHOTOS, EXTRA:EXTRA, STOCKS:STOCKS, LOG:LOG })); }
+// produits masqués depuis la gestion : gardés dans les données, absents du site
+var ALL = {};
+function visibleOnly(a){ return (a||[]).filter(function(x){ return !(x && x.hidden); }); }
+function withHidden(k, list){ var all = ALL[k]; return all ? list.concat(all.filter(function(x){ return x && x.hidden && list.indexOf(x) < 0; })) : list; }
+function snapshot(){ return JSON.parse(JSON.stringify({ CONFIG:CONFIG, CANDLES:withHidden('CANDLES', CANDLES), BIJOUX:withHidden('BIJOUX', BIJOUX), POTS:withHidden('POTS', POTS), BIJOU_TYPES:BIJOU_TYPES, OPTIONS:OPTIONS, RULES:RULES, FAQ:FAQ, TEXTS:TEXTS, PHOTOS:PHOTOS, EXTRA:EXTRA, STOCKS:STOCKS, LOG:LOG })); }
 function applyData(d){
   if(!d || typeof d!=='object') return;
   if(d.CONFIG) Object.keys(d.CONFIG).forEach(function(k){ CONFIG[k] = d.CONFIG[k]; });
-  if(d.CANDLES) CANDLES = d.CANDLES; if(d.BIJOUX) BIJOUX = d.BIJOUX; if(d.POTS) POTS = d.POTS; if(d.BIJOU_TYPES) BIJOU_TYPES = d.BIJOU_TYPES;
+  if(d.CANDLES){ ALL.CANDLES = d.CANDLES; CANDLES = visibleOnly(d.CANDLES); } if(d.BIJOUX){ ALL.BIJOUX = d.BIJOUX; BIJOUX = visibleOnly(d.BIJOUX); } if(d.POTS){ ALL.POTS = d.POTS; POTS = visibleOnly(d.POTS); } if(d.BIJOU_TYPES) BIJOU_TYPES = visibleOnly(d.BIJOU_TYPES);
   if(d.OPTIONS) OPTIONS = d.OPTIONS; if(d.RULES) RULES = d.RULES; if(d.FAQ) FAQ = d.FAQ;
   if(d.TEXTS) TEXTS = d.TEXTS; if(d.PHOTOS) PHOTOS = d.PHOTOS; if(d.STOCKS) STOCKS = d.STOCKS; if(d.LOG) LOG = d.LOG;
   if(d.EXTRA){ EXTRA = { supp:d.EXTRA.supp||{}, off:d.EXTRA.off||{}, nonValide:d.EXTRA.nonValide||{} }; }
@@ -1259,6 +1268,7 @@ function icon(d){
   return s;
 }
 function euro(n){ return n.toFixed(2).replace('.',',').replace(',00','') + ' €'; }
+function fillPrices(t){ return String(t||'').replace(/\{envoi\}/g, typeof CONFIG.envoiPrix === 'number' ? euro(CONFIG.envoiPrix) : 'prix à confirmer'); }
 function store(k, v){ try{ if(v===undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); }catch(e){ return null; } }
 function swap(container, fill, animate){
   if(hasGsap && animate && !reduce){
@@ -1306,6 +1316,7 @@ document.addEventListener('click', function(e){
   var v = a.getAttribute('href').slice(1) || 'accueil';
   if(v === current){ e.preventDefault(); menu.classList.remove('open'); burger.setAttribute('aria-expanded','false'); window.scrollTo({ top:0, behavior: reduce ? 'auto' : 'smooth' }); }
 });
+window.ANYAE.fillPrices = function(t){ return fillPrices(t); };
 window.ANYAE.go = function(v){ if(location.hash==='#'+v) route(); else location.hash = v; };
 
 /* =====================================================================
@@ -1367,7 +1378,22 @@ $('#fAdresse').textContent = CONFIG.adresseVisible ? CONFIG.adresse : 'Atelier �
 $('#kMaps').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(CONFIG.adresseVisible ? CONFIG.adresse : CONFIG.ville);
 ['#kInsta','#fInsta','#hInsta'].forEach(function(s){ var a = $(s); if(a) a.href = CONFIG.instagram; });
 ['#kFb','#fFb','#hFb'].forEach(function(s){ var a = $(s); if(a) a.href = CONFIG.facebook; });
-$$('[data-livraison]').forEach(function(n){ n.textContent = CONFIG.livraison; });
+$$('[data-livraison]').forEach(function(n){ n.textContent = fillPrices(CONFIG.livraison); });
+// un seul prix d'envoi pour tout le site
+(function(){
+  var ship = $('input[name="ship"][value^="Envoi"]'); if(!ship) return;
+  var lab = typeof CONFIG.envoiPrix === 'number' ? ' (' + euro(CONFIG.envoiPrix) + ')' : '';
+  ship.value = 'Envoi en point relais Mondial Relay' + lab;
+  var l = ship.parentNode; l.lastChild.textContent = ' Envoi Mondial Relay' + lab;
+})();
+// bouton du film : le prix vient des fiches bougies
+$$('.fbtn[data-go="shop"]').forEach(function(a){
+  if(a.closest('#filmJ')) return;
+  var ps = CANDLES.map(function(c){ return c.price; }).filter(function(p){ return typeof p === 'number' && p > 0; });
+  if(!ps.length){ a.textContent = 'Commander'; return; }
+  var mn = Math.min.apply(null, ps), same = ps.every(function(p){ return p === mn; });
+  a.textContent = 'Commander · ' + (same ? '' : 'dès ') + euro(mn);
+});
 // coordonnées directes : seulement si elles sont renseignées
 (function(){
   var box = $('#kDirect'); if(!box) return;
@@ -1381,7 +1407,7 @@ var faqBox = $('#faqList');
 FAQ.forEach(function(cat){
   faqBox.appendChild(el('h2', { text:cat[0] }));
   cat[1].forEach(function(q){
-    faqBox.appendChild(el('details', null, [ el('summary', { text:q[0] }), el('div', { 'class':'ans', text:q[1] }) ]));
+    faqBox.appendChild(el('details', null, [ el('summary', { text:q[0] }), el('div', { 'class':'ans', text:fillPrices(q[1]) }) ]));
   });
 });
 
@@ -1389,6 +1415,7 @@ var dlg = $('#legal');
 $$('[data-legal]').forEach(function(b){
   b.addEventListener('click', function(){
     var L = LEGAL[b.getAttribute('data-legal')];
+    if(b.getAttribute('data-legal') === 'mentions' && CONFIG.mentions) L = ['Mentions légales', CONFIG.mentions.split(/\n{2,}/).map(function(p){ var d = document.createElement('p'); d.textContent = p; return d.outerHTML; }).join('')];
     $('#legalT').textContent = L[0]; $('#legalB').innerHTML = L[1];
     if(dlg.showModal) dlg.showModal(); else dlg.setAttribute('open','');
   });
@@ -1396,8 +1423,29 @@ $$('[data-legal]').forEach(function(b){
 $('#legalX').addEventListener('click', function(){ if(dlg.close) dlg.close(); else dlg.removeAttribute('open'); });
 
 /* ---------- Envoi des demandes (mail si configuré, sinon récapitulatif à copier) ---------- */
+// demandes enregistrées dans la gestion (seulement quand la base en ligne est branchée et activée)
+function storeRequest(subject, body){
+  var S = window.ANYAE_SUPABASE;
+  if(!S || !S.url || !S.anonKey || S.demandes !== true || !window.fetch) return Promise.resolve(false);
+  return fetch(S.url.replace(/\/$/,'') + '/rest/v1/demandes', { method:'POST', headers:{ apikey:S.anonKey, Authorization:'Bearer ' + S.anonKey, 'Content-Type':'application/json', Prefer:'return=minimal' },
+    body: JSON.stringify({ kind:subject, data:{ sujet:subject, texte:body, page:location.hash || '#accueil' } }) }).then(function(r){ return r.ok; }).catch(function(){ return false; });
+}
+window.ANYAE.storeRequest = storeRequest;
 window.ANYAE.sendRequest = function(outBox, subject, body){
   outBox.textContent = '';
+  var S = window.ANYAE_SUPABASE;
+  if(S && S.demandes === true){
+    var wait = el('p', { text:'Envoi de votre demande…' }); outBox.appendChild(wait); outBox.classList.add('on');
+    storeRequest(subject, body).then(function(ok){
+      if(ok){ outBox.textContent = ''; outBox.appendChild(el('p', { text:'Votre demande est bien arrivée chez la créatrice. Elle vous répondra pour confirmer.' })); }
+      else { wait.textContent = 'L’envoi n’a pas abouti. Vous pouvez copier votre demande ci-dessous et l’envoyer en message privé.'; manual(outBox, subject, body, true); }
+    });
+    return;
+  }
+  manual(outBox, subject, body, false);
+};
+function manual(outBox, subject, body, keep){
+  if(!keep) outBox.textContent = '';
   if(CONFIG.email){
     location.href = 'mailto:' + CONFIG.email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
     outBox.appendChild(el('p', { text:'Votre messagerie s’ouvre avec votre demande prête à envoyer.' }));
@@ -1418,7 +1466,7 @@ window.ANYAE.sendRequest = function(outBox, subject, body){
       el('a', { 'class':'btn btn-line', href:CONFIG.facebook, target:'_blank', rel:'noopener', text:'Facebook' }) ]));
   }
   outBox.classList.add('on');
-};
+}
 
 /* ---------- Formulaires de contact ---------- */
 var ftMsg = $('#ftMsg'), ftRdv = $('#ftRdv'), fMsg = $('#fMsg'), fRdv = $('#fRdv');
@@ -1499,6 +1547,8 @@ function feries(y){
   return [new Date(y,0,1), plus(1), new Date(y,4,1), new Date(y,4,8), plus(39), plus(50), new Date(y,6,14), new Date(y,7,15), new Date(y,10,1), new Date(y,10,11), new Date(y,11,25)].map(function(t){ return t.toDateString(); });
 }
 function ferie(dt){ return feries(dt.getFullYear()).indexOf(dt.toDateString()) >= 0; }
+// fermetures de l'atelier (congés…) saisies dans la gestion : { du:'AAAA-MM-JJ', au:'AAAA-MM-JJ' }
+function ferme(dt){ var k = dt.getFullYear() + '-' + ('0'+(dt.getMonth()+1)).slice(-2) + '-' + ('0'+dt.getDate()).slice(-2); return (CONFIG.fermetures||[]).some(function(f){ return f && f.du && k >= f.du && k <= (f.au||f.du); }); }
 var calMonth = new Date(today.getFullYear(), today.getMonth(), 1);
 var pickDay = null, pickSlot = null;
 var fmtMonth = new Intl.DateTimeFormat('fr-FR', { month:'long', year:'numeric' });
@@ -1521,7 +1571,7 @@ function renderCal(){
     (function(day){
       var dt = new Date(calMonth.getFullYear(), calMonth.getMonth(), day);
       var dow = dt.getDay();
-      var ok = dt >= firstOk && dt <= limit && CONFIG.rdvJours.indexOf(dow) >= 0 && !ferie(dt);
+      var ok = dt >= firstOk && dt <= limit && CONFIG.rdvJours.indexOf(dow) >= 0 && !ferie(dt) && !ferme(dt);
       var b = el('button', { 'class':'day', type:'button', text:String(day), 'aria-label':fmtDay.format(dt) + (ok?'':' (indisponible)') });
       b.disabled = !ok;
       b.setAttribute('aria-pressed', pickDay && +pickDay===+dt ? 'true':'false');
@@ -2118,7 +2168,7 @@ function candleInfo(i, animate){
     if(ul.children.length) box.appendChild(ul);
     var pr = priceOf(c.price);
     box.appendChild(el('div', { 'class':'buyrow' }, [ pr ? el('p', { 'class':'price', text:pr }) : null, dispoBadge(c.dispo) ]));
-    box.appendChild(el('p', { 'class':'ship', text:A.CONFIG.livraison }));
+    box.appendChild(el('p', { 'class':'ship', text:A.fillPrices(A.CONFIG.livraison) }));
     if(c.enPerso === false) box.appendChild(el('p', { 'class':'ship', text:'Ce parfum n’est pas proposé dans « Personnaliser ma bougie ».' }));
     var cta = el('a', { 'class':'btn btn-fill', href:'#contact', text: c.dispo===false ? 'Être prévenu·e de son retour' : 'Commander cette bougie' });
     cta.addEventListener('click', function(){
@@ -2242,7 +2292,7 @@ function jewelInfo(i, animate){
     var pr = priceOf(j.price);
     box.appendChild(el('div', { 'class':'buyrow' }, [ pr ? el('p', { 'class':'price', text:pr }) : el('p', { 'class':'desc', style:'margin:0', text:'Prix sur demande' }), dispoBadge(j.dispo) ]));
     if(!pr) box.appendChild(el('p', { 'class':'ship', text:'Demandez le prix en un clic : la créatrice vous répond.' }));
-    box.appendChild(el('p', { 'class':'ship', text:A.CONFIG.livraison }));
+    box.appendChild(el('p', { 'class':'ship', text:A.fillPrices(A.CONFIG.livraison) }));
     if(j.cat === 'bracelets') box.appendChild(el('p', { 'class':'ship', text:'Chaque intention se porte comme un symbole, pour accompagner un moment ou un rituel. Les pierres ne remplacent pas un avis médical.' }));
     var cta = el('a', { 'class':'btn btn-fill', href:'#contact', text:'Me renseigner' });
     cta.addEventListener('click', function(){ A.prefill({ kind:'info', name:j.name, price:pr || 'Prix sur demande', subject:'Informations · ' + j.name, message:'Bonjour,\n\nJe souhaiterais des informations sur « ' + j.name + ' » (prix, pierres, taille de poignet).\n\nMa question : ' }); });
