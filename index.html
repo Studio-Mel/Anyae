@@ -83,6 +83,9 @@ html,body{overflow-x:clip}
 .film[data-compact]{height:auto}
 .film[data-compact] .fstage{position:relative;height:min(76vh,680px);min-height:460px}
 .film[data-compact]+.wrap .page-head{padding-top:30px;padding-bottom:22px}
+@media (max-width:820px){.film[data-compact] .fstage{height:62svh;min-height:380px;max-height:560px}}
+.film[data-compact] .fhero,.film[data-compact] .fch{text-shadow:0 1px 3px rgba(10,7,5,.7),0 3px 18px rgba(10,7,5,.75)}
+.film[data-compact] .fstage::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(70% 45% at 50% 52%,rgba(14,10,8,.42),rgba(14,10,8,0) 100%)}
 .film.film-mobile{height:auto}
 .film.film-mobile .fstage{position:relative;height:56vh;min-height:340px;max-height:520px;background-size:cover;background-position:center 45%;color:#F6EEE3}
 .film.film-mobile .fcv,.film.film-mobile .fch,.film.film-mobile .fcue,.film.film-mobile .fstage::after{display:none}
@@ -90,8 +93,8 @@ html,body{overflow-x:clip}
 .film.film-mobile .fbtn{color:#F6EEE3;border-color:rgba(246,238,227,.85);background:rgba(20,14,10,.35)}
 .film.film-mobile .fpill{background:#F6EEE3;color:#2B2622}
 .film.film-mobile+.wrap .page-head{padding-top:22px}
-#pStage.with-photo-bg{background-size:cover;background-position:center;background-repeat:no-repeat}
-#pStage.with-photo-bg::before{display:none}
+#pStage.with-photo-bg,.stagebox.with-photo-bg{background-size:cover;background-position:center;background-repeat:no-repeat}
+#pStage.with-photo-bg::before,.stagebox.with-photo-bg::before{display:none}
 .story-creatrice .ph.pending{display:flex;align-items:flex-end;justify-content:center;min-height:320px;border-radius:22px;background:radial-gradient(ellipse 70% 60% at 50% 40%,rgba(201,162,102,.22),transparent 70%),linear-gradient(160deg,#2a1f17,#15100c);border:1px solid rgba(201,162,102,.35);color:#E9DCC7}
 .story-creatrice .ph.pending::before{content:"";position:absolute;inset:0;margin:auto;width:84px;height:64px;background:no-repeat center/contain url("img/lotus.svg");opacity:.7;filter:saturate(.8)}
 .story-creatrice .ph.pending{position:relative}
@@ -791,7 +794,7 @@ body.is-home footer{display:none}
   <div class="wrap">
     <div class="page-head">
       <h1 id="h-bougies">Nos bougies</h1>
-      <p>Cire végétale, parfums de Grasse et décors naturels. Faites tourner chaque bougie en 3D, avec la photo de la création juste à côté.</p>
+      <p>Cire végétale, parfums de Grasse et décors naturels. Faites tourner chaque bougie en 3D ; les photos des créations sont dans la collection, plus bas.</p>
     </div>
     <div class="show">
       <div class="stagebox" id="cStage">
@@ -1949,12 +1952,25 @@ function topDecor(kind, J, seed){
    ===================================================================== */
 function createShowcase(o){
   var st = makeStage(o.canvas), scene = st.scene;
-  var plinth = makePlinth(o.plinth); scene.add(plinth);
-  var plinthTarget = plinth.material.color ? plinth.material.color.clone() : null;
+  // socle unique ANYAE (travertin crème, liseré doré), fixe : il ne suit ni la rotation ni le glisser
+  var plinth = makePlinth('marble'), base = new T.Group(); base.add(plinth); scene.add(base);
+  var plinthTarget = null;
+  (function(){ var IMf = window.ANYAE_IMG || {}, bx = o.canvas.parentNode; if(bx && IMf['fond-perso']){ bx.classList.add('with-photo-bg'); bx.style.backgroundImage = 'url("' + IMf['fond-perso'] + '")'; } })();
+  function minYOf(b){
+    var skip = (b.floaters||[]).map(function(f){ return f.o; }); if(b.decor) skip.push(b.decor);
+    b.root.updateMatrixWorld(true); var box = new T.Box3(), tmp = new T.Box3();
+    b.root.traverse(function(n){
+      if(!n.isMesh || !n.geometry) return;
+      for(var p = n; p; p = p.parent){ if(skip.indexOf(p) >= 0) return; if(p === b.root) break; }
+      if(!n.geometry.boundingBox) n.geometry.computeBoundingBox();
+      tmp.copy(n.geometry.boundingBox).applyMatrix4(n.matrixWorld); box.union(tmp);
+    });
+    return isFinite(box.min.y) ? box.min.y : -1;
+  }
   var items = o.items.map(function(it, i){ var b = it.build(i); b.root.visible=false; b.a = { x:0, y:0, s:1, sp:0 }; scene.add(b.root);
-    if(o.ground){ b.root.updateMatrixWorld(true); var bx = new T.Box3().setFromObject(b.root); b.minY = isFinite(bx.min.y) ? bx.min.y : -1; }
+    b.minY = minYOf(b);
     return b; });
-  var plY = null;
+  var plY = null, baseTilt = null;
   var active = -1, list = items.map(function(_, i){ return i; });
   var L = { s:1, y:0 };
   var thumbs = items.map(function(b){ return renderThumb(st, b.root, b.thumb||{}); });
@@ -1965,9 +1981,7 @@ function createShowcase(o){
     var fillK = o.fill || .62; L.s = Math.min(o.maxS||1.2, (2*st.halfH*fillK)/(o.h||2.2), (2*st.halfW*fillK)/(o.w||2.3));
     L.y = (o.yOff||.12) * L.s;
     var bottom = L.y - (o.h||2.2)/2*L.s;
-    if(o.plinth==='slab'){ plinth.scale.set(L.s*.95,L.s,L.s*.62); plinth.position.set(0, bottom - .08*L.s - plinth.userData.top*L.s, -.4); }
-    else if(o.plinth==='wood'){ plinth.scale.set(L.s,L.s,L.s); plinth.position.set(0, bottom - .3*L.s - plinth.userData.top*L.s, o.ground ? 0 : -.6); }
-    else { plinth.scale.set(2.6*L.s,.5*L.s,1.45*L.s); plinth.position.set(.1*L.s, bottom - .38*L.s - plinth.userData.top*L.s, -.5); }
+    plinth.scale.set(L.s*.78, L.s, L.s*.78); plY = null;
   }
   if('ResizeObserver' in window) new ResizeObserver(layout).observe(o.canvas.parentNode); else window.addEventListener('resize', layout);
 
@@ -2028,7 +2042,7 @@ function createShowcase(o){
     drift += (driftT-drift)*Math.min(1, dt*6); lift += (liftT-lift)*Math.min(1, dt*6);
     items.forEach(function(b, i){
       if(!b.root.visible) return;
-      var fl = (reduce || o.ground) ? 0 : Math.sin(t*1.1+i)*.06*L.s;
+      var fl = 0; // posé sur le socle : aucun flottement
       b.root.position.set((b.a.x + (i===active?drift:0))*L.s, L.y + (b.a.y + (i===active?lift:0))*L.s + fl, 0);
       b.root.scale.setScalar(L.s*b.a.s);
       var lean = i===active && !reduce ? Math.max(-.22, Math.min(.22, -vel*.018)) : 0; b.lean = (b.lean||0) + (lean - (b.lean||0))*Math.min(1, dt*8);
@@ -2037,8 +2051,11 @@ function createShowcase(o){
       b.spin.rotation.y = (b.baseRot||0) + b.a.sp + idle + (i===active ? userRot : 0);
       if(b.floaters && !reduce){ b.floaters.forEach(function(f){ f.o.position.y = f.by + Math.sin(t*f.sp+f.ph)*f.amp; f.o.rotation.y += f.rs*dt; }); if(b.decor) b.decor.rotation.y = Math.sin(t*.2+i)*.08; }
     });
-    if(o.ground && active>=0 && items[active].minY!=null){ var tgt = L.y + items[active].minY*L.s - plinth.userData.top*plinth.scale.y; plY = plY==null ? tgt : plY + (tgt-plY)*Math.min(1, dt*8); plinth.position.y = plY; }
-    if(plinthTarget) plinth.material.color.lerp(plinthTarget, Math.min(1, dt*2.5));
+    if(active>=0){
+      var ab = items[active], tgt = ab.minY*L.s - plinth.userData.top*plinth.scale.y, tl = ab.tiltX||0;
+      if(plY==null || reduce){ plY = tgt; baseTilt = tl; } else { plY += (tgt-plY)*Math.min(1, dt*8); baseTilt += (tl-baseTilt)*Math.min(1, dt*8); }
+      base.position.set(0, L.y, 0); base.rotation.set(baseTilt, 0, ab.tiltZ||0); plinth.position.set(0, plY, 0);
+    }
     st.r.render(scene, st.cam);
   }
   var api = {
@@ -2071,6 +2088,7 @@ A.AMBIANCES = AMBIANCES;
 function candleLook(c){ var a = AMBIANCES[c.ambiance] || AMBIANCES.vanillee; return { theme:a.theme, floaters:c.floaters || a.floaters }; }
 // la 3D est la vue principale ; la vraie photo est affichée à côté (ordinateur) ou en dessous (téléphone), en tête de la fiche
 function stagePhoto(p, src, alt){
+  return; // bloc retiré à la demande de Melvyn (les photos restent dans la galerie du bas)
   var box = $('#' + p + 'Info'); if(!box || !src) return;
   var fig = el('figure', { 'class':'real-photo' }, [ el('img', { src:src, alt:alt, loading:'lazy', decoding:'async' }), el('figcaption', { text:'Photo de la création · elle fait foi' }) ]);
   box.insertBefore(fig, box.firstChild);
@@ -2452,7 +2470,7 @@ function createConfigurator(){
       Object.keys(extras).forEach(function(k){ extras[k] = null; });
       cur = buildJar(id, { wax:'#F6EFE2', labelText:'Votre parfum' }); if(cur.g.userData.lid) cur.g.userData.lid.visible = false; spin.add(cur.g); measureJar();
       cur.wax.scale.y = .001; cur.wax.visible = false;
-      if(hasGsap && !reduce){ root.scale.setScalar(.01); spinOff.v = -2.6; gsap.to(spinOff, { v:0, duration:1.2, ease:'power3.out' }); gsap.to(root.scale, { x:1, y:1, z:1, duration:1, ease:'back.out(1.4)' }); }
+      if(hasGsap && !reduce){ root.scale.setScalar(.01); gsap.to(root.scale, { x:1, y:1, z:1, duration:1, ease:'back.out(1.4)' }); }
     },
     apply:function(key, val){
       if(!cur) return; var J = cur.J;
@@ -2541,7 +2559,7 @@ function createConfigurator(){
     root.position.set(0, L.y, 0); base.position.copy(root.position);
     spin.scale.setScalar(L.s);
     root.rotation.set(.2, 0, -.04); base.rotation.copy(root.rotation);
-    spin.rotation.y = userRot + spinOff.v + (reduce ? 0 : Math.sin(t*.35)*.35);
+    spin.rotation.y = userRot; // seule la cliente fait tourner la bougie ; socle et fond fixes
     for(var i=sparks.length-1;i>=0;i--){ var p = sparks[i]; p.life += dt; p.m.position.y += p.v*dt; p.m.material.opacity = Math.max(0, .9*(1 - p.life/p.max)); if(p.life > p.max){ cur.g.remove(p.m); sparks.splice(i,1); } }
     st.r.render(scene, st.cam);
   }
@@ -3014,7 +3032,7 @@ function setup3D(){
 
 /* ---------- Ouverture ---------- */
 var t0 = -1, introDone = false, introInstant = false, startedAt = 0;
-var seen = false; try{ seen = sessionStorage.getItem('anyae-ouverture') === '1'; }catch(e){}
+var seen = false; // l'ouverture se rejoue à chaque chargement (jamais bloquante : défiler l'accélère)
 function startIntro(){
   if(t0 >= 0) return;
   hp.classList.remove('pre');
@@ -3026,7 +3044,7 @@ function prop(el, p, v){ var c = el._pr || (el._pr = {}); if(c[p] !== v){ c[p] =
 function intro(t){
   // t en secondes ; renvoie l'avancée de l'ouverture
   // entrée plein écran : la photo sort doucement de l'ombre et se pose (plus de petite tuile)
-  var grow = 1, kf = clamp(t / .6), kz = easeOutCubic(clamp(t / 1.6));
+  var grow = 1, kf = clamp(t / 1.4), kz = easeOutCubic(clamp(t / 2.6));
   css(vid, 'transform', 'none');
   css(vin, 'opacity', (kf*kf*(3 - 2*kf)).toFixed(3));
   css(vin, 'transform', kz >= 1 ? 'none' : 'scale(' + (1.07 - .07*kz).toFixed(4) + ')');
@@ -3035,13 +3053,13 @@ function intro(t){
   prop(hp, '--navp', '1'); var tb = $('.top'); if(tb) prop(tb, '--navp', '1');
   var k = 1;
   title._ix = M.titleDx*(1 - k); title._iy = M.titleDy*(1 - k);
-  var kc = easeOutCubic(clamp((t - .35) / .6));
+  var kc = easeOutCubic(clamp((t - .9) / 1));
   award._ix = -(award._l + award._w + 20)*(1 - kc); award._iy = 0;
   photo._ix = (portrait ? (W - photo._l + 20) : -(photo._l + photo._w + 20))*(1 - kc); photo._iy = 0;
-  var kn = easeOutCubic(clamp((t - .15) / .5));
+  var kn = easeOutCubic(clamp((t - .5) / 1));
   note._io = disc._io = kn; note._iy = disc._iy = 12*(1 - kn); note._ix = disc._ix = 0;
   explore._ix = explore._iy = 0;
-  if(t >= 1.6 && !introDone){ introDone = true; document.documentElement.classList.remove('hp-lock'); startScroll(); }
+  if(t >= 2.6 && !introDone){ introDone = true; document.documentElement.classList.remove('hp-lock'); startScroll(); }
   // montage photo : coupes franches toutes les 2,08 s, léger zoom
   // une seule photo, fixe (les deux autres sont déjà en haut et dans la grille)
   if(shots.length && !shots._set){ shots._set = true; var keep = shots[shots.length - 1]; shots.forEach(function(s){ s.classList.toggle('on', s === keep); s.style.setProperty('--k', 1); }); }
@@ -3636,7 +3654,7 @@ function beadFilm(box, canvas){
 function setupFilm(box){
   var T3 = A.T3, canvas = $('.fcv', box), kind = box.getAttribute('data-film');
   // téléphone : une courte bannière photo, lisible tout de suite, puis directement le premier produit
-  if(window.matchMedia('(max-width: 820px)').matches && box.getAttribute('data-photo-mobile')){
+  if(reduce && box.getAttribute('data-photo-mobile')){ // mouvement réduit : photo fixe lisible
     var IMm = window.ANYAE_IMG || {}, src = IMm[box.getAttribute('data-photo-mobile')];
     box.classList.add('film-mobile');
     if(src) $('.fstage', box).style.backgroundImage = 'linear-gradient(to top, rgba(14,10,8,.82), rgba(14,10,8,.15) 55%, rgba(14,10,8,.45)), url("' + src + '")';
