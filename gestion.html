@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#1D1712">
-<title>ANYAE · Gestion</title>
+<title>ANYAE · Espace créatrice</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -132,6 +132,10 @@ table.t td.n{text-align:right;white-space:nowrap}
 .tag{font-size:12px;border-radius:99px;padding:2px 9px;background:var(--bg2);color:var(--soft);white-space:nowrap}
 .tag.red{background:#F6E2D6;color:var(--warn)}.tag.green{background:#E5EEDD;color:var(--ok)}.tag.gold{background:#F3E7CF;color:var(--gold)}
 @media print{.top,.side,.tabbar,.noprint{display:none!important}main{padding:0}body{background:#fff}}
+
+.side .grp{margin:16px 14px 6px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.side .grp:first-child{margin-top:2px}
+.grp-h{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:22px 0 10px;font-weight:500}
 
 </style>
 </head>
@@ -447,6 +451,8 @@ var MODS = E.MODS = [
   ['produits','Produits et prix'],['stocks','Stocks'],['atelier','Atelier'],['achats','Achats et fournisseurs'],['argent','Argent'],
   ['site','Site et contenus'],['stats','Statistiques'],['prix','Prix à valider'],['donnees','Import, export, sauvegarde'],['compte','Compte et sécurité']
 ];
+var GROUPS = E.GROUPS = [ ['ERP', ['accueil','commandes','demandes','clientes','agenda','stocks','atelier','achats','argent','stats','prix','donnees','compte']], ['Espace créatrice', ['produits','site']] ];
+function modOf(k){ return MODS.filter(function(x){ return x[0] === k; })[0]; }
 var VIEWS = E.VIEWS = {};
 var TABBAR = ['accueil','commandes','agenda','produits','plus'];
 function badge(k){
@@ -469,17 +475,21 @@ E.route = route;
 E.refresh = function(){ var y = window.scrollY; route(); window.scrollTo(0, y); };
 function paintNav(cur){
   var side = $('.side'); side.textContent = '';
-  MODS.forEach(function(m){ var n = badge(m[0]); side.appendChild(h('button', { type:'button', 'aria-current':String(m[0] === cur), onclick:function(){ E.go(m[0]); } }, [ svg(m[0] === 'agenda' ? 'agenda' : m[0]), h('span', { text:m[1] }), n ? h('span', { 'class':'n', text:n }) : null ])); });
+  GROUPS.forEach(function(g){ side.appendChild(h('p', { 'class':'grp', text:g[0] })); g[1].map(modOf).forEach(function(m){ var n = badge(m[0]); side.appendChild(h('button', { type:'button', 'aria-current':String(m[0] === cur), onclick:function(){ E.go(m[0]); } }, [ svg(m[0] === 'agenda' ? 'agenda' : m[0]), h('span', { text:m[1] }), n ? h('span', { 'class':'n', text:n }) : null ])); }); });
   var tb = $('.tabbar'); tb.textContent = '';
   var lab = { accueil:'Accueil', commandes:'Commandes', agenda:'Agenda', produits:'Produits', plus:'Plus' };
   TABBAR.forEach(function(k){ var n = k === 'plus' ? badge('demandes') + badge('prix') : badge(k); tb.appendChild(h('button', { type:'button', 'aria-current':String(k === cur || (k === 'plus' && TABBAR.indexOf(cur) < 0)), onclick:function(){ E.go(k); } }, [ svg(k), h('span', { text:lab[k] }), n ? h('span', { 'class':'n', text:n }) : null ])); });
 }
 function renderPlus(){
   var m = $('main'); m.textContent = '';
-  m.appendChild(h('div', { 'class':'head' }, [ h('h1', { text:'Toute la gestion' }) ]));
-  var g = h('div', { 'class':'grid-mods' });
-  MODS.forEach(function(x){ var n = badge(x[0]); g.appendChild(h('button', { type:'button', onclick:function(){ E.go(x[0]); } }, [ svg(x[0]), h('span', { text:x[1] + (n ? ' (' + n + ')' : '') }) ])); });
-  m.appendChild(g); paintNav('plus');
+  m.appendChild(h('div', { 'class':'head' }, [ h('h1', { text:'Tout l’espace' }) ]));
+  GROUPS.forEach(function(gr){
+    m.appendChild(h('h2', { 'class':'grp-h', text:gr[0] }));
+    var g = h('div', { 'class':'grid-mods' });
+    gr[1].map(modOf).forEach(function(x){ var n = badge(x[0]); g.appendChild(h('button', { type:'button', onclick:function(){ E.go(x[0]); } }, [ svg(x[0]), h('span', { text:x[1] + (n ? ' (' + n + ')' : '') }) ])); });
+    m.appendChild(g);
+  });
+  paintNav('plus');
 }
 function head(m, title, sub, actions){
   var row = h('div', { 'class':'head' }, [ h('div', null, [ h('h1', { text:title }), sub ? h('p', { 'class':'sub', text:sub }) : null ]), h('span', { 'class':'sp' }) ]);
@@ -494,7 +504,7 @@ E.btn = btn;
 E.start = function(){
   document.body.appendChild(h('header', { 'class':'top' }, [
     h('a', { 'class':'logo', href:'index.html', title:'Voir le site', html:'<svg viewBox="0 0 64 40" aria-hidden="true"><g fill="none" stroke="#C9A266" stroke-width="1.6"><path d="M32 6c5 7 5 17 0 26-5-9-5-19 0-26z"/><path d="M32 32c-6-3-12-9-13-18 7 1 11 6 13 11"/><path d="M32 32c6-3 12-9 13-18-7 1-11 6-13 11"/><path d="M32 32c-9 0-17-4-21-11 8-1 14 2 17 7"/><path d="M32 32c9 0 17-4 21-11-8-1-14 2-17 7"/></g></svg><span>ANYAE</span>' }),
-    h('span', { 'class':'ttl', text:'Gestion' }), h('span', { 'class':'sp' }), h('span', { id:'status', 'class':'chip' })
+    h('span', { 'class':'ttl', text:'Espace créatrice' }), h('span', { 'class':'sp' }), h('span', { id:'status', 'class':'chip' })
   ]));
   var lay = h('div', { 'class':'layout' }, [ h('nav', { 'class':'side', 'aria-label':'Sections' }), h('main', { id:'main' }) ]);
   document.body.appendChild(lay); document.body.appendChild(h('nav', { 'class':'tabbar', 'aria-label':'Sections principales' }));
@@ -885,9 +895,9 @@ VIEWS.produits = function(m){
   head(m, 'Produits et prix', 'Une seule source pour les prix : ce qui est saisi ici est repris par le site, le configurateur et les messages de commande.');
   m.appendChild(h('p', { 'class':'muted', style:{ marginTop:'-8px', marginBottom:'12px', fontSize:'14px' }, text:where() }));
   var tabs = h('div', { 'class':'tabs2', role:'tablist' });
-  [['bougies','Bougies'],['bracelets','Bracelets'],['pots','Pots (personnalisation)'],['parfums','Parfums'],['options','Options du configurateur'],['bijou','Bijou caché'],['envoi','Envoi']].forEach(function(t){ tabs.appendChild(h('button', { role:'tab', type:'button', 'aria-selected':String(pTab === t[0]), text:t[1], onclick:function(){ pTab = t[0]; E.refresh(); } })); });
+  [['bougies','Bougies'],['bracelets','Bracelets'],['pots','Pots (personnalisation)'],['parfums','Parfums'],['options','Options du configurateur'],['regles','Règles du configurateur'],['bijou','Bijou caché'],['envoi','Envoi']].forEach(function(t){ tabs.appendChild(h('button', { role:'tab', type:'button', 'aria-selected':String(pTab === t[0]), text:t[1], onclick:function(){ pTab = t[0]; E.refresh(); } })); });
   m.appendChild(tabs);
-  ({ bougies:listBougies, bracelets:listBracelets, pots:listPots, parfums:listParfums, options:listOptions, bijou:listBijouTypes, envoi:envoi })[pTab](m);
+  ({ bougies:listBougies, bracelets:listBracelets, pots:listPots, parfums:listParfums, options:listOptions, regles:listRegles, bijou:listBijouTypes, envoi:envoi })[pTab](m);
 };
 function productRow(kind, p, list, idx, onEdit){
   var ref = kind + ':' + p.id, st = E.stockOf(ref), mg = marge(ref, p.price), src = imgOf(kind, p);
@@ -1029,6 +1039,37 @@ function listOptions(m){
     });
     m.appendChild(card);
   });
+}
+function listRegles(m){
+  var C = E.cat, R = C.RULES = C.RULES || [], OPT = C.OPTIONS || {}, POTS = C.POTS || [];
+  var order = (E.DEF.TAB_ORDER || Object.keys(OPT)).filter(function(k){ return k !== 'message' && OPT[k] && OPT[k].items && OPT[k].items.length; });
+  function catName(k){ return k === 'pot' ? 'Pot' : (OPT[k] && (OPT[k].label || OPT[k].title)) || k; }
+  function valsOf(k){ return k === 'pot' ? POTS.map(function(p){ return [p.id, p.name]; }) : (OPT[k] ? OPT[k].items.map(function(i){ return [i[0], i[1]]; }) : []); }
+  function nameOf(k, v){ var x = valsOf(k).filter(function(o){ return o[0] === v; })[0]; return x ? x[1] : v; }
+  function sel(opts, val, on){ var s = h('select'); opts.forEach(function(o){ var op = h('option', { value:o[0], text:o[1] }); if(o[0] === val) op.selected = true; s.appendChild(op); }); s.addEventListener('change', function(){ on(s.value); }); return s; }
+  m.appendChild(h('p', { 'class':'muted', text:'Associations interdites : quand la cliente a choisi un élément, ces options lui sont bloquées.' }));
+  var card = h('div', { 'class':'card' });
+  if(!R.length) card.appendChild(h('p', { 'class':'empty', text:'Aucune règle : toutes les associations sont proposées.' }));
+  R.forEach(function(r, ri){
+    var si = Object.keys(r.si || {}).map(function(k){ return catName(k) + ' : ' + nameOf(k, r.si[k]); }).join(', ');
+    var no = Object.keys(r.interdit || {}).map(function(k){ return r.interdit[k].map(function(v){ return catName(k) + ' : ' + nameOf(k, v); }).join(', '); }).join(', ');
+    card.appendChild(h('div', { 'class':'row', style:{ borderTop:ri ? '1px solid var(--line)' : '0', padding:'10px 0' } }, [ h('span', { 'class':'grow', text:'Si ' + si + ' → interdit ' + no + (r.pourquoi ? ' (' + r.pourquoi + ')' : '') }),
+      btn('Supprimer', function(){ R.splice(ri, 1); E.saveCat('Règle supprimée'); E.refresh(); }, 'small ghost') ]));
+  });
+  m.appendChild(card);
+  var cats = [['pot','Pot']].concat(order.map(function(k){ return [k, catName(k)]; }));
+  if(cats.length < 2 || !valsOf('pot').length) return;
+  var nr = { k1:'pot', v1:valsOf('pot')[0][0], k2:cats[1][0], v2:valsOf(cats[1][0])[0][0] };
+  var v1box = h('div', { 'class':'fld' }), v2box = h('div', { 'class':'fld' });
+  function fillV(box, k, key){ box.textContent = ''; var v = valsOf(k); nr[key] = v.length ? v[0][0] : null; box.appendChild(h('label', { text:'Choix' })); box.appendChild(sel(v, nr[key], function(x){ nr[key] = x; })); }
+  fillV(v1box, nr.k1, 'v1'); fillV(v2box, nr.k2, 'v2');
+  var why = h('input', { type:'text', placeholder:'Raison affichée à la cliente' });
+  var add = h('div', { 'class':'card' }, [ h('h3', { text:'Ajouter une règle' }), h('div', { 'class':'form' }, [
+    h('div', { 'class':'fld' }, [ h('label', { text:'Si la cliente choisit' }), sel(cats, nr.k1, function(v){ nr.k1 = v; fillV(v1box, v, 'v1'); }) ]), v1box,
+    h('div', { 'class':'fld' }, [ h('label', { text:'alors interdire' }), sel(cats.slice(1), nr.k2, function(v){ nr.k2 = v; fillV(v2box, v, 'v2'); }) ]), v2box,
+    h('div', { 'class':'fld full' }, [ h('label', { text:'Raison' }), why ]) ]),
+    btn('+ Ajouter la règle', function(){ if(nr.v1 == null || nr.v2 == null) return; var si = {}; si[nr.k1] = nr.v1; var it = {}; it[nr.k2] = [nr.v2]; R.push({ si:si, interdit:it, pourquoi:why.value.trim() || 'Association non proposée' }); E.saveCat('Règle ajoutée'); E.refresh(); }) ]);
+  m.appendChild(add);
 }
 function listBijouTypes(m){
   var L = E.cat.BIJOU_TYPES;

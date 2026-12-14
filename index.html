@@ -782,7 +782,7 @@ body.is-home footer{position:relative;z-index:5}
       <div class="hp-foot" id="ppFoot">
         <span>© 2026 ANYAE · <a id="hInsta" href="https://www.instagram.com/laeti.bertrandbarisci/" target="_blank" rel="noopener">Instagram</a> · <a id="hFb" href="https://www.facebook.com/share/g/19vk2qK8P6/" target="_blank" rel="noopener">Facebook</a></span>
         <span><button type="button" data-legal="mentions">Mentions légales</button> · <button type="button" data-legal="confid">Confidentialité</button> · <button type="button" data-legal="securite">Sécurité des bougies</button></span>
-        <span>Site créé par Studio Mel <a href="#admin" class="keybtn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg><span>Espace créatrice</span></a></span>
+        <span>Site créé par Studio Mel <a href="gestion.html" class="keybtn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg><span>Espace créatrice</span></a></span>
       </div>
     </section>
   </div>
@@ -1069,7 +1069,7 @@ body.is-home footer{position:relative;z-index:5}
     <div class="legal">
       <span>© <span id="year"></span> ANYAE · Tous droits réservés</span>
       <span><button type="button" data-legal="mentions">Mentions légales</button> · <button type="button" data-legal="confid">Confidentialité</button> · <button type="button" data-legal="securite">Sécurité des bougies</button></span>
-      <span>Site créé par Studio Mel <a href="#admin" class="keybtn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg><span>Espace créatrice</span></a></span>
+      <span>Site créé par Studio Mel <a href="gestion.html" class="keybtn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg><span>Espace créatrice</span></a></span>
     </div>
   </div>
 </footer>
@@ -1312,6 +1312,7 @@ window.ANYAE.onEnter = function(v, fn){ enterHooks[v] = fn; if(current===v) fn()
 window.ANYAE.onLeave = function(v, fn){ leaveHooks[v] = fn; };
 function route(){
   var v = (location.hash||'').slice(1);
+  if(v === 'admin'){ location.replace('gestion.html'); return; }
   if(VIEWS.indexOf(v) < 0) v = 'accueil';
   if(v === current) return;
   if(current && leaveHooks[current]) leaveHooks[current]();
@@ -1662,7 +1663,7 @@ window.ANYAE.hidePlaceholders = function(){
 $$('[data-photo]').forEach(function(n){ var k = n.getAttribute('data-photo'); if(PHOTOS[k]){ var im = el('img', { src:PHOTOS[k], alt:n.getAttribute('data-alt')||'', loading:'lazy' }); im.className = 'photo-up'; n.replaceWith(im); } });
 window.ANYAE.hidePlaceholders();
 if(DRAFT){
-  var bar = el('div', { 'class':'draftbar', role:'status' }, [ el('span', { text:'Vous voyez vos modifications non publiées, enregistrées sur cet appareil.' }), el('a', { href:'#admin', text:'Espace créatrice' }) ]);
+  var bar = el('div', { 'class':'draftbar', role:'status' }, [ el('span', { text:'Vous voyez vos modifications non publiées, enregistrées sur cet appareil.' }), el('a', { href:'gestion.html', text:'Espace créatrice' }) ]);
   document.body.appendChild(bar);
 }
 
