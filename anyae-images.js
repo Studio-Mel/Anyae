@@ -32,5 +32,6 @@ window.ANYAE_IMG = {
 "pot-bocal": "img/pot-bocal.webp",
 "pot-bois": "img/pot-bois.webp",
 "pot-trois": "img/pot-trois.webp",
-"fond-perso": "img/fond-perso.webp"
+"fond-perso": "img/fond-perso.webp",
+"pot-trois-carte": "img/pot-trois-carte.webp"
 };

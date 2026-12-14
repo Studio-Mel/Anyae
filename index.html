@@ -741,8 +741,8 @@ body.is-home footer{position:relative;z-index:5}
     <div class="hp-glow" aria-hidden="true"></div>
     <p class="hp-cap" aria-hidden="true">Là où naît la lumière douce.</p>
     <div class="hp-vid" id="hpVid">
-      <div class="hp-poster" data-img="p-fleurs" role="img" aria-label="Deux bougies ANYAE en bocal, décorées de fleurs et de pétales"></div>
-      <div class="hp-vin"><div class="hp-still" aria-hidden="true"><div class="hp-still-img"></div></div></div>
+      <div class="hp-poster" data-img="p-allumee" role="img" aria-label="Bougie ANYAE allumée"></div>
+      <div class="hp-vin"><div class="hp-still" aria-hidden="true"><div class="hp-still-img"></div><span class="fl" style="--x:37.4%;--y:27.8%;--d:2.1s"></span><span class="fl" style="--x:67.9%;--y:31.3%;--d:1.7s"></span><span class="fl" style="--x:60.7%;--y:41.1%;--d:2.6s"></span></div></div>
     </div>
     <div class="hp-fg hp-note" data-fg>
       <p class="hp-note-1">Découvrez l’univers ANYAE <span class="pill">FAIT MAIN</span></p>
@@ -755,7 +755,7 @@ body.is-home footer{position:relative;z-index:5}
       <span class="hp-award-a"><svg viewBox="0 0 36 12" aria-hidden="true"><path d="M0 6h34M29 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span>
     </a>
     <div class="hp-fg hp-photo" data-fg aria-hidden="true">
-      <div class="ph" data-img="p-fleur-rose"></div><div class="ph" data-img="p-fleurs"></div><div class="ph on" data-img="p-coquillages"></div>
+      <div class="ph on" data-img="p-allumee"></div><div class="ph" data-img="p-fleurs"></div><div class="ph" data-img="p-bocal-anyae"></div>
     </div>
     <div class="hp-fg hp-title" id="hpTitle" data-fg>
       <h1 id="h-accueil">ANYAE</h1>
@@ -772,7 +772,7 @@ body.is-home footer{position:relative;z-index:5}
         <a href="#bougies">BOUGIES <svg viewBox="0 0 36 12" aria-hidden="true"><path d="M0 6h34M29 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></a><a href="#personnaliser">PERSONNALISER <svg viewBox="0 0 36 12" aria-hidden="true"><path d="M0 6h34M29 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></a><a href="#bijoux">BIJOUX <svg viewBox="0 0 36 12" aria-hidden="true"><path d="M0 6h34M29 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></a>
       </nav>
       <a class="hp-tile" id="ppTileL" href="#bougies" aria-label="Voir nos bougies"><span class="ph" data-img="p-fleurs"></span><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16L16 8M9 8h7v7" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></span></a>
-      <a class="hp-tile" id="ppTileR" href="#bijoux" aria-label="Voir nos bijoux en pierres naturelles"><span class="ph" data-img="b-calme-courage"></span><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M13 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></span></a>
+      <a class="hp-tile" id="ppTileR" href="#bijoux" aria-label="Voir nos bijoux en pierres naturelles"><span class="ph" data-img="p-pierres"></span><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M13 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></span></a>
       <a class="hp-card" id="ppCard" href="#personnaliser">
         <span class="plus" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 7v10M7 12h10" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></span>
         <span class="hp-card-h">Et si vous composiez<br>la vôtre ?</span>
@@ -791,7 +791,7 @@ body.is-home footer{position:relative;z-index:5}
 
 <!-- ======================= BOUGIES ======================= -->
 <section class="view" data-view="bougies" aria-labelledby="h-bougies">
-  <div class="film" id="filmC" data-film="bougie" data-slides="p-coquillages|.55,.62;p-fleurs|.5,.42;p-fleur-rose|.5,.6" data-photo-mobile="p-coquillages" aria-label="Une bougie coulée à la main, pour ralentir le temps.">
+  <div class="film" id="filmC" data-film="bougie" data-photo-film="p-hero" data-photo-mobile="p-hero" aria-label="Une bougie coulée à la main, pour ralentir le temps.">
     <div class="fstage">
       <canvas class="fcv" aria-hidden="true"></canvas>
       <div class="fhero">
@@ -858,7 +858,7 @@ body.is-home footer{position:relative;z-index:5}
 
 <!-- ======================= BIJOUX ======================= -->
 <section class="view" data-view="bijoux" aria-labelledby="h-bijoux">
-  <div class="film" id="filmJ" data-film="bijou" data-tone="light" data-slides="b-estime|.5,.5|card;b-calme-courage|.6,.5|card;b-vitalite|.4,.5|card;b-protection-paix|.5,.5|card" data-photo-mobile="b-estime" aria-label="Des pierres choisies une à une, pour vous accompagner.">
+  <div class="film" id="filmJ" data-film="bijou" data-bead-film="1" data-photo-mobile="p-bracelet" aria-label="Des pierres choisies une à une, pour vous accompagner.">
     <div class="fstage">
       <canvas class="fcv" aria-hidden="true"></canvas>
       <div class="fhero">
@@ -906,9 +906,9 @@ body.is-home footer{position:relative;z-index:5}
       <h1 id="h-histoire">Notre histoire</h1>
       <p data-edit="histoire-intro">[Phrase d’introduction à écrire avec la créatrice.]</p>
     </div>
-    <div class="spot" id="spot" aria-label="Des bougies ANYAE : passez le doigt ou la souris pour l’éclairer">
-      <div class="spot-img" data-img="p-fleurs"></div>
-      <div class="spot-light" data-img="p-fleurs" aria-hidden="true"></div>
+    <div class="spot" id="spot" aria-label="Une bougie ANYAE allumée : passez le doigt ou la souris pour l’éclairer">
+      <div class="spot-img" data-img="p-hero"></div>
+      <div class="spot-light" data-img="p-hero" aria-hidden="true"></div>
       <div class="spot-ui"><span class="glass">Approchez la lumière</span><p class="spot-q">« Une bougie, c’est un moment qu’on s’offre. »</p></div>
     </div>
     <div class="story story-creatrice" data-keep>
@@ -1888,12 +1888,15 @@ function makePlinth(kind){
   var m;
   if(kind==='anyae'){
     // socle unique ANYAE : disque fin brun-noir laqué, dessus en pierre crème, liseré doré (rayon 1, à mettre à l'échelle)
-    m = new T.Mesh(new T.CylinderGeometry(1, .975, .09, 128, 1), new T.MeshPhysicalMaterial({ color:col('#21150F'), roughness:.55, clearcoat:.35, clearcoatRoughness:.3, envMapIntensity:.18 }));
-    var top = new T.Mesh(new T.CylinderGeometry(.94, .94, .008, 128, 1), new T.MeshPhysicalMaterial({ color:col('#F6E9D4'), map:marbleTex(), roughness:.5, clearcoat:.15, envMapIntensity:.22, emissive:col('#3A2A1C'), emissiveIntensity:.12 })); top.position.y = .049; m.add(top);
+    // socle en pierre crème (plus de dessous brun-noir épais), fin, liseré doré
+    var stone = new T.MeshPhysicalMaterial({ color:col('#E8DAC2'), map:marbleTex(), roughness:.55, clearcoat:.15, envMapIntensity:.22 });
+    m = new T.Mesh(new T.CylinderGeometry(1, .985, .07, 128, 1), stone);
+    var top = new T.Mesh(new T.CylinderGeometry(.94, .94, .008, 128, 1), new T.MeshPhysicalMaterial({ color:col('#F6E9D4'), map:marbleTex(), roughness:.5, clearcoat:.15, envMapIntensity:.22, emissive:col('#3A2A1C'), emissiveIntensity:.12 })); top.position.y = .039; m.add(top);
     var gold = new T.MeshStandardMaterial({ color:col('#C9A266'), metalness:.9, roughness:.28 });
-    var rim = new T.Mesh(new T.TorusGeometry(.957, .011, 10, 160), gold); rim.rotation.x = Math.PI/2; rim.position.y = .05; m.add(rim);
-    var foot = new T.Mesh(new T.TorusGeometry(.978, .005, 8, 160), gold); foot.rotation.x = Math.PI/2; foot.position.y = -.035; m.add(foot);
-    m.userData.top = .053; m.receiveShadow = false; m.traverse(function(o){ o.receiveShadow = false; });
+    var rim = new T.Mesh(new T.TorusGeometry(.957, .011, 10, 160), gold); rim.rotation.x = Math.PI/2; rim.position.y = .04; m.add(rim);
+    // ombre douce collée sous le socle : il est posé, il ne flotte pas
+    var under = makeBlob(false); under.scale.set(1.12, 1.12, 1); under.position.y = -.036; under.material.opacity = .55; m.add(under);
+    m.userData.top = .043; m.receiveShadow = false; m.traverse(function(o){ o.receiveShadow = false; });
     return m;
   }
   if(kind==='marble'){
@@ -2073,7 +2076,7 @@ function createShowcase(o){
   // socle unique ANYAE (travertin crème, liseré doré), fixe : il ne suit ni la rotation ni le glisser
   var plinth = makePlinth('anyae'), base = new T.Group(); base.add(plinth); scene.add(base);
   var plinthTarget = null, PLR = o.plR || 1.25;
-  if(o.ringShadow){ var rb = makeBlob(true); rb.position.y = .062; plinth.add(rb); plinth.userData.blob = rb; }
+  if(o.ringShadow){ var rb = makeBlob(o.ringShadow === 'disc' ? false : true); rb.position.y = .052; rb.material.opacity = .5; plinth.add(rb); plinth.userData.blob = rb; }
   (function(){ var IMf = window.ANYAE_IMG || {}, bx = o.canvas.parentNode; if(bx && IMf['fond-perso']){ bx.classList.add('with-photo-bg'); bx.style.backgroundImage = 'url("' + IMf['fond-perso'] + '")'; } })();
   function footOf(b){ b.root.updateMatrixWorld(true); var bx = new T.Box3().setFromObject(b.spin); return isFinite(bx.min.x) ? Math.max(bx.max.x, -bx.min.x, bx.max.z, -bx.min.z) : 1; }
   function minYOf(b){
@@ -2162,7 +2165,7 @@ function createShowcase(o){
     drift += (driftT-drift)*Math.min(1, dt*6); lift += (liftT-lift)*Math.min(1, dt*6);
     items.forEach(function(b, i){
       if(!b.root.visible) return;
-      var fl = 0; // posé sur le socle : aucun flottement
+      var fl = (b.hover && !reduce) ? Math.sin(t*1.1+i)*.035*L.s : 0; // lévitation douce pour les bracelets, bougies posées
       b.root.position.set((b.a.x + (i===active?drift:0))*L.s, L.y + (b.a.y + (i===active?lift:0))*L.s + fl, 0);
       b.root.scale.setScalar(L.s*b.a.s);
       var lean = i===active && !reduce ? Math.max(-.22, Math.min(.22, -vel*.018)) : 0; b.lean = (b.lean||0) + (lean - (b.lean||0))*Math.min(1, dt*8);
@@ -2172,10 +2175,10 @@ function createShowcase(o){
       if(b.floaters && !reduce){ b.floaters.forEach(function(f){ f.o.position.y = f.by + Math.sin(t*f.sp+f.ph)*f.amp; f.o.rotation.y += f.rs*dt; }); if(b.decor) b.decor.rotation.y = Math.sin(t*.2+i)*.08; }
     });
     if(active>=0){
-      var ab = items[active], tgt = ab.minY*L.s - plinth.userData.top*plinth.scale.y - .004*L.s, tl = ab.tiltX||0;
+      var ab = items[active], tgt = ab.minY*L.s - plinth.userData.top*plinth.scale.y - .004*L.s - (ab.hover||0)*L.s, tl = ab.tiltX||0;
       if(plY==null || reduce){ plY = tgt; baseTilt = tl; } else { plY += (tgt-plY)*Math.min(1, dt*8); baseTilt += (tl-baseTilt)*Math.min(1, dt*8); }
       base.position.set(0, L.y, 0); base.rotation.set(baseTilt, 0, ab.tiltZ||0); plinth.position.set(0, plY, 0);
-      if(plinth.userData.blob){ var bs = (ab.foot || 1)*1.08/PLR; plinth.userData.blob.scale.set(bs, bs, 1); }
+      if(plinth.userData.blob){ var bs = (ab.foot || 1)*(ab.hover ? .95 : 1.08)/PLR; plinth.userData.blob.scale.set(bs, bs*(ab.hover ? .7 : 1), 1); }
     }
     st.r.render(scene, st.cam);
   }
@@ -2385,13 +2388,13 @@ function initJewels(){
     var short = j.name.replace(/^Bracelet /,'').replace(/^de /,''); short = short.charAt(0).toUpperCase()+short.slice(1);
     return { name:short, photo:jewelImg(j), theme:{ s1:'#F2E9DD', s2:'#D6C1A3' }, build:function(){
       var root = new T.Group(), spin = new T.Group(), tilt = new T.Group(); root.add(spin); spin.add(tilt);
-      if(j.cat==='bracelets' && j.pat){ tilt.add(makeBracelet(j.pat)); return { root:root, spin:spin, auto:.25, tiltX:.8, thumb:{ cy:3.2, cz:4.4, y:0 } }; }
+      if(j.cat==='bracelets' && j.pat){ tilt.add(makeBracelet(j.pat)); tilt.rotation.x = .78; return { root:root, spin:spin, auto:.25, hover:.5, tiltX:.3, thumb:{ cy:2.2, cz:5.3, y:0 } }; }
       if(j.cat==='colliers' && j.stone){ var n = makeNecklace(j.stone, j.metal); n.position.y = -.1; tilt.add(n); return { root:root, spin:spin, tiltX:.08, thumb:{ cy:.3, cz:6 } }; }
       if(j.cat==='bagues' && j.stone){ var r = makeRing(j.stone, j.metal); r.position.y = -.1; tilt.add(r); tilt.rotation.x = .25; return { root:root, spin:spin, auto:.3, thumb:{ cy:.6, cz:4.6 } }; }
       var pl = photoPlate(jewelImg(j)); pl.position.y = .1; tilt.add(pl); return { root:root, spin:spin, thumb:{ cy:.4, cz:5.2 } };
     }};
   });
-  jewelShow = createShowcase({ canvas:$('#jCanvas'), items:items, thumbsEl:$('#jThumbs'), prev:$('#jPrev'), next:$('#jNext'), onInfo:jewelInfo, h:2.2, w:2.4, maxS:1.35, plinth:'anyae', plR:1.3, ringShadow:true, yOff:.1, fill:.62, ground:true });
+  jewelShow = createShowcase({ canvas:$('#jCanvas'), items:items, thumbsEl:$('#jThumbs'), prev:$('#jPrev'), next:$('#jNext'), onInfo:jewelInfo, w:2.6, maxS:1.35, plinth:'anyae', plR:1.3, ringShadow:'disc', yOff:.42, h:3.3, fill:.66, ground:true });
   setJewelCat(firstCat());
 }
 var catBox = $('#jCats');
@@ -2430,7 +2433,7 @@ function allowed(key, val){
 function renderPots(){
   potsBox.textContent = '';
   A.POTS.filter(function(p){ return p.actif!==false; }).forEach(function(p){
-    var IMP = window.ANYAE_IMG || {}, photo = IMP['pot-' + p.id];
+    var IMP = window.ANYAE_IMG || {}, photo = IMP['pot-' + p.id + '-carte'] || IMP['pot-' + p.id]; // pot 3 mèches : photo recentrée pour la carte
     var img = photo ? el('img', { src:photo, alt:p.name, 'class':'pot-photo' }) : cfg && cfg.thumbs[p.id] ? el('img', { src:cfg.thumbs[p.id], alt:'' }) : el('span', { 'class':'ph', style:'width:60%;aspect-ratio:3/4;border-radius:18px;background:var(--bg2);border:1px solid var(--line)' });
     var b = el('button', { 'class':'pot', type:'button' }, [ el('span', { 'class':'pic' }, [img]), el('span', null, [ el('b', { text:p.name }), el('br'), el('small', { text:[p.sub, p.poids, p.dimensions].filter(Boolean).join(', ') + ' · ' + A.showPrice('pot:' + p.id, p.price) }) ]) ]);
     b.addEventListener('click', function(){ choosePot(p.id); });
@@ -3164,7 +3167,7 @@ function measure(){
 var three = null;
 function setup3D(){
   var still = $('.hp-still', hp), IM = window.ANYAE_IMG || {};
-  if(still && IM['p-fleurs']) $('.hp-still-img', still).style.backgroundImage = 'url("' + IM['p-fleurs'] + '")';
+  if(still && IM['p-hero']) $('.hp-still-img', still).style.backgroundImage = 'url("' + IM['p-hero'] + '")';
   return { resize:function(){}, frame:function(){}, skip:function(){} };
 }
 
@@ -3384,8 +3387,8 @@ var rowsBox = $('#rows');
 if(rowsBox){
   var rows = $$('.row', rowsBox);
   var sets = [
-    ['p-coquillages','b-calme-courage','p-fleurs','b-paix-positivite','oud','b-joie-paix','p-fleur-rose'],
-    ['b-estime','linge','b-protection','p-fleurs','b-vitalite','ylang','b-concentration']
+    ['p-hero','p-fleurs','b-calme-courage','p-bocal-anyae','p-coquillages','b-paix-positivite','p-bocal-framboise'],
+    ['b-estime','p-fleur-rose','b-protection','p-allumee','b-vitalite','p-fleurs']
   ];
   rows.forEach(function(row, i){
     var list = sets[i].filter(function(k){ return IM[k]; });
@@ -3713,7 +3716,7 @@ function photoFilm(box, canvas){
   var img = new Image(), ok = false, cx = canvas.getContext('2d'), W = 0, H = 0, D = 1;
   // fond d'ambiance (la même photo, très réduite = flou naturel) + photo aux bords fondus : plus de trous sur grand écran
   var soft = document.createElement('canvas'), base = document.createElement('canvas'), vig = document.createElement('canvas');
-  img.onload = function(){
+  img.onload = function(){ if(pfApi) pfApi.dirty = true;
     var iw = img.naturalWidth, ih = img.naturalHeight;
     soft.width = iw; soft.height = ih; var s = soft.getContext('2d'); s.drawImage(img, 0, 0);
     s.globalCompositeOperation = 'destination-in';
@@ -3726,8 +3729,9 @@ function photoFilm(box, canvas){
   img.src = src;
   // repères dans la photo (0..1) : centre des flammes et position des trois flammes
   var focus = [.53, .36], flames = [[.374,.278,1],[.679,.313,.9],[.607,.411,.8]];
-  return {
-    alive:false,
+  var pfApi = null;
+  return (pfApi = {
+    alive:false, dirty:true,
     resize:function(){
       D = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt((A.LOW ? 1.2e6 : 2.2e6) / Math.max(1, canvas.clientWidth*canvas.clientHeight)));
       W = Math.round(canvas.clientWidth*D); H = Math.round(canvas.clientHeight*D); canvas.width = W; canvas.height = H;
@@ -3762,7 +3766,7 @@ function photoFilm(box, canvas){
       // vignette pour fondre les bords de la photo dans le noir
       cx.globalAlpha = .25 + .6*e; cx.drawImage(vig, 0, 0); cx.globalAlpha = 1;
     }
-  };
+  });
 }
 
 /* ---------- Bijoux : les vraies perles de la photo se rassemblent et s'enfilent en bracelet ---------- */
@@ -3773,7 +3777,7 @@ function beadFilm(box, canvas){
   var vg = document.createElement('canvas'), sh = document.createElement('canvas'); sh.width = sh.height = 128;
   (function(){ var c = sh.getContext('2d'), g = c.createRadialGradient(64, 64, 10, 64, 64, 64); g.addColorStop(0, 'rgba(60,38,20,1)'); g.addColorStop(1, 'rgba(60,38,20,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128); })();
   var wood = new Image(), sheet = new Image(), n = 0, cx = canvas.getContext('2d'), W = 0, H = 0, D = 1;
-  wood.onload = sheet.onload = function(){ n++; }; wood.src = IM['bf-wood']; sheet.src = IM['bf-beads'];
+  wood.onload = sheet.onload = function(){ n++; if(bfApi) bfApi.dirty = true; }; var bfApi = null; wood.src = IM['bf-wood']; sheet.src = IM['bf-beads'];
   var C = BF.ring, beads = BF.b.map(function(b){ return { x:b[0], y:b[1], r:b[2], big:b[3], sx:b[4], w:b[5], ox:b[6], oy:b[7] }; });
   // ordre d'enfilage : en partant du haut, dans le sens des aiguilles d'une montre
   beads.forEach(function(b){ b.a = (Math.atan2(b.y - C[1], b.x - C[0]) + Math.PI*2.5) % (Math.PI*2); });
@@ -3795,8 +3799,8 @@ function beadFilm(box, canvas){
     b.cx = mx + nx/nl*40*(rnd() - .5)*2; b.cy = my + ny/nl*40*(rnd() - .5)*2;
   });
   function eio(x){ x = clamp(x); return x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3)/2; }
-  return {
-    alive:false,
+  return (bfApi = {
+    alive:false, dirty:true,
     resize:function(){
       D = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt((A.LOW ? 1.2e6 : 2.2e6) / Math.max(1, canvas.clientWidth*canvas.clientHeight)));
       W = Math.round(canvas.clientWidth*D); H = Math.round(canvas.clientHeight*D); canvas.width = W; canvas.height = H;
@@ -3843,7 +3847,7 @@ function beadFilm(box, canvas){
       // lumière chaude et bords assombris, comme sur une photo d'atelier
       cx.drawImage(vg, 0, 0);
     }
-  };
+  });
 }
 function setupFilm(box){
   var T3 = A.T3, canvas = $('.fcv', box), kind = box.getAttribute('data-film');
@@ -3913,7 +3917,7 @@ function setupFilm(box){
     if(film){
       var moved = Math.abs(t - lastDraw) > .0015;
       if(film.alive){ if(moved || !(fN++ % (A.LOW ? 6 : 4))) { film.draw(t, now); lastDraw = t; } }
-      else if(moved || lastDraw < 0 || film.dirty){ film.draw(t, now); lastDraw = t; }
+      else if(moved || lastDraw < 0 || film.dirty){ film.dirty = false; film.draw(t, now); lastDraw = t; }
     }
   }
   function start(){ geo = null; if(running) return; running = true; last = 0; lastDraw = -1; lastCopy = -1; if(film) film.resize(); raf = requestAnimationFrame(frame); }
