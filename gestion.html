@@ -946,7 +946,7 @@ function editBougie(i){
   p.specs = p.specs || {}; p.notes = p.notes || {};
   var v = { dispoOk:p.dispo !== false };
   E.sheet(i >= 0 ? p.name : 'Nouvelle bougie', function(b){
-    b.appendChild(E.form([ { k:'name', label:'Nom', full:true }, { k:'desc', label:'Description', type:'textarea' }, { k:'price', label:'Prix de vente', type:'money', hint:'Vide = le prix n’est pas affiché.' } ], p));
+    b.appendChild(E.form([ { k:'name', label:'Nom', full:true }, { k:'desc', label:'Description', type:'textarea' }, { k:'price', label:'Prix de vente · à définir / à valider', type:'money', hint:'Affiché sur le site seulement après validation (« Prix à valider »). Sinon : « Prix à définir ».' } ], p));
     b.appendChild(E.form([ { k:'dispoOk', label:'Disponible à la commande', type:'check' }, { k:'hidden', label:'Masquer sur le site', type:'check' } ], Object.assign(v, { hidden:!!p.hidden }), function(k){ if(k === 'dispoOk'){ if(v.dispoOk) delete p.dispo; else p.dispo = false; } if(k === 'hidden'){ if(v.hidden) p.hidden = true; else delete p.hidden; } }));
     b.appendChild(h('h3', { text:'Photo', style:{ margin:'16px 0 8px' } }));
     b.appendChild(E.photoInput(imgOf('bougie', p), function(d){ p.imgData = d; }));
@@ -967,7 +967,7 @@ function editBracelet(i){
   var L = E.cat.BIJOUX, p = i >= 0 ? E.clone(L[i]) : { cat:'bracelets', id:'', name:'', price:null, pat:[{ c:'#CFC6B8', r:.11, k:'stone', c2:'#8E8E8E' }] };
   var v = { dispoOk:p.dispo !== false, hidden:!!p.hidden };
   E.sheet(i >= 0 ? p.name : 'Nouveau bracelet', function(b){
-    b.appendChild(E.form([ { k:'name', label:'Nom', full:true }, { k:'price', label:'Prix de vente', type:'money', hint:'Vide = « prix sur demande » sur le site.' }, { k:'intention', label:'Intention', ph:'Par défaut : tirée du nom' }, { k:'pierres', label:'Pierres' }, { k:'taille', label:'Taille de poignet' }, { k:'materiaux', label:'Fil et fermoir' }, { k:'dimensions', label:'Dimensions' }, { k:'desc', label:'Description', type:'textarea' } ], p));
+    b.appendChild(E.form([ { k:'name', label:'Nom', full:true }, { k:'price', label:'Prix de vente · à définir / à valider', type:'money', hint:'Affiché sur le site seulement après validation (« Prix à valider »). Sinon : « Prix à définir ».' }, { k:'intention', label:'Intention', ph:'Par défaut : tirée du nom' }, { k:'pierres', label:'Pierres' }, { k:'taille', label:'Taille de poignet' }, { k:'materiaux', label:'Fil et fermoir' }, { k:'dimensions', label:'Dimensions' }, { k:'desc', label:'Description', type:'textarea' } ], p));
     b.appendChild(E.form([ { k:'dispoOk', label:'Disponible', type:'check' }, { k:'hidden', label:'Masquer sur le site', type:'check' } ], v, function(k){ if(k === 'dispoOk'){ if(v.dispoOk) delete p.dispo; else p.dispo = false; } if(k === 'hidden'){ if(v.hidden) p.hidden = true; else delete p.hidden; } }));
     b.appendChild(h('h3', { text:'Photo', style:{ margin:'16px 0 8px' } }));
     b.appendChild(E.photoInput(imgOf('bijou', p), function(d){ p.imgData = d; }));
@@ -983,7 +983,7 @@ function listPots(m){
 function editPot(i){
   var L = E.cat.POTS, p = E.clone(L[i]), v = { hidden:!!p.hidden };
   E.sheet(p.name, function(b){
-    b.appendChild(E.form([ { k:'name', label:'Nom', full:true }, { k:'sub', label:'Sous-titre', full:true }, { k:'price', label:'Prix de base', type:'money' }, { k:'poids', label:'Poids de cire' }, { k:'dimensions', label:'Dimensions' }, { k:'desc', label:'Description', type:'textarea' } ], p));
+    b.appendChild(E.form([ { k:'name', label:'Nom', full:true }, { k:'sub', label:'Sous-titre', full:true }, { k:'price', label:'Prix de base · à définir / à valider', type:'money' }, { k:'poids', label:'Poids de cire' }, { k:'dimensions', label:'Dimensions' }, { k:'desc', label:'Description', type:'textarea' } ], p));
     b.appendChild(E.form([ { k:'hidden', label:'Masquer dans le configurateur', type:'check' } ], v, function(){ if(v.hidden) p.hidden = true; else delete p.hidden; }));
     privBlock(b, 'pot:' + p.id, p);
   }, function(row, close){
@@ -993,7 +993,7 @@ function editPot(i){
 }
 function suppField(key, label){
   var X = E.cat.EXTRA, o = { v:typeof X.supp[key] === 'number' ? X.supp[key] : null };
-  var f = E.field({ k:'v', label:label || 'Supplément', type:'money', ph:'à confirmer', hint:'Vide = « prix à confirmer » ; 0 = inclus.' }, o, function(){ if(o.v == null) delete X.supp[key]; else X.supp[key] = o.v; E.saveCat('Suppléments modifiés'); });
+  var f = E.field({ k:'v', label:label || 'Supplément', type:'money', ph:'à confirmer', hint:'Vide = « Prix à définir » ; 0 = inclus. Affiché après validation.' }, o, function(){ if(o.v == null) delete X.supp[key]; else X.supp[key] = o.v; E.saveCat('Suppléments modifiés'); });
   return f;
 }
 function listParfums(m){
@@ -1013,7 +1013,7 @@ function listParfums(m){
 }
 function listOptions(m){
   var OPT = E.cat.OPTIONS, X = E.cat.EXTRA, order = (E.DEF.TAB_ORDER || Object.keys(OPT)).filter(function(k){ return k !== 'parfum'; });
-  m.appendChild(h('p', { 'class':'muted', text:'Pour chaque choix : supplément (vide = « prix à confirmer », 0 = inclus), rupture, et validation de sécurité.' }));
+  m.appendChild(h('p', { 'class':'muted', text:'Pour chaque choix : supplément (vide = « Prix à définir », 0 = inclus), rupture, et validation de sécurité.' }));
   order.forEach(function(tab){
     var O = OPT[tab]; if(!O) return;
     var card = h('div', { 'class':'card' }, [ h('h3', { text:O.title || O.label || tab }) ]);
@@ -1047,7 +1047,7 @@ function envoi(m){
   var C = E.cat.CONFIG;
   var card = h('div', { 'class':'card' }, [ h('h3', { text:'Envoi et retrait' }) ]);
   card.appendChild(E.form([
-    { k:'envoiPrix', label:'Prix de l’envoi Mondial Relay', type:'money', hint:'Repris partout sur le site : fiches, contact, formulaire, FAQ.' },
+    { k:'envoiPrix', label:'Prix de l’envoi Mondial Relay · à définir / à valider', type:'money', hint:'Repris partout sur le site une fois validé (« Prix à valider »).' },
     { k:'livraison', label:'Texte affiché sur les fiches et le contact', type:'textarea', hint:'Écrivez {envoi} à l’endroit où le prix doit apparaître.' }
   ], C, function(){ E.saveCat('Envoi modifié'); }));
   m.appendChild(card);
@@ -1405,13 +1405,14 @@ VIEWS.stats = function(m){
 E.priceList = function(){
   var c = E.cat, out = [], X = c.EXTRA || { supp:{} };
   (c.CANDLES || []).forEach(function(p){ out.push({ key:'bougie:' + p.id, groupe:'Bougies (Nos bougies)', nom:p.name, valeur:p.price, ou:'Fiche bougie, bouton « Commander » du film, messages de commande' }); });
-  (c.BIJOUX || []).forEach(function(p){ out.push({ key:'bijou:' + p.id, groupe:'Bracelets (Nos bijoux)', nom:p.name, valeur:p.price, ou:'Fiche bracelet (« prix sur demande » si vide)' }); });
+  (c.BIJOUX || []).forEach(function(p){ out.push({ key:'bijou:' + p.id, groupe:'Bracelets (Nos bijoux)', nom:p.name, valeur:p.price, ou:'Fiche bracelet (« Prix à définir » si vide)' }); });
   (c.POTS || []).forEach(function(p){ out.push({ key:'pot:' + p.id, groupe:'Personnaliser ma bougie · prix de base', nom:p.name, valeur:p.price, ou:'Configurateur, récapitulatif et message' }); });
   var O = c.OPTIONS || {};
   Object.keys(O).forEach(function(tab){ var it = O[tab].items; if(!it){ out.push({ key:'supp:' + tab + ':oui', groupe:'Suppléments du configurateur', nom:(O[tab].label || tab), valeur:X.supp[tab + ':oui'], ou:'Configurateur' }); return; } it.forEach(function(x){ if(tab === 'cire' || tab === 'meche' || x[0] === 'aucune' || x[0] === 'sans') return; out.push({ key:'supp:' + tab + ':' + x[0], groupe:'Suppléments du configurateur · ' + (O[tab].label || tab), nom:x[1], valeur:X.supp[tab + ':' + x[0]], ou:'Configurateur' }); }); });
   (c.BIJOU_TYPES || []).forEach(function(p){ out.push({ key:'bijoutype:' + p.id, groupe:'Bijou caché', nom:p.name, valeur:p.price, ou:'Configurateur' }); });
   out.push({ key:'envoi', groupe:'Envoi', nom:'Envoi Mondial Relay', valeur:(c.CONFIG || {}).envoiPrix, ou:'Fiches, contact, formulaire de commande, FAQ' });
-  out.forEach(function(p){ var v = E.priv.validations[p.key]; if(v && v.valeur !== (p.valeur == null ? null : p.valeur)) delete E.priv.validations[p.key]; });
+  var PV = (c.CONFIG.prixValides = c.CONFIG.prixValides || {});
+  out.forEach(function(p){ var v = E.priv.validations[p.key]; if(v && v.valeur !== (p.valeur == null ? null : p.valeur)) delete E.priv.validations[p.key]; if(PV[p.key] != null && PV[p.key] !== p.valeur) delete PV[p.key]; });
   return out;
 };
 E.priceIssues = function(){
@@ -1420,13 +1421,13 @@ E.priceIssues = function(){
   if(trois && typeof trois.price === 'number' && cp.length && Math.min.apply(null, cp) !== trois.price) iss.push('Le film de « Nos bougies » montre une bougie à 3 mèches avec le bouton « Commander · ' + euro(Math.min.apply(null, cp)) + ' » (prix des bougies de la collection), alors que le pot 3 mèches personnalisé est à ' + euro(trois.price) + '. À clarifier : la bougie du film est-elle un pot 3 mèches ?');
   var bocal = (c.POTS || []).find(function(p){ return p.id === 'bocal'; });
   if(bocal && typeof bocal.price === 'number' && cp.length && cp.every(function(x){ return x === bocal.price; })) iss.push('Une bougie de la collection et une bougie personnalisée en bocal (avant options) ont le même prix (' + euro(bocal.price) + ') : à confirmer.');
-  var nb = (c.BIJOUX || []).filter(function(b){ return typeof b.price !== 'number'; }).length; if(nb) iss.push(nb + ' bracelet(s) sans prix : le site affiche « prix sur demande ».');
-  var ns = E.priceList().filter(function(p){ return p.groupe.indexOf('Suppléments') === 0 && typeof p.valeur !== 'number'; }).length; if(ns) iss.push(ns + ' supplément(s) du configurateur sans prix : le récapitulatif indique « prix à confirmer » et le total reste partiel.');
+  var nb = (c.BIJOUX || []).filter(function(b){ return typeof b.price !== 'number'; }).length; if(nb) iss.push(nb + ' bracelet(s) sans prix : le site affiche « Prix à définir ».');
+  var ns = E.priceList().filter(function(p){ return p.groupe.indexOf('Suppléments') === 0 && typeof p.valeur !== 'number'; }).length; if(ns) iss.push(ns + ' supplément(s) du configurateur sans prix : le récapitulatif indique « Prix à définir » et le total reste partiel.');
   if(!(c.BIJOU_TYPES || []).length) iss.push('Aucun type de bijou caché renseigné : l’option « Avec un bijou » n’a pas de prix.');
   return iss;
 };
 VIEWS.prix = function(m){
-  head(m, 'Prix à valider', 'Tous les prix actuellement présents dans le site, repris tels quels. Ils viennent de Melvyn et ne sont peut-être plus à jour : modifiez-les dans « Produits et prix », puis validez-les ici.', [ btn('Exporter la liste (CSV)', function(){ var r = [['Groupe','Article','Prix actuel','Où il apparaît','Validé']]; E.priceList().forEach(function(p){ r.push([p.groupe, p.nom, typeof p.valeur === 'number' ? String(p.valeur).replace('.', ',') : 'non renseigné', p.ou, E.priv.validations[p.key] ? 'oui' : 'non']); }); E.download('anyae-prix-a-valider.csv', E.csv(r), 'text/csv;charset=utf-8'); }, 'line') ]);
+  head(m, 'Prix à valider', 'Le site est une maquette : tant qu’un prix n’est pas validé ici, les clientes voient « Prix à définir ». Saisissez les vrais prix dans « Produits et prix », puis validez-les ici pour les afficher.', [ btn('Exporter la liste (CSV)', function(){ var r = [['Groupe','Article','Prix actuel','Où il apparaît','Validé']]; E.priceList().forEach(function(p){ r.push([p.groupe, p.nom, typeof p.valeur === 'number' ? String(p.valeur).replace('.', ',') : 'non renseigné', p.ou, E.priv.validations[p.key] ? 'oui' : 'non']); }); E.download('anyae-prix-a-valider.csv', E.csv(r), 'text/csv;charset=utf-8'); }, 'line') ]);
   var iss = E.priceIssues();
   var ic = h('div', { 'class':'card' }, [ h('h3', { text:'Incohérences et manques repérés' }) ]); iss.forEach(function(t){ ic.appendChild(h('p', { text:'• ' + t })); }); m.appendChild(ic);
   var L = E.priceList(), grp = null, card = null;
@@ -1434,7 +1435,8 @@ VIEWS.prix = function(m){
     if(p.groupe !== grp){ grp = p.groupe; card = h('div', { 'class':'card' }, [ h('h3', { text:grp }) ]); m.appendChild(card); }
     var v = E.priv.validations[p.key];
     card.appendChild(h('div', { 'class':'item', style:{ cursor:'default' } }, [ h('span', { 'class':'grow' }, [ h('span', { 'class':'t', text:p.nom }), h('div', { 'class':'s', text:p.ou }) ]), h('span', { 'class':'amt', text:typeof p.valeur === 'number' ? (p.valeur === 0 && p.key.indexOf('supp:') === 0 ? 'Inclus' : euro(p.valeur)) : 'non renseigné' }),
-      v ? E.tag('Validé le ' + fdate(v.date), 'green') : btn('Valider', function(){ E.priv.validations[p.key] = { date:today(), valeur:p.valeur == null ? null : p.valeur }; E.save('validations'); E.refresh(); }, 'small line') ]));
+      v ? h('span', { 'class':'row', style:{ gap:'6px' } }, [ E.tag('Validé le ' + fdate(v.date) + ' · affiché', 'green'), btn('Retirer', function(){ delete E.priv.validations[p.key]; delete E.cat.CONFIG.prixValides[p.key]; E.save('validations'); E.saveCat('Prix « ' + p.nom + ' » repassé à définir'); E.refresh(); }, 'small ghost') ])
+        : typeof p.valeur === 'number' ? btn('Valider et afficher', function(){ E.priv.validations[p.key] = { date:today(), valeur:p.valeur }; E.cat.CONFIG.prixValides[p.key] = p.valeur; E.save('validations'); E.saveCat('Prix « ' + p.nom + ' » validé'); E.refresh(); }, 'small line') : E.tag('À définir', 'gold') ]));
   });
 };
 
