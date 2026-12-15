@@ -1930,9 +1930,9 @@ function makePlinth(kind){
    POTS
    ===================================================================== */
 var JAR = {
-  bocal:{ prof:[[0,-.8],[.72,-.8],[.83,-.76],[.86,-.66],[.86,.32],[.84,.45],[.78,.55],[.745,.6],[.745,.71],[.77,.73],[.77,.78],[.735,.8],[.715,.8],[.705,.72],[.705,.6],[.74,.55],[.8,.45],[.82,.32],[.82,-.62],[.78,-.67],[0,-.67]],
-          waxR:.814, waxB:-.67, waxT:.3, lab:{ r:.867, y:-.2, h:.42, th:1.3 }, wicks:[[0,0]], outR:.88, band:[.6,.7], bandR:.77,
-          tagAnchor:[.5,.66,.58], tagPos:[.74,.22,.62], tagRot:.85 },
+  bocal:{ prof:[[0,-.8],[.6,-.8],[.69,-.765],[.72,-.68],[.72,.36],[.705,.47],[.655,.56],[.625,.6],[.625,.71],[.645,.73],[.645,.78],[.615,.8],[.6,.8],[.59,.72],[.59,.6],[.62,.56],[.67,.47],[.685,.36],[.685,-.64],[.655,-.67],[0,-.67]],
+          waxR:.681, waxB:-.67, waxT:.3, lab:{ r:.727, y:-.2, h:.42, th:1.45 }, wicks:[[0,0]], outR:.74, band:[.6,.7], bandR:.645,
+          tagAnchor:[.42,.66,.49], tagPos:[.64,.22,.54], tagRot:.85, scale:true },
   bois: { prof:[[0,-.8],[.64,-.8],[.71,-.75],[.72,-.66],[.72,.8],[.69,.8],[.685,.74],[.685,-.62],[.64,-.66],[0,-.66]],
           waxR:.679, waxB:-.66, waxT:.42, lab:{ r:.727, y:-.18, h:.42, th:1.25 }, wicks:[[0,0]], outR:.74, band:[.5,.66], bandR:.745,
           tagAnchor:[.5,.66,.52], tagPos:[.66,.26,.55], tagRot:.8 },
@@ -2016,11 +2016,11 @@ function buildJar(type, o){
   var L = J.lab, lm = new T.Mesh(new T.CylinderGeometry(L.r, L.r, L.h, 64, 1, true, -L.th/2, L.th), new T.MeshStandardMaterial({ map:label.tex, roughness:.85 }));
   lm.position.y = L.y; lm.renderOrder = 6; g.add(lm);
   if(type==='bocal'){
+    // bocal à fermeture mécanique (type Le Parfait) : collier d'acier au col, charnière et levier à l'arrière,
+    // bocal ouvert pour que la bougie brûle — rien ne passe devant l'étiquette
     var mm = metalMat();
-    var ring = new T.Mesh(new T.TorusGeometry(.762,.013,8,72), mm); ring.rotation.x = Math.PI/2; ring.position.y = .66; g.add(ring);
-    g.add(tube([[-.13,.66,-.75],[-.14,.84,-.79],[.14,.84,-.79],[.13,.66,-.75]], .012, mm));
-    g.add(tube([[-.12,.66,.76],[-.16,.44,.86],[0,.38,.88],[.16,.44,.86],[.12,.66,.76]], .012, mm));
-    var gasket = new T.Mesh(new T.TorusGeometry(.75,.02,8,72), M('#E6DDCF',.8)); gasket.rotation.x = Math.PI/2; gasket.position.y=.8; g.add(gasket);
+    var ring = new T.Mesh(new T.TorusGeometry(.64,.011,8,96), mm); ring.rotation.x = Math.PI/2; ring.position.y = .66; g.add(ring);
+    g.add(tube([[-.11,.66,-.635],[-.12,.55,-.69],[-.1,.42,-.73],[0,.39,-.745],[.1,.42,-.73],[.12,.55,-.69],[.11,.66,-.635]], .011, mm));   // levier rabattu
   }
   if(type==='bois'){
     var lid = new T.Group();
