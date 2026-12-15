@@ -1695,14 +1695,14 @@ function col(h){ return new T.Color(h).convertSRGBToLinear(); }
 function rng(seed){ return function(){ seed|=0; seed=seed+0x6D2B79F5|0; var t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
 var matCache = {};
 function M(hex, rough, metal){ var k=hex+'|'+rough+'|'+(metal||0); if(!matCache[k]) matCache[k]=new T.MeshStandardMaterial({ color:col(hex), roughness:rough==null?.7:rough, metalness:metal||0 }); return matCache[k]; }
-function metalMat(hex){ return M(hex||'#D6D6D6', .26, 1); }
+function metalMat(hex){ return M(hex||'#B9BDC2', .2, 1); }
 function glassMat(tint, op){
-  var m = new T.MeshPhysicalMaterial({ color:col(tint||'#FFFFFF'), metalness:0, roughness:.04, transparent:true, opacity:(op||.22)*.45, clearcoat:1, clearcoatRoughness:.02, envMapIntensity:2.6, side:T.DoubleSide, depthWrite:false });
+  var m = new T.MeshPhysicalMaterial({ color:col(tint||'#FFFFFF'), metalness:0, roughness:.04, transparent:true, opacity:(op||.22)*.4, clearcoat:1, clearcoatRoughness:.01, envMapIntensity:3.2, side:T.DoubleSide, depthWrite:false });
   // verre réel : presque invisible de face, épais et brillant sur les bords
   m.onBeforeCompile = function(sh){
     sh.fragmentShader = sh.fragmentShader.replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );',
-      'float fres = pow( 1.0 - abs( dot( normalize( normal ), normalize( vViewPosition ) ) ), 3.4 );\n' +
-      'gl_FragColor = vec4( outgoingLight + vec3( 0.03, 0.028, 0.022 ) * fres, clamp( diffuseColor.a + fres * 0.34, 0.0, 0.7 ) );');
+      'float fres = pow( 1.0 - abs( dot( normalize( normal ), normalize( vViewPosition ) ) ), 4.2 );\n' +
+      'gl_FragColor = vec4( outgoingLight + vec3( 0.022, 0.034, 0.028 ) * fres, clamp( diffuseColor.a + fres * 0.32, 0.0, 0.7 ) );');
   };
   return m;
 }
@@ -1711,6 +1711,7 @@ function geo(name){
   if(GEO[name]) return GEO[name];
   if(name==='sphere') GEO[name] = new T.SphereGeometry(1, 24, 16);
   if(name==='sphereLo') GEO[name] = new T.SphereGeometry(1, 14, 10);
+  if(name==='bead') GEO[name] = new T.SphereGeometry(1, 40, 28);
   if(name==='box') GEO[name] = new T.BoxGeometry(1,1,1);
   if(name==='shell'){ GEO[name] = new T.SphereGeometry(1, 28, 12, 0, Math.PI*2, 0, Math.PI/2); }
   if(name==='stone'){ var g=new T.IcosahedronGeometry(1,3), p=g.attributes.position, v=new T.Vector3(); for(var i=0;i<p.count;i++){ v.set(p.getX(i),p.getY(i),p.getZ(i)).normalize(); var d=1+.08*Math.sin(v.x*4+v.y*2)+.06*Math.sin(v.z*5); v.multiplyScalar(d); p.setXYZ(i,v.x*1.2,v.y*.7,v.z); } g.computeVertexNormals(); GEO[name]=g; }
@@ -1726,6 +1727,7 @@ function marbleTex(){ return TEX.marble || (TEX.marble = canvasTex(512,512,funct
   for(var v=0; v<7; v++){ x.strokeStyle = 'rgba(150,125,95,' + (.10+r()*.18).toFixed(3) + ')'; x.lineWidth = .6 + r()*1.6; x.beginPath(); var px = r()*w, py = 0; x.moveTo(px, py); for(var k=0;k<8;k++){ px += (r()-.5)*90; py += h/8; x.lineTo(px, py); } x.stroke(); }
 })); }
 function contactTex(){ return TEX.contact || (TEX.contact = canvasTex(128,128,function(x,w,h){ var g = x.createRadialGradient(64,64,8,64,64,64); g.addColorStop(0,'rgba(20,12,6,.85)'); g.addColorStop(.42,'rgba(20,12,6,.45)'); g.addColorStop(1,'rgba(20,12,6,0)'); x.fillStyle = g; x.fillRect(0,0,w,h); })); }
+function waxTex(){ if(TEX.wax) return TEX.wax; var src = (window.ANYAE_IMG || {})['tex-cire']; if(!src) return null; var t = new T.TextureLoader().load(src); t.encoding = T.sRGBEncoding; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(4, 2); return (TEX.wax = t); }
 function waxGlow(){ return TEX.waxGlow || (TEX.waxGlow = canvasTex(8,256,function(x,w,h){ var g = x.createLinearGradient(0,0,0,h); g.addColorStop(0,'#ffffff'); g.addColorStop(.18,'#8a6a4a'); g.addColorStop(.55,'#1c140c'); g.addColorStop(1,'#000000'); x.fillStyle = g; x.fillRect(0,0,w,h); })); }
 function woodRings(){ return TEX.rings || (TEX.rings = canvasTex(512,512,function(x){ x.fillStyle='#C9A47C'; x.fillRect(0,0,512,512); for(var r=250;r>4;r-=9){ x.strokeStyle = (r/9|0)%2 ? 'rgba(120,80,45,.35)' : 'rgba(255,240,215,.25)'; x.lineWidth=3+Math.random()*3; x.beginPath(); x.ellipse(256+Math.sin(r*.1)*4,256,r,r*.97,0,0,7); x.stroke(); } x.fillStyle='rgba(90,60,35,.15)'; for(var i=0;i<60;i++){ x.fillRect(256,256,Math.random()*240,1.5); x.rotate(.1); } })); }
 function woodGrain(){ return TEX.grain || (TEX.grain = canvasTex(256,256,function(x){ x.fillStyle='#C99C6A'; x.fillRect(0,0,256,256); for(var i=0;i<40;i++){ x.strokeStyle='rgba(110,70,35,'+(.1+Math.random()*.25)+')'; x.lineWidth=1+Math.random()*2; x.beginPath(); var y=Math.random()*256; x.moveTo(0,y); x.bezierCurveTo(80,y+8,170,y-8,256,y+3); x.stroke(); } })); }
@@ -1828,18 +1830,18 @@ function watchVisible(canvas, resume){
 /* ---------- Scène, lumières, environnement ---------- */
 function makeStage(canvas){
   var r = new T.WebGLRenderer({ canvas:canvas, antialias:true, alpha:true, powerPreference:'high-performance' });
-  r.setPixelRatio(Math.min(window.devicePixelRatio||1, LOW ? 1.3 : 1.5));
+  r.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));   // net sur iPhone : perles, veines et reflets lisibles
   r.outputEncoding=T.sRGBEncoding; r.toneMapping=T.ACESFilmicToneMapping; r.toneMappingExposure=1.02;
   r.shadowMap.enabled=true; r.shadowMap.type= T.PCFShadowMap; r.setClearColor(0x000000,0);
   var scene = new T.Scene();
   var env = new T.Scene();
-  var sg = new T.SphereGeometry(10,32,16), cols=[], pos=sg.attributes.position, top=col('#FFF6EA'), bot=col('#B89A78'), c=new T.Color();
-  for(var i=0;i<pos.count;i++){ var k=(pos.getY(i)/10+1)/2; c.copy(bot).lerp(top, Math.pow(k,.8)); cols.push(c.r,c.g,c.b); }
+  var sg = new T.SphereGeometry(10,32,16), cols=[], pos=sg.attributes.position, top=col('#FFF6EA'), bot=col('#7E6650'), c=new T.Color();
+  for(var i=0;i<pos.count;i++){ var k=(pos.getY(i)/10+1)/2; c.copy(bot).lerp(top, Math.pow(k,1.5)); cols.push(c.r,c.g,c.b); }
   sg.setAttribute('color', new T.Float32BufferAttribute(cols,3));
   env.add(new T.Mesh(sg, new T.MeshBasicMaterial({ vertexColors:true, side:T.BackSide })));
-  var pm = new T.MeshBasicMaterial({ color:new T.Color(1,.96,.9).multiplyScalar(5), side:T.DoubleSide });
-  var p1=new T.Mesh(new T.PlaneGeometry(5,3.5),pm); p1.position.set(-5.5,4,4); p1.lookAt(0,0,0); env.add(p1);
-  var p2=new T.Mesh(new T.PlaneGeometry(3,5),pm); p2.position.set(6,2,-1); p2.lookAt(0,0,0); env.add(p2);
+  var soft = canvasTex(128,128,function(x,w,h){ var g = x.createRadialGradient(w/2,h/2,0,w/2,h/2,w*.62); g.addColorStop(0,'#fff'); g.addColorStop(.55,'#fff'); g.addColorStop(1,'#000'); x.fillStyle = g; x.fillRect(0,0,w,h); });
+  function box(w, h, x, y, z, k){ var m = new T.Mesh(new T.PlaneGeometry(w,h), new T.MeshBasicMaterial({ color:new T.Color(1,.95,.88).multiplyScalar(k), map:soft, side:T.DoubleSide })); m.position.set(x,y,z); m.lookAt(0,0,0); env.add(m); }
+  box(5,3.5,-5.5,4,4,6); box(3,5,6,2,-1,5); box(7,1.4,0,8.5,1,3.5); box(3.2,2.2,1.5,3.2,7.5,4);
   var pmrem = new T.PMREMGenerator(r); var envTex = pmrem.fromScene(env, .03).texture; pmrem.dispose();
   scene.environment = envTex;
   function lights(s, shadows){
@@ -1953,7 +1955,8 @@ var FLAMETEX = {};
 function flameTex(kind){
   if(FLAMETEX[kind]) return FLAMETEX[kind];
   var cv = document.createElement('canvas'); cv.width = 128; cv.height = 256; var x = cv.getContext('2d');
-  if(kind==='halo'){ cv.height = 128; var g = x.createRadialGradient(64,64,0,64,64,64); g.addColorStop(0,'rgba(255,205,130,.9)'); g.addColorStop(.25,'rgba(255,170,80,.35)'); g.addColorStop(1,'rgba(255,140,40,0)'); x.fillStyle = g; x.fillRect(0,0,128,128); }
+  if(kind==='blue'){ cv.height = 128; var gb = x.createRadialGradient(64,64,0,64,64,64); gb.addColorStop(0,'rgba(120,150,255,.7)'); gb.addColorStop(.6,'rgba(70,90,220,.25)'); gb.addColorStop(1,'rgba(40,60,200,0)'); x.fillStyle = gb; x.fillRect(0,0,128,128); }
+  else if(kind==='halo'){ cv.height = 128; var g = x.createRadialGradient(64,64,0,64,64,64); g.addColorStop(0,'rgba(255,205,130,.9)'); g.addColorStop(.25,'rgba(255,170,80,.35)'); g.addColorStop(1,'rgba(255,140,40,0)'); x.fillStyle = g; x.fillRect(0,0,128,128); }
   else {
     x.translate(64,170); x.scale(1, kind==='core' ? 2.6 : 2.2);
     var g2 = x.createRadialGradient(0,0,0,0,0,kind==='core'?30:58);
@@ -1970,6 +1973,7 @@ function makeFlame(s, lightPower){
   var halo = sp('halo', 1.3, 1.3, .55); halo.position.y = .1*s;
   var outer = sp('outer', .2, .42, 1); outer.center.set(.5, .3);
   var core = sp('core', .09, .2, 1); core.center.set(.5, .32);
+  var blue = sp('blue', .07, .07, .55); blue.center.set(.5, .5); blue.position.y = .012*s;
   var light = new T.PointLight(col('#FFB55E'), lightPower==null ? 1.1 : lightPower, 5*s, 2); light.position.y = .12*s; g.add(light);
   var seed = Math.random()*100;
   g.userData.base = { light:light.intensity };
@@ -1997,11 +2001,12 @@ function buildJar(type, o){
   var bIn = new T.CircleGeometry(inner[inner.length - 1][0], 96); bIn.rotateX(-Math.PI/2); var bi = new T.Mesh(bIn, jar.material); bi.position.y = pf[pf.length - 1][1]; bi.renderOrder = 5; g.add(bi);
   var h = J.waxT - J.waxB, wg = new T.CylinderGeometry(J.waxR, J.waxR, h, 72); wg.translate(0,h/2,0);
   var waxCol = o.wax || '#F4ECDD';
-  var waxMat = new T.MeshStandardMaterial({ color:col(waxCol).multiplyScalar(.93), roughness:.62, emissive:col('#FFA850'), emissiveMap:waxGlow(), emissiveIntensity:.22 });
+  var wt = waxTex();
+  var waxMat = new T.MeshPhysicalMaterial({ color:col(waxCol).multiplyScalar(.95), map:wt, bumpMap:wt, bumpScale:.004, roughness:.7, emissive:col('#FFA850'), emissiveMap:waxGlow(), emissiveIntensity:.26 });
   var wax = new T.Mesh(wg, waxMat); wax.position.y = J.waxB; wax.castShadow = true; g.add(wax);
   var tg = new T.CircleGeometry(J.waxR-.003, 72); tg.rotateX(-Math.PI/2);
   var topMat = o.topTex ? new T.MeshStandardMaterial({ map:o.topTex, color:new T.Color(.86,.84,.8), emissiveMap:o.topTex, emissive:new T.Color(1,1,1), emissiveIntensity:.06, roughness:.8 })
-                        : new T.MeshStandardMaterial({ color:col(waxCol), roughness:.5, emissive:col(waxCol), emissiveIntensity:.06 });
+                        : new T.MeshStandardMaterial({ color:col(waxCol), map:wt, bumpMap:wt, bumpScale:.003, roughness:.55, emissive:col(waxCol), emissiveIntensity:.06 });
   var top = new T.Mesh(tg, topMat); top.position.y = h + .002; wax.add(top);
   var pool = new T.MeshPhysicalMaterial({ color:col(waxCol).multiplyScalar(.92), roughness:.06, clearcoat:1, clearcoatRoughness:.02, transparent:true, opacity:.55, emissive:col('#FF9F45'), emissiveIntensity:.16, depthWrite:false });
   if(!o.topTex) J.wicks.forEach(function(w){ var d = new T.Mesh(new T.CircleGeometry(J.wicks.length > 1 ? .26 : .36, 48), pool); d.rotation.x = -Math.PI/2; d.position.set(w[0], h + .006, w[1]); d.renderOrder = 4; wax.add(d); });
@@ -2307,11 +2312,35 @@ function initCandles(){
    BIJOUX
    ===================================================================== */
 var jewelShow = null, jewelCat = 'bracelets';
+// pierres : textures photo (générées), teintées vers la couleur du bracelet
+var STONE = { '#47B3CB':'turquoise','#2C9FC6':'turquoise','#33A6CB':'turquoise','#2FA1C7':'turquoise',
+  '#EFEEEA':'howlite','#F0EFEA':'howlite','#F1EFEA':'jadeblanc','#EDEBE5':'jadeblanc','#F2F0EB':'jadeblanc','#EEEBE4':'jadeblanc','#E4EAE8':'jadeblanc','#F1F0EC':'jadeblanc','#F0EDE8':'jadeblanc',
+  '#F2D27F':'jadejaune','#1E1C1B':'onyx','#2A2A2A':'onyx','#6E85C9':'jaspe','#E08A7C':'jaspe','#5F78C2':'jaspe','#A5A8C8':'lepidolite',
+  '#B9D6C0':'prehnite','#CFE0D4':'prehnite','#3E4751':'labradorite','#3D4754':'labradorite','#323A44':'labradorite','#1F5040':'agate','#264A9E':'lapis',
+  '#7FAE8E':'aventurine','#5CC4B2':'amazonite','#5E4290':'amethyste','#97BF35':'jadevert','#8A8B89':'jaspegris','#7B4A1D':'oeiltigre' };
+var STONE_MEAN = {"agate":[.488,.54,.489],"amazonite":[.563,.802,.78],"amethyste":[.587,.451,.648],"aventurine":[.445,.588,.464],"howlite":[.948,.948,.945],"jadeblanc":[.815,.816,.805],"jadejaune":[.963,.849,.57],"jadevert":[.504,.817,.088],"jaspe":[.55,.497,.506],"jaspegris":[.601,.601,.601],"labradorite":[.261,.322,.368],"lapis":[.229,.32,.594],"lepidolite":[.707,.655,.75],"oeiltigre":[.573,.385,.196],"onyx":[.054,.052,.05],"prehnite":[.702,.761,.659],"turquoise":[.388,.625,.571]};
+var stoneTexCache = {};
+function stoneTex(n){
+  if(stoneTexCache[n]) return stoneTexCache[n];
+  var src = (window.ANYAE_IMG || {})['pierre-' + n]; if(!src) return null;
+  var t = new T.TextureLoader().load(src); t.encoding = T.sRGBEncoding; t.wrapS = T.RepeatWrapping; t.anisotropy = 4;
+  return (stoneTexCache[n] = t);
+}
+function stoneMat(b){
+  var n = STONE[String(b.c).toUpperCase()], tex = n && stoneTex(n); if(!tex) return null;
+  var mean = STONE_MEAN[n], want = new T.Color(b.c), tint = new T.Color(1,1,1);
+  // rapproche la teinte moyenne de la photo de la couleur du bracelet (à moitié : le grain naturel reste)
+  ['r','g','b'].forEach(function(c, i){ var r = Math.min(2.2, Math.max(.5, (want[c] + .04)/(mean[i] + .04))); tint[c] = 1 + (r - 1)*.8; });
+  var matte = b.c2 && b.c2.mat, dark = n === 'onyx' || n === 'labradorite';
+  return new T.MeshPhysicalMaterial({ color:tint, map:tex, roughness:matte ? .62 : .3, clearcoat:matte ? .15 : 1, clearcoatRoughness:matte ? .4 : .07,
+    envMapIntensity:dark ? 1.1 : .7 });
+}
 function beadMat(b){
   var key = 'bead|'+b.c+'|'+b.k+'|'+(typeof b.c2 === 'object' ? JSON.stringify(b.c2) : (b.c2||''));
   if(matCache[key]) return matCache[key];
   var m;
-  if(b.k==='metal' || b.k==='disc') m = new T.MeshStandardMaterial({ color:col(b.c), metalness:1, roughness:.22 });
+  if((b.k==='gem' || b.k==='chip') && (m = stoneMat(b))) return (matCache[key] = m);
+  if(b.k==='metal' || b.k==='disc') m = new T.MeshStandardMaterial({ color:b.c==='#3B3F45' ? col('#7A8088') : col(b.c), metalness:1, roughness:b.c==='#3B3F45' ? .12 : .18, envMapIntensity:1.25 });
   else if(b.k==='trans') m = new T.MeshPhysicalMaterial({ color:col(b.c), roughness:.05, transparent:true, opacity:.55, clearcoat:1, envMapIntensity:2 });
   else if(b.k==='gem' || (b.k==='chip' && b.c2 && typeof b.c2 === 'object')) m = new T.MeshPhysicalMaterial({ color:new T.Color(.66,.66,.66), map:gemTex(b.c, b.c2), roughness:(b.c2 && b.c2.mat) ? .75 : .34, clearcoat:(b.c2 && b.c2.mat) ? .05 : .4, clearcoatRoughness:.2, envMapIntensity:(b.c2 && b.c2.mat) ? .2 : .42 });
   else if(b.k==='marble') m = new T.MeshPhysicalMaterial({ color:new T.Color(.8,.8,.8), map:marbleBead(b.c, b.c2||'a'), roughness:.34, clearcoat:.5, clearcoatRoughness:.16, envMapIntensity:.75 });
@@ -2323,15 +2352,15 @@ function makeBracelet(pat){
   // perles à la taille des photos (environ 8 mm pour un tour de poignet), intercalaires inchangés
   pat = pat.map(function(b){ return b.r > .07 && b.k !== 'disc' && b.k !== 'metal' ? Object.assign({}, b, { r:b.r*1.2 }) : (b.k === 'metal' && b.r > .07 ? Object.assign({}, b, { r:b.r*1.2 }) : b); });
   var g = new T.Group(), R = 1, C = 2*Math.PI*R, seq = [], used = 0, i = 0, rr = rng(pat.length*13+3);
-  while(i < 400){ var b = pat[i%pat.length]; var d = (b.k==='disc'?.035:b.r*2) + .01; if(used + d > C) break; seq.push(b); used += d; i++; }
+  while(i < 400){ var b = pat[i%pat.length]; var d = (b.k==='disc'?.035:b.r*2) + .003; if(used + d > C) break; seq.push(b); used += d; i++; }
   var k = C/used, a = 0;
-  var cord = new T.Mesh(new T.TorusGeometry(R, .012, 6, 160), new T.MeshStandardMaterial({ color:col('#E8E2D8'), roughness:.55 })); cord.rotation.x = Math.PI/2; g.add(cord);
+  var cord = new T.Mesh(new T.TorusGeometry(R, .007, 6, 160), new T.MeshPhysicalMaterial({ color:col('#EDE8E0'), roughness:.3, transparent:true, opacity:.55, clearcoat:.6 })); cord.rotation.x = Math.PI/2; g.add(cord);
   seq.forEach(function(b){
-    var d = ((b.k==='disc'?.035:b.r*2) + .01)*k, th = (a + d/2)/R, m;
+    var d = ((b.k==='disc'?.035:b.r*2) + .003)*k, th = (a + d/2)/R, m;
     if(b.k==='disc'){ m = new T.Mesh(new T.CylinderGeometry(b.r,b.r,.03,20), beadMat(b)); m.rotation.set(0, Math.PI/2 - th, Math.PI/2); }
     else if(b.k==='chip'){ m = new T.Mesh(geo('chip'), beadMat(b)); var cs2 = b.r*(1.02 + rr()*.12); m.scale.set(cs2, cs2*(.85 + rr()*.2), cs2); m.rotation.set(rr()*3, rr()*3, rr()*3); }
-    else { m = new T.Mesh(geo('sphere'), beadMat(b)); m.scale.setScalar(b.r); m.rotation.y = rr()*6; }
-    if(b.k!=='chip' && b.k!=='disc'){ m.scale.setScalar(b.r); }
+    else { m = new T.Mesh(geo('bead'), beadMat(b)); m.rotation.set(rr()*6.3, rr()*6.3, rr()*6.3); }
+    if(b.k!=='chip' && b.k!=='disc'){ m.scale.setScalar(b.r*(b.k==='metal' ? 1 : .975 + rr()*.04)); }
     m.position.set(Math.cos(th)*R, 0, Math.sin(th)*R); m.castShadow = true; g.add(m); a += d;
   });
   return g;
