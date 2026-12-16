@@ -51,5 +51,10 @@ window.ANYAE_IMG = {
 "pierre-onyx": "img/pierre-onyx.webp",
 "pierre-prehnite": "img/pierre-prehnite.webp",
 "pierre-turquoise": "img/pierre-turquoise.webp",
-"tex-cire": "img/tex-cire.webp"
+"tex-cire": "img/tex-cire.webp",
+"clafoutis": "img/clafoutis.webp",
+"jasmin": "img/jasmin.webp",
+"b-trio-rose": "img/b-trio-rose.webp",
+"b-trio-saumon": "img/b-trio-saumon.webp",
+"b-trio-rouge": "img/b-trio-rouge.webp"
 };

@@ -598,6 +598,8 @@ body.is-home main{position:relative}
 .haze{position:absolute!important;z-index:-1;left:50%;top:calc(-70 * var(--u));bottom:calc(-74 * var(--u));width:calc(900 * var(--u));transform:translateX(-50%);background:radial-gradient(closest-side,rgba(18,14,11,.8),rgba(18,14,11,.55) 50%,rgba(18,14,11,0));-webkit-mask-image:radial-gradient(closest-side,#000 45%,transparent);mask-image:radial-gradient(closest-side,#000 45%,transparent);}
 .film[data-film="bijou"] .haze{background:radial-gradient(closest-side,rgba(239,230,216,.75),rgba(239,230,216,.5) 50%,rgba(239,230,216,0))}
 .film+.wrap{position:relative;z-index:2;background:var(--bg);box-shadow:0 0 0 100vmax var(--bg);clip-path:inset(0 -100vmax)}
+#filmC{height:320vh}
+@media (max-width:820px){#filmC{height:300vh;height:300svh}}
 .film::after{content:"";position:absolute;left:0;right:0;bottom:0;height:160px;background:linear-gradient(to bottom,rgba(0,0,0,0),var(--bg));pointer-events:none;z-index:3}
 @media (max-width:820px),(max-aspect-ratio:1/1){
   .film{--u:calc(100vw / 820);height:140vh}
@@ -1110,11 +1112,12 @@ var CONFIG = {
   prixValides: {}
 };
 
-var IMG = { linge:(window.ANYAE_IMG||{})['linge'], oud:(window.ANYAE_IMG||{})['oud'], cerise:(window.ANYAE_IMG||{})['cerise'], ylang:(window.ANYAE_IMG||{})['ylang'], cafe:(window.ANYAE_IMG||{})['cafe'] };
+var IMG = { linge:(window.ANYAE_IMG||{})['linge'], oud:(window.ANYAE_IMG||{})['oud'], cerise:(window.ANYAE_IMG||{})['cerise'], ylang:(window.ANYAE_IMG||{})['ylang'], cafe:(window.ANYAE_IMG||{})['cafe'], clafoutis:(window.ANYAE_IMG||{})['clafoutis'], jasmin:(window.ANYAE_IMG||{})['jasmin'] };
 var BIMG = {
   'estime':(window.ANYAE_IMG||{})['b-estime'],'paix-positivite':(window.ANYAE_IMG||{})['b-paix-positivite'],'concentration':(window.ANYAE_IMG||{})['b-concentration'],'confiance':(window.ANYAE_IMG||{})['b-confiance'],
   'antistress-stab':(window.ANYAE_IMG||{})['b-antistress-stab'],'protection-paix':(window.ANYAE_IMG||{})['b-protection-paix'],'calme-courage':(window.ANYAE_IMG||{})['b-calme-courage'],'vitalite':(window.ANYAE_IMG||{})['b-vitalite'],
-  'joie-paix':(window.ANYAE_IMG||{})['b-joie-paix'],'equilibre':(window.ANYAE_IMG||{})['b-equilibre'],'antistress':(window.ANYAE_IMG||{})['b-antistress'],'protection':(window.ANYAE_IMG||{})['b-protection']
+  'joie-paix':(window.ANYAE_IMG||{})['b-joie-paix'],'equilibre':(window.ANYAE_IMG||{})['b-equilibre'],'antistress':(window.ANYAE_IMG||{})['b-antistress'],'protection':(window.ANYAE_IMG||{})['b-protection'],
+  'trio-rose':(window.ANYAE_IMG||{})['b-trio-rose'],'trio-saumon':(window.ANYAE_IMG||{})['b-trio-saumon'],'trio-rouge':(window.ANYAE_IMG||{})['b-trio-rouge']
 };
 
 /* ---------- Bougies (infos issues des publications de la créatrice) ---------- */
@@ -1137,7 +1140,17 @@ var CANDLES = [
     price:19.9, theme:{ s1:'#F1ECF2', s2:'#D5CAD8', plinth:'#D3C6CF' } },
   { id:'cafe', name:'Café', img:'cafe', wax:'#EFE7DB', wick:'coton', floaters:'beans', tags:['Gourmand'],
     specs:{ parfum:'Parfum de Grasse' },
-    price:19.9, theme:{ s1:'#F2E5D5', s2:'#C6A586', plinth:'#C09F80' } }
+    price:19.9, theme:{ s1:'#F2E5D5', s2:'#C6A586', plinth:'#C09F80' } },
+  { id:'clafoutis-prunes', name:'Clafoutis aux prunes', img:'clafoutis', wax:'#F3EFE8', wick:'bois', nouveau:true, tags:['Nouveauté','Fruité gourmand'],
+    desc:'Décorée avec des fleurs séchées naturelles, avec une pierre polie en améthyste cachée dans la cire, pour l’intuition et la paix.',
+    notes:{ tete:'Amande et accords fruités', coeur:'Quetsches', fond:'Vanille et cannelle' },
+    specs:{ cire:'Cire de soja', meche:'Bois qui crépite', poids:'180 g', combustion:'Environ 40 heures', parfum:'Fragrance de Grasse, concentrée à 10 %', deco:'Fleurs séchées naturelles', pierre:'Améthyste' },
+    price:19.9, theme:{ s1:'#F0E8F0', s2:'#C9B3C8', plinth:'#C7B2C4' } },
+  { id:'jasmin', name:'Jasmin', img:'jasmin', wax:'#F3EFE6', wick:'bois', nouveau:true, tags:['Nouveauté','Floral'],
+    desc:'Décorée avec des fleurs séchées naturelles, avec une pierre polie en aventurine cachée dans la cire, pour la chance et la confiance.',
+    notes:{ tete:'Ylang-ylang et lilas', coeur:'Jasmin et rose', fond:'Vanille et fleur d’oranger' },
+    specs:{ cire:'Cire de soja', meche:'Bois qui crépite', poids:'180 g', combustion:'Environ 40 heures', parfum:'Fragrance de Grasse, concentrée à 10 %', deco:'Fleurs séchées naturelles', pierre:'Aventurine' },
+    price:19.9, theme:{ s1:'#F2EFE2', s2:'#CFC7A0', plinth:'#CBC29E' } }
 ];
 var SPEC_LABELS = [
   ['cire','Cire','M12 3c2 3 5 5 5 9a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-8z'],
@@ -1154,6 +1167,13 @@ var SPEC_LABELS = [
 /* ---------- Bijoux ---------- */
 function P(c,r,k,c2){ return { c:c, r:r, k:k||'stone', c2:c2 }; }
 var SIL='#D7D7D7', GOLD='#C59A4E', HEM='#3B3F45';
+function TR(base, accent, all){
+  function bead(x){ if(x === HEM) return P(HEM, .075, 'metal'); var m = /^(facet|metal):(.*)$/.exec(x); if(m) return m[1] === 'facet' ? P(m[2], .085, 'facet') : P(m[2], .08, 'metal'); return P(x, .1, 'poly'); }
+  if(all){ var seqA = []; for(var i = 0; i < 40; i++) seqA.push(bead(accent[i % accent.length]), bead(base)); return seqA; }
+  var seq = [], n = 30; for(var j = 0; j < n; j++) seq.push(P(base, .1, 'poly'));
+  var at = 9; accent.forEach(function(x, k){ seq.splice(at + k, 0, bead(x)); });
+  return seq;
+}
 var BIJOUX = [
   { cat:'bracelets', id:'estime', name:'Bracelet Estime de soi', photo:'estime', pat:[P('#47B3CB',.115,'gem',{p:['#8ED8E6','#2E8FA8'],s:'#E8F6F8',sn:30}),P(SIL,.035,'metal'),P(HEM,.105,'metal'),P('#EFEEEA',.1,'gem',{v:'#7E7E7E',vn:14}),P(SIL,.035,'metal')] },
   { cat:'bracelets', id:'paix-positivite', name:'Bracelet Paix & positivité', photo:'paix-positivite', pat:[P('#F2D27F',.11,'gem',{p:['#FAE6B0','#E6BE66']}),P(GOLD,.045,'metal'),P('#EEEBE4',.105,'gem',{p:['#F8F6F1','#DCD8CE']}),P('#1E1C1B',.1,'gem',{s:'#4A4642',sn:120,mat:1})] },
@@ -1167,6 +1187,24 @@ var BIJOUX = [
   { cat:'bracelets', id:'equilibre', name:'Bracelet Équilibre émotionnel', photo:'equilibre', pat:[P('#8A8B89',.12,'gem',{p:['#B8B9B6','#5E5F5E'],v:'#1E1E1E',vn:48,n:26}),P(SIL,.05,'disc')] },
   { cat:'bracelets', id:'antistress', name:'Bracelet Anti-stress', photo:'antistress', pat:[P(HEM,.105,'metal'),P('#7B4A1D',.095,'gem',{p:['#A8702E','#5A3313','#C4893A','#8E5B24'],n:34,v:'#D9A450',vn:8}),P('#F0EDE8',.11,'gem',{p:['#FFFFFF','#DEDAD2']}),P(SIL,.035,'metal')] },
   { cat:'bracelets', id:'protection', name:'Bracelet de protection', photo:'protection', pat:[P('#7B4A1D',.11,'gem',{p:['#A8702E','#5A3313','#C4893A','#8E5B24'],n:34,v:'#D9A450',vn:8}),P(SIL,.035,'metal'),P('#3D4754',.11,'gem',{p:['#566373','#2A313A'],s:'#9DB2C6',sn:50}),P('#323A44',.105,'gem',{p:['#465261'],s:'#8BA0B5',sn:50}),P(SIL,.035,'metal')] },
+  { cat:'bracelets', id:'trio-rose', name:'Trio de bracelets rose', photo:'trio-rose', nouveau:true, price:11.9,
+    desc:'Trio de bracelets avec perles en polymère, perles en verre et perles en hématite, décoré d’un pompon. Couleur rose.',
+    trio:{ pompon:'#E06A93', medaille:false, pats:[
+      TR('#F4CBD3', ['#F4CBD3','facet:#F3DCE2',HEM,'facet:#F3DCE2',HEM,'#F4CBD3','#F4CBD3','facet:#F3DCE2',HEM]),
+      TR('#F4CBD3', [HEM,'facet:#F3DCE2',HEM,'#F7A9B8','#F7A9B8',HEM]),
+      TR('#F7A9B8', ['facet:#F3DCE2',HEM,'#F7A9B8',HEM,'#F7A9B8',HEM,'facet:#F3DCE2',HEM,'#F7A9B8',HEM], 1) ] } },
+  { cat:'bracelets', id:'trio-saumon', name:'Trio de bracelets saumon clair', photo:'trio-saumon', nouveau:true, price:12.9,
+    desc:'Trio de bracelets avec perles en polymère, perles en verre et perles en hématite, décoré d’un pompon et d’une médaille. Couleur saumon clair.',
+    trio:{ pompon:'#F0A3A3', medaille:true, pats:[
+      TR('#F1D3C0', ['facet:#B9B4C4',HEM,HEM,'facet:#B9B4C4']),
+      TR('#F1D3C0', [HEM,'facet:#B9B4C4',HEM,'#F1D3C0',HEM,'facet:#B9B4C4',HEM]),
+      TR('#F1D3C0', ['facet:#B9B4C4',HEM,'#F1D3C0',HEM,'#F1D3C0',HEM,'metal:#D7D7D7',HEM,'#F1D3C0',HEM,'facet:#B9B4C4']) ] } },
+  { cat:'bracelets', id:'trio-rouge', name:'Trio de bracelets rouge', photo:'trio-rouge', nouveau:true, price:12.9,
+    desc:'Trio de bracelets avec perles en hématite, pompon et médaille.',
+    trio:{ pompon:'#D42A2A', medaille:true, pats:[
+      TR('#8A2A24', ['#8A2A24']),
+      TR('#8A2A24', [HEM,'facet:#D3242C',HEM,'facet:#D3242C',HEM,'facet:#D3242C',HEM]),
+      TR('#8A2A24', ['facet:#D3242C',HEM,'facet:#D3242C',HEM,'metal:#D7D7D7',HEM,'facet:#D3242C',HEM,'facet:#D3242C',HEM], 1) ] } }
 ];
 var CATS = [ ['colliers','Colliers'], ['bracelets','Bracelets'], ['bagues','Bagues'], ['boucles','Boucles d’oreilles'], ['autres','Autres créations'] ];
 
@@ -1712,6 +1750,7 @@ function geo(name){
   if(name==='sphere') GEO[name] = new T.SphereGeometry(1, 24, 16);
   if(name==='sphereLo') GEO[name] = new T.SphereGeometry(1, 14, 10);
   if(name==='bead') GEO[name] = new T.SphereGeometry(1, 40, 28);
+  if(name==='facet'){ var fg = new T.SphereGeometry(1, 12, 6); fg.scale(1, .72, 1); GEO[name] = fg.toNonIndexed(); GEO[name].computeVertexNormals(); }
   if(name==='box') GEO[name] = new T.BoxGeometry(1,1,1);
   if(name==='shell'){ GEO[name] = new T.SphereGeometry(1, 28, 12, 0, Math.PI*2, 0, Math.PI/2); }
   if(name==='stone'){ var g=new T.IcosahedronGeometry(1,3), p=g.attributes.position, v=new T.Vector3(); for(var i=0;i<p.count;i++){ v.set(p.getX(i),p.getY(i),p.getZ(i)).normalize(); var d=1+.08*Math.sin(v.x*4+v.y*2)+.06*Math.sin(v.z*5); v.multiplyScalar(d); p.setXYZ(i,v.x*1.2,v.y*.7,v.z); } g.computeVertexNormals(); GEO[name]=g; }
@@ -1892,9 +1931,9 @@ function makePlinth(kind){
   if(kind==='anyae'){
     // socle unique ANYAE : disque fin brun-noir laqué, dessus en pierre crème, liseré doré (rayon 1, à mettre à l'échelle)
     // socle en pierre crème (plus de dessous brun-noir épais), fin, liseré doré
-    var stone = new T.MeshPhysicalMaterial({ color:col('#E8DAC2'), map:marbleTex(), roughness:.55, clearcoat:.15, envMapIntensity:.22 });
+    var stone = new T.MeshStandardMaterial({ color:col('#E8DAC2'), map:marbleTex(), roughness:.9, envMapIntensity:.22 });   // mat : pas de reflet qui éclaire un seul côté
     m = new T.Mesh(new T.CylinderGeometry(1, .985, .07, 128, 1), stone);
-    var top = new T.Mesh(new T.CylinderGeometry(.94, .94, .008, 128, 1), new T.MeshPhysicalMaterial({ color:col('#F6E9D4'), map:marbleTex(), roughness:.5, clearcoat:.15, envMapIntensity:.22, emissive:col('#3A2A1C'), emissiveIntensity:.12 })); top.position.y = .039; m.add(top);
+    var top = new T.Mesh(new T.CylinderGeometry(.94, .94, .008, 128, 1), new T.MeshStandardMaterial({ color:col('#F6E9D4'), map:marbleTex(), roughness:.92, envMapIntensity:.22, emissive:col('#3A2A1C'), emissiveIntensity:.12 })); top.position.y = .039; m.add(top);
     var gold = new T.MeshStandardMaterial({ color:col('#C9A266'), metalness:.9, roughness:.28 });
     var rim = new T.Mesh(new T.TorusGeometry(.957, .011, 10, 160), gold); rim.rotation.x = Math.PI/2; rim.position.y = .04; m.add(rim);
     // ombre douce collée sous le socle : il est posé, il ne flotte pas
@@ -1931,7 +1970,7 @@ function makePlinth(kind){
    ===================================================================== */
 var JAR = {
   bocal:{ prof:[[0,-.8],[.6,-.8],[.69,-.765],[.72,-.68],[.72,.36],[.705,.47],[.655,.56],[.625,.6],[.625,.71],[.645,.73],[.645,.78],[.615,.8],[.6,.8],[.59,.72],[.59,.6],[.62,.56],[.67,.47],[.685,.36],[.685,-.64],[.655,-.67],[0,-.67]],
-          waxR:.681, waxB:-.67, waxT:.3, lab:{ r:.727, y:-.2, h:.42, th:1.45 }, wicks:[[0,0]], outR:.74, band:[.6,.7], bandR:.645,
+          waxR:.681, waxB:-.67, waxT:.3, lab:{ r:.727, y:-.2, h:.42, th:1.45 }, wicks:[[0,0]], outR:.74, band:[.17,.31], bandR:.72,
           tagAnchor:[.42,.66,.49], tagPos:[.64,.22,.54], tagRot:.85, scale:true },
   bois: { prof:[[0,-.8],[.64,-.8],[.71,-.75],[.72,-.66],[.72,.8],[.69,.8],[.685,.74],[.685,-.62],[.64,-.66],[0,-.66]],
           waxR:.679, waxB:-.66, waxT:.42, lab:{ r:.727, y:-.18, h:.42, th:1.25 }, wicks:[[0,0]], outR:.74, band:[.5,.66], bandR:.745,
@@ -1940,6 +1979,12 @@ var JAR = {
           waxR:.97, waxB:-.4, waxT:.22, lab:{ r:1.057, y:-.13, h:.32, th:1.05 }, wicks:[[0,.42],[.37,-.21],[-.37,-.21]], outR:1.07, band:[.14,.3], bandR:1.06,
           tagAnchor:[.7,.4,.72], tagPos:[.98,.04,.6], tagRot:1.0 }
 };
+// rayon extérieur du pot à la hauteur y (paroi extérieure du profil)
+function outerR(J, y){
+  var p = J.prof, best = 0;
+  for(var i = 1; i < p.length; i++){ var a = p[i-1], b = p[i]; if(b[1] < a[1]) break; if(y >= a[1] && y <= b[1]){ var k = b[1] === a[1] ? 1 : (y - a[1])/(b[1] - a[1]); return a[0] + (b[0] - a[0])*k; } best = b[0]; }
+  return best;
+}
 function setWick(group, J, kind){
   while(group.children.length) group.remove(group.children[0]);
   J.wicks.forEach(function(w){
@@ -2041,6 +2086,23 @@ function stone(hex, s){ var m=new T.Mesh(geo('stone'), new T.MeshPhysicalMateria
 function bean(){ var g=new T.Group(); var b=new T.Mesh(geo('sphereLo'), M('#3A2214',.35)); b.scale.set(.095,.042,.066); g.add(b); var l=new T.Mesh(geo('box'), M('#1A0D06',.7)); l.scale.set(.16,.006,.009); l.position.y=.038; g.add(l); return g; } // grain de café : ovale aplati, sillon central
 function orangeSlice(r){ var top=new T.MeshStandardMaterial({ map:orangeTex(), roughness:.75 }); var m=new T.Mesh(new T.CylinderGeometry(r,r,.03,32), [M('#D9702F',.8), top, top]); m.castShadow=true; return m; }
 
+function makePourer(){
+  var P = new T.Group(), steel = new T.MeshStandardMaterial({ color:col('#C9CDD2'), metalness:1, roughness:.28, side:T.DoubleSide, envMapIntensity:1.2 });
+  var prof = [[0,0],[.17,0],[.19,.02],[.19,.34],[.2,.36],[.185,.36],[.175,.34],[.175,.02],[0,.02]];
+  P.add(new T.Mesh(new T.LatheGeometry(prof.map(function(q){ return new T.Vector2(q[0], q[1]); }), 48), steel));
+  var spout = new T.Mesh(new T.ConeGeometry(.055, .12, 16, 1, true), steel); spout.rotation.z = Math.PI/2; spout.position.set(-.215, .33, 0); P.add(spout);
+  var wx = new T.Mesh(new T.CircleGeometry(.172, 32), new T.MeshStandardMaterial({ color:col('#F3EBDD'), roughness:.4 })); wx.rotation.x = -Math.PI/2; wx.position.y = .26; P.add(wx);
+  P.add(tube([[.19,.3,0],[.29,.3,0],[.31,.2,0],[.29,.09,0],[.19,.08,0]], .02, steel));
+  var skin = new T.MeshStandardMaterial({ color:col('#E3B898'), roughness:.6 }), sk = function(r, len){ var g = new T.Group(); var c = new T.Mesh(new T.CylinderGeometry(r, r*.92, len, 14), skin); c.position.y = len/2; g.add(c); var tip = new T.Mesh(new T.SphereGeometry(r*.92, 14, 10), skin); tip.position.y = len; g.add(tip); var b = new T.Mesh(new T.SphereGeometry(r, 14, 10), skin); g.add(b); return g; };
+  var hand = new T.Group(); hand.position.set(.3, .19, 0); P.add(hand);
+  var palm = new T.Mesh(new T.SphereGeometry(1, 24, 18), skin); palm.scale.set(.085, .125, .1); palm.position.set(.07, 0, 0); hand.add(palm);
+  [.085, .035, -.015, -.06].forEach(function(y, i){ var f = sk(.03, .08 - Math.abs(i - 1.5)*.008); f.position.set(.035, y*.95, .065); f.rotation.set(Math.PI/2 + .25, 0, .55); hand.add(f);
+    var f2 = sk(.028, .055); f2.position.set(-.03, y*.95, .11); f2.rotation.set(0, 0, Math.PI/2 + .2); hand.add(f2); });
+  var th = sk(.026, .1); th.position.set(.04, .1, -.04); th.rotation.set(-.3, 0, .9); hand.add(th);
+  var arm = sk(.072, .8); arm.position.set(.12, -.02, 0); arm.rotation.set(0, 0, -.95); hand.add(arm);
+  P.traverse(function(o){ if(o.isMesh) o.castShadow = true; });
+  return P;
+}
 function addFloaters(decor, kind, rand){
   var list = [];
   function add(o, x, y, z){ o.position.set(x,y,z); o.rotation.set(rand()*3, rand()*6, rand()*3); decor.add(o); list.push({ o:o, by:y, ph:rand()*6.28, sp:.6+rand()*.6, amp:.04+rand()*.06, rs:(rand()-.5)*.5 }); }
@@ -2344,6 +2406,8 @@ function beadMat(b){
   else if(b.k==='trans') m = new T.MeshPhysicalMaterial({ color:col(b.c), roughness:.05, transparent:true, opacity:.55, clearcoat:1, envMapIntensity:2 });
   else if(b.k==='gem' || (b.k==='chip' && b.c2 && typeof b.c2 === 'object')) m = new T.MeshPhysicalMaterial({ color:new T.Color(.66,.66,.66), map:gemTex(b.c, b.c2), roughness:(b.c2 && b.c2.mat) ? .75 : .34, clearcoat:(b.c2 && b.c2.mat) ? .05 : .4, clearcoatRoughness:.2, envMapIntensity:(b.c2 && b.c2.mat) ? .2 : .42 });
   else if(b.k==='marble') m = new T.MeshPhysicalMaterial({ color:new T.Color(.8,.8,.8), map:marbleBead(b.c, b.c2||'a'), roughness:.34, clearcoat:.5, clearcoatRoughness:.16, envMapIntensity:.75 });
+  else if(b.k==='poly') m = new T.MeshPhysicalMaterial({ color:col(b.c), roughness:.42, clearcoat:.35, clearcoatRoughness:.3, envMapIntensity:.6 });
+  else if(b.k==='facet') m = new T.MeshPhysicalMaterial({ color:col(b.c), roughness:.02, metalness:.05, transparent:true, opacity:.85, clearcoat:1, clearcoatRoughness:0, envMapIntensity:3, flatShading:true });
   else if(b.k==='matte') m = new T.MeshStandardMaterial({ color:col(b.c), roughness:.75, map:b.c2?mottle(b.c,b.c2):null });
   else m = new T.MeshPhysicalMaterial({ color:new T.Color(1,1,1), map:mottle(b.c, b.c2||b.c), roughness:.22, clearcoat:1, clearcoatRoughness:.04, envMapIntensity:1.6, reflectivity:.6 });
   return (matCache[key] = m);
@@ -2352,17 +2416,37 @@ function makeBracelet(pat){
   // perles à la taille des photos (environ 8 mm pour un tour de poignet), intercalaires inchangés
   pat = pat.map(function(b){ return b.r > .07 && b.k !== 'disc' && b.k !== 'metal' ? Object.assign({}, b, { r:b.r*1.2 }) : (b.k === 'metal' && b.r > .07 ? Object.assign({}, b, { r:b.r*1.2 }) : b); });
   var g = new T.Group(), R = 1, C = 2*Math.PI*R, seq = [], used = 0, i = 0, rr = rng(pat.length*13+3);
-  while(i < 400){ var b = pat[i%pat.length]; var d = (b.k==='disc'?.035:b.r*2) + .003; if(used + d > C) break; seq.push(b); used += d; i++; }
+  function span(b){ return b.k==='disc' ? .035 : b.k==='facet' ? b.r*1.44 : b.r*2; }
+  while(i < 400){ var b = pat[i%pat.length]; var d = span(b) + .003; if(used + d > C) break; seq.push(b); used += d; i++; }
   var k = C/used, a = 0;
   var cord = new T.Mesh(new T.TorusGeometry(R, .007, 6, 160), new T.MeshPhysicalMaterial({ color:col('#EDE8E0'), roughness:.3, transparent:true, opacity:.55, clearcoat:.6 })); cord.rotation.x = Math.PI/2; g.add(cord);
   seq.forEach(function(b){
-    var d = ((b.k==='disc'?.035:b.r*2) + .003)*k, th = (a + d/2)/R, m;
+    var d = (span(b) + .003)*k, th = (a + d/2)/R, m;
     if(b.k==='disc'){ m = new T.Mesh(new T.CylinderGeometry(b.r,b.r,.03,20), beadMat(b)); m.rotation.set(0, Math.PI/2 - th, Math.PI/2); }
     else if(b.k==='chip'){ m = new T.Mesh(geo('chip'), beadMat(b)); var cs2 = b.r*(1.02 + rr()*.12); m.scale.set(cs2, cs2*(.85 + rr()*.2), cs2); m.rotation.set(rr()*3, rr()*3, rr()*3); }
+    else if(b.k==='facet'){ m = new T.Mesh(geo('facet'), beadMat(b)); m.rotation.set(0, -th, Math.PI/2); }   // trou dans l'axe du fil
     else { m = new T.Mesh(geo('bead'), beadMat(b)); m.rotation.set(rr()*6.3, rr()*6.3, rr()*6.3); }
     if(b.k!=='chip' && b.k!=='disc'){ m.scale.setScalar(b.r*(b.k==='metal' ? 1 : .975 + rr()*.04)); }
     m.position.set(Math.cos(th)*R, 0, Math.sin(th)*R); m.castShadow = true; g.add(m); a += d;
   });
+  return g;
+}
+function makeTassel(color){
+  var g = new T.Group(), mat = new T.MeshStandardMaterial({ color:col(color), roughness:.95 }), r = rng(7);
+  var head = new T.Mesh(new T.SphereGeometry(.07, 16, 12), mat); head.scale.set(1, 1.25, 1); g.add(head);
+  var wrap = new T.Mesh(new T.CylinderGeometry(.062, .062, .05, 16), new T.MeshStandardMaterial({ color:col(color).multiplyScalar(.8), roughness:.9 })); wrap.position.y = -.08; g.add(wrap);
+  for(var i = 0; i < 70; i++){ var a = r()*Math.PI*2, rad = .02 + r()*.045, len = .5 + r()*.1;
+    var th = new T.Mesh(new T.CylinderGeometry(.007, .005, len, 4), mat); th.position.set(Math.cos(a)*rad*(1 + .6*0), -.1 - len/2, Math.sin(a)*rad); th.rotation.set(Math.sin(a)*rad*1.4, 0, -Math.cos(a)*rad*1.4); g.add(th); }
+  return g;
+}
+function makeTrio(t){
+  var g = new T.Group(), mm = metalMat('#C9CCD0');
+  t.pats.forEach(function(pat, i){ var b = makeBracelet(pat); b.position.y = (i - 1)*.26; b.rotation.y = i*.7; g.add(b); });
+  // breloques accrochées au bracelet du bas, devant
+  var hang = new T.Group(); hang.position.set(0, -.36, 1.03); hang.scale.setScalar(1.7); g.add(hang);
+  var ring = new T.Mesh(new T.TorusGeometry(.045, .009, 8, 24), mm); hang.add(ring);
+  if(t.pompon){ var ts = makeTassel(t.pompon); ts.position.set(t.medaille ? .07 : 0, -.06, .03); hang.add(ts); }
+  if(t.medaille){ var md = new T.Mesh(new T.CylinderGeometry(.14, .14, .012, 40), new T.MeshStandardMaterial({ color:col('#D3D6DA'), metalness:1, roughness:.16, envMapIntensity:1.3 })); md.rotation.set(Math.PI/2, 0, 0); md.position.set(-.08, -.19, .05); hang.add(md); }
   return g;
 }
 function makeNecklace(stoneC, metalC){
@@ -2418,6 +2502,7 @@ function initJewels(){
     var short = j.name.replace(/^Bracelet /,'').replace(/^de /,''); short = short.charAt(0).toUpperCase()+short.slice(1);
     return { name:short, photo:jewelImg(j), theme:{ s1:'#F2E9DD', s2:'#D6C1A3' }, build:function(){
       var root = new T.Group(), spin = new T.Group(), tilt = new T.Group(); root.add(spin); spin.add(tilt);
+      if(j.cat==='bracelets' && j.trio){ tilt.add(makeTrio(j.trio)); tilt.rotation.x = .62; return { root:root, spin:spin, auto:.25, hover:.5, tiltX:.3, thumb:{ cy:2.2, cz:5.6, y:0 } }; }
       if(j.cat==='bracelets' && j.pat){ tilt.add(makeBracelet(j.pat)); tilt.rotation.x = .78; return { root:root, spin:spin, auto:.25, hover:.5, tiltX:.3, thumb:{ cy:2.2, cz:5.3, y:0 } }; }
       if(j.cat==='colliers' && j.stone){ var n = makeNecklace(j.stone, j.metal); n.position.y = -.1; tilt.add(n); return { root:root, spin:spin, tiltX:.08, thumb:{ cy:.3, cz:6 } }; }
       if(j.cat==='bagues' && j.stone){ var r = makeRing(j.stone, j.metal); r.position.y = -.1; tilt.add(r); tilt.rotation.x = .25; return { root:root, spin:spin, auto:.3, thumb:{ cy:.6, cz:4.6 } }; }
@@ -2480,7 +2565,7 @@ function choosePot(id){
     potsBox.style.display = 'none'; cfgBox.classList.add('on');
     $('#pIntro').textContent = 'Composez votre bougie, elle prend forme sous vos yeux.';
     tab = A.TAB_ORDER.filter(function(k){ return k==='message' ? !state.message : !state[k]; })[0] || 'cire';
-    if(cfg){ cfg.layout(); cfg.setPot(id); A.TAB_ORDER.forEach(function(k){ if(k!=='message' && state[k]) cfg.apply(k, state[k]); }); if(state.message) cfg.setMessage(state.message); cfg.start(); }
+    if(cfg){ cfg.layout(); cfg.setPot(id); A.TAB_ORDER.forEach(function(k){ if(k!=='message' && state[k]) cfg.apply(k, state[k]); }); if(state.message) cfg.setMessage(state.message); cfg.finish(made()); cfg.start(); }
     renderTabs(); renderPanel(); renderRecap();
     if(dropped.length) $('#pIntro').textContent = 'Avec ce pot, choisissez à nouveau : ' + dropped.join(', ') + '.';
     if(hasGsap && !reduce) gsap.fromTo(cfgBox, { opacity:0, y:16 }, { opacity:1, y:0, duration:.6, ease:'power3.out' });
@@ -2554,9 +2639,10 @@ function priceTag(key, val){
   if(p === null || !A.okPrice('supp:' + key + ':' + val, p)) return el('small', { 'class':'supp tbc', text:A.PAD });
   return el('small', { 'class':'supp', text:p > 0 ? '+ ' + A.euro(p) : 'inclus' });
 }
+function made(){ return A.TAB_ORDER.every(function(k){ return k === 'message' || !!state[k]; }); }
 function pick(key, val){
   state[key] = val;
-  if(cfg) cfg.apply(key, val);
+  if(cfg){ cfg.apply(key, val); cfg.finish(made()); }
   renderRecap(); renderTabs();
   renderPanel();
   setTimeout(nextTab, reduce ? 0 : 700);
@@ -2633,11 +2719,13 @@ function createConfigurator(){
       cur = buildJar(id, { wax:'#F6EFE2', labelText:'Votre parfum', wick:state.meche || 'coton' });
       var pr = JAR[id].prof, y0 = Infinity, y1 = -Infinity; pr.forEach(function(q){ y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); });
       var lid = cur.g.userData.lid;
-      if(lid){ y1 = Math.max(y1, 1.02); } // couvercle bois fermé sur le pot, comme sur la photo du produit
+      if(lid){ y1 = Math.max(y1, 1.02); lid.visible = false; } // cadrage sur le pot fermé ; le couvercle est posé à côté pendant la création
       // les trois pots sont centrés de la même façon : milieu de l'objet au centre de la scène
       cur.g.position.y = -(y0 + y1)/2;
-      spin.add(cur.g); measureJar();
-      cur.wax.scale.y = 1; cur.wax.visible = true;
+      spin.add(cur.g); measureJar(); if(lid) lid.visible = true;
+      // pot vide : il se remplit quand on choisit la cire
+      cur.wax.visible = false; cur.wax.scale.y = .02;
+      if(lid){ lidAside(true); }
       if(hasGsap && !reduce){ root.scale.setScalar(.01); gsap.to(root.scale, { x:1, y:1, z:1, duration:1, ease:'back.out(1.4)' }); }
     },
     apply:function(key, val){
@@ -2645,13 +2733,13 @@ function createConfigurator(){
       if(key==='cire'){
         var c = val==='soja' ? '#F6EFE2' : '#FAF6EE';
         cur.waxMat.color.copy(col(c)); cur.topMat.color.copy(col(c)); cur.topMat.emissive.copy(col(c));
-        if(!cur.wax.visible || cur.wax.scale.y < .999){ cur.wax.visible = true; if(hasGsap && !reduce && !LOW){ gsap.killTweensOf(cur.wax.scale); cur.wax.scale.y = Math.max(.05, cur.wax.scale.y); gsap.to(cur.wax.scale, { y:1, duration:1.2, ease:'power2.out', overwrite:true }); } else cur.wax.scale.y = 1; }
+        if(!cur.wax.visible || cur.wax.scale.y < .999){ cur.wax.visible = true; if(hasGsap && !reduce){ pour(); } else cur.wax.scale.y = 1; }
       }
       if(key==='meche'){ setWick(cur.wicks, J, val); if(hasGsap && !reduce) cur.wicks.children.forEach(function(w){ w.scale.y = .01; gsap.to(w.scale, { y:1, duration:.8, ease:'back.out(2)' }); }); }
       if(key==='meche'){
         // la bougie s'allume dès qu'une mèche est choisie
         if(cur.flames) cur.g.remove(cur.flames);
-        cur.flames = new T.Group(); cur.g.add(cur.flames); cur.flames.visible = !cur.g.userData.lid; // pot fermé par son couvercle : bougie éteinte
+        cur.flames = new T.Group(); cur.g.add(cur.flames); cur.flames.visible = !cur.lidClosed; // allumée pendant la création, éteinte quand le couvercle est fermé
         J.wicks.forEach(function(w){ var f = makeFlame(J.wicks.length > 1 ? .8 : 1, J.wicks.length > 1 ? .5 : .9); f.position.set(w[0], J.waxT + .17, w[1]); cur.flames.add(f);
           if(hasGsap && !reduce){ f.scale.setScalar(.001); gsap.to(f.scale, { x:1, y:1, z:1, duration:.9, delay:.5, ease:'power2.out' }); } });
         if(cur.topMat) cur.topMat.emissiveIntensity = Math.max(cur.topMat.emissiveIntensity || 0, .22);
@@ -2674,14 +2762,49 @@ function createConfigurator(){
       }
       extras.tag.userData.tag.draw(msg);
     },
+    finish:function(done){ if(!cur || !cur.g.userData.lid) return; if(done) lidClose(); else lidAside(false); },
     start:function(){ wantedC = true; if(running) return; running = true; layout(); prevT = performance.now(); requestAnimationFrame(frame); },
     stop:function(){ wantedC = false; running = false; }
   };
+  // couvercle bois : posé debout contre le pot pendant la création, puis il se referme
+  var LID_ON = { p:[0,.92,0], r:[0,0,0] }, LID_OFF = { p:[1.02,-.06,-.42], r:[.12,-.39,Math.PI/2 - .14] };
+  function setLid(o){ var l = cur.g.userData.lid; l.position.set(o.p[0],o.p[1],o.p[2]); l.rotation.set(o.r[0],o.r[1],o.r[2]); }
+  function lidAside(now){
+    var l = cur && cur.g.userData.lid; if(!l) return; cur.lidClosed = false; if(cur.flames) cur.flames.visible = true;
+    if(now || !hasGsap || reduce){ setLid(LID_OFF); return; }
+    gsap.to(l.position, { x:LID_OFF.p[0], y:LID_OFF.p[1], z:LID_OFF.p[2], duration:.9, ease:'power2.inOut' }); gsap.to(l.rotation, { x:LID_OFF.r[0], y:LID_OFF.r[1], z:LID_OFF.r[2], duration:.9, ease:'power2.inOut' });
+  }
+  function lidClose(){
+    var l = cur && cur.g.userData.lid; if(!l || cur.lidClosed) return; cur.lidClosed = true; var fl = cur.flames;
+    if(!hasGsap || reduce){ setLid(LID_ON); if(fl) fl.visible = false; return; }
+    var tl = gsap.timeline({ delay:.5 });
+    tl.to(l.position, { y:1.7, x:.5, duration:.7, ease:'power2.out' }).to(l.rotation, { x:0, y:0, z:0, duration:.7, ease:'power2.inOut' }, 0)
+      .to(l.position, { x:0, z:0, duration:.5, ease:'power1.inOut' }).to(l.position, { y:.92, duration:.6, ease:'power3.in', onComplete:function(){ if(fl && cur.lidClosed) fl.visible = false; sparkle(); } });
+  }
+  // remplissage : une main verse la cire fondue depuis une verseuse, la cire monte dans le pot
+  var pourer = null;
+  function pour(){
+    var c = cur, J = c.J, h = J.waxT - J.waxB, P = makePourer(), top = 0; J.prof.forEach(function(q){ top = Math.max(top, q[1]); });
+    if(pourer && pourer.parent) pourer.parent.remove(pourer); pourer = P; c.g.add(P);
+    var sm = new T.MeshPhysicalMaterial({ color:col('#F6EFE2'), roughness:.25, clearcoat:.6, transparent:true, opacity:.92 });
+    var sg = new T.CylinderGeometry(.022, .03, 1, 14, 1, true); sg.translate(0, -.5, 0); var stream = new T.Mesh(sg, sm); stream.visible = false; c.g.add(stream);
+    var spoutL = new T.Vector3(-.27, .33, 0), o = { k:0 };
+    P.scale.setScalar(1.15); P.position.set(1.7, top + .9, .3); P.rotation.set(0, 0, 0);
+    gsap.killTweensOf(c.wax.scale); c.wax.scale.y = .02;
+    function place(){ P.updateMatrix(); var sp = spoutL.clone().applyMatrix4(P.matrix), wy = J.waxB + h*c.wax.scale.y; stream.position.copy(sp); stream.scale.y = Math.max(.001, sp.y - wy); }
+    var tl = gsap.timeline({ onUpdate:place, onComplete:function(){ c.g.remove(P); c.g.remove(stream); if(pourer === P) pourer = null; } });
+    tl.to(P.position, { x:.56, y:top + .1, z:.05, duration:.8, ease:'power2.out' })
+      .to(P.rotation, { z:1.05, duration:.45, ease:'power2.in', onComplete:function(){ stream.visible = true; } })
+      .to(c.wax.scale, { y:1, duration:2.2, ease:'power1.inOut' })
+      .to(P.rotation, { z:0, duration:.4, ease:'power2.out', onStart:function(){ stream.visible = false; } })
+      .to(P.position, { x:1.8, y:top + .9, z:.3, duration:.7, ease:'power2.in' });
+  }
   function rope(J){
-    var turns = 3, pts = [], y0 = J.band[0], y1 = J.band[1], r = J.bandR + .022;
-    for(var i=0;i<=120;i++){ var t=i/120, a=Math.PI/2 + t*turns*Math.PI*2; pts.push(new T.Vector3(Math.cos(a)*r, y0 + t*(y1-y0), Math.sin(a)*r)); }
+    // spires jointives : pas = diamètre de la ficelle, chaque spire posée contre la paroi
+    var tr = .02, pitch = tr*2.05, turns = Math.max(2, Math.round((J.band[1] - J.band[0])/pitch)), pts = [], y0 = J.band[0] + tr, y1 = y0 + (turns - 1)*pitch, N = turns*80;
+    for(var i=0;i<=N;i++){ var t=i/N, a=Math.PI/2 + t*turns*Math.PI*2, yy = y0 + t*(y1-y0), r = outerR(J, yy) + tr + .002; pts.push(new T.Vector3(Math.cos(a)*r, yy, Math.sin(a)*r)); }
     var end = pts[pts.length-1]; pts.push(new T.Vector3(end.x+.02, end.y-.08, end.z+.06)); pts.push(new T.Vector3(end.x+.05, end.y-.26, end.z+.1));
-    var geo2 = new T.TubeGeometry(new T.CatmullRomCurve3(pts), 400, .022, 8, false);
+    var geo2 = new T.TubeGeometry(new T.CatmullRomCurve3(pts), N + 40, tr, 8, false);
     var m = new T.Mesh(geo2, new T.MeshStandardMaterial({ map:jute(), roughness:1 })); m.castShadow = true;
     var g = new T.Group(); g.add(m);
     var knot = new T.Mesh(geo('sphereLo'), new T.MeshStandardMaterial({ map:jute(), roughness:1 })); knot.scale.setScalar(.045); knot.position.copy(end); g.add(knot);
@@ -2691,8 +2814,8 @@ function createConfigurator(){
   }
   function ribbon(J){
     var g = new T.Group(), mat = new T.MeshPhysicalMaterial({ color:col('#D9B1A3'), roughness:.35, clearcoat:.4, side:T.DoubleSide });
-    var y = (J.band[0]+J.band[1])/2, band = new T.Mesh(new T.CylinderGeometry(J.bandR+.012, J.bandR+.012, .09, 72, 1, true), mat); band.position.y = y; g.add(band);
-    var bow = new T.Group(); bow.position.set(0, y, J.bandR+.05);
+    var y = (J.band[0]+J.band[1])/2, rb = outerR(J, y) + .006, band = new T.Mesh(new T.CylinderGeometry(rb, rb, .09, 72, 1, true), mat); band.position.y = y; g.add(band);
+    var bow = new T.Group(); bow.position.set(0, y, rb+.04);
     [-1,1].forEach(function(s){ var loop = new T.Mesh(new T.TorusGeometry(.08,.022,10,32), mat); loop.scale.set(1.5,1,.5); loop.position.x = s*.11; loop.rotation.z = s*.25; bow.add(loop);
       var tail = new T.Mesh(new T.PlaneGeometry(.06,.22), mat); tail.position.set(s*.05, -.13, 0); tail.rotation.z = s*.3; bow.add(tail); });
     var knot = new T.Mesh(geo('sphereLo'), mat); knot.scale.set(.04,.035,.025); bow.add(knot); g.add(bow);
