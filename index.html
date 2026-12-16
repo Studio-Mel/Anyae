@@ -77,6 +77,11 @@ html,body{overflow-x:clip}
 .stagebox:not(.photo-mode) .stage-photo{opacity:0;pointer-events:none}
 .stagebox.photo-mode .hint,.stagebox.photo-mode .recenter,.stagebox.photo-mode .note3d{display:none}
 .view3d{position:absolute;left:14px;top:14px;z-index:4;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.55);background:rgba(20,14,10,.55);color:#fff;font:inherit;font-size:13px;letter-spacing:.04em;cursor:pointer}
+.pcap{position:absolute;left:14px;top:62px;z-index:3;margin:0;font-size:11px;color:#3B2A1E;background:rgba(250,244,234,.82);padding:5px 10px;border-radius:12px;pointer-events:none}
+.stagebox:not(.photo-mode) .pcap{display:none}
+#cStage:not(.photo-mode) .note3d{top:62px}
+#cStage.photo-mode canvas{visibility:hidden}
+#cStage .stage-photo{z-index:2}
 .view3d .v-off{display:none}.stagebox:not(.photo-mode) .view3d .v-on{display:none}.stagebox:not(.photo-mode) .view3d .v-off{display:inline}
 .note3d{display:block;position:absolute;left:16px;right:auto;top:16px;max-width:52%;z-index:3;margin:0;text-align:left;line-height:1.35;font-size:11px;color:#3B2A1E;background:rgba(250,244,234,.82);padding:5px 10px;border-radius:12px;pointer-events:none}
 .stagebox .nav-arrows{z-index:4}
@@ -814,8 +819,11 @@ body.is-home footer{position:relative;z-index:5}
       <p>Cire végétale, parfums de Grasse et décors naturels. Faites tourner chaque bougie en 3D ; les photos des créations sont dans la collection, plus bas.</p>
     </div>
     <div class="show">
-      <div class="stagebox" id="cStage">
+      <div class="stagebox photo-mode" id="cStage">
         <div class="grain" aria-hidden="true"></div>
+        <img class="stage-photo" id="cPhoto" alt="" decoding="async">
+        <p class="pcap" aria-hidden="true">Image d’illustration · chaque bougie est unique</p>
+        <button class="view3d" id="cView" type="button"><span class="v-on">Voir en 3D</span><span class="v-off">Voir la photo</span></button>
         <p class="note3d" aria-hidden="true">Aperçu 3D indicatif · la photo fait foi, chaque création est unique</p>
         <canvas id="cCanvas" role="img" tabindex="0" aria-label="Bougie en 3D. Glissez, ou utilisez les flèches gauche et droite du clavier, pour la faire tourner"></canvas>
         <button class="recenter" id="cReset" type="button" aria-label="Remettre la bougie de face"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg><span>Recentrer</span></button>
@@ -2289,8 +2297,19 @@ function candleImg(c){ return c.imgData || (c.img && A.IMG[c.img]) || null; }
 function priceOf(p){ return typeof p==='number' && p>0 ? A.euro(p) : (typeof p==='string' && p ? p : null); }
 function dispoBadge(d){ return el('span', { 'class':'dispo'+(d===false?' off':''), text: d===false ? 'Momentanément indisponible' : 'Disponible' }); }
 var candleShow = null;
+// vitrine des bougies : photo réaliste (image d'illustration générée) d'abord, la 3D en un clic
+function candlePhoto(c){
+  var st = $('#cStage'), ph = $('#cPhoto'), bt = $('#cView'); if(!st || !ph) return;
+  if(!bt._on){ bt._on = true; bt.addEventListener('click', function(){ st.dataset.mode = st.classList.contains('photo-mode') ? '3d' : 'photo'; candlePhoto(A.CANDLES[st._i || 0]); }); }
+  var src = (window.ANYAE_IMG || {})['cp-' + c.id];
+  var can3d = typeof has3D === 'undefined' || has3D; if(!can3d) st.dataset.mode = 'photo';
+  bt.hidden = !src || !can3d;
+  if(src){ if(ph.getAttribute('src') !== src) ph.src = src; ph.alt = c.name + ' : image d’illustration de la bougie allumée'; st.classList.toggle('photo-mode', st.dataset.mode !== '3d'); }
+  else { st.classList.remove('photo-mode'); ph.removeAttribute('src'); ph.alt = ''; }
+}
 function candleInfo(i, animate){
   var c = A.CANDLES[i], box = $('#cInfo'); if(!c) return;
+  var stg = $('#cStage'); if(stg) stg._i = i; candlePhoto(c);
   A.swap(box, function(){
     box.textContent = '';
     box.appendChild(el('div', { 'class':'rule' }));

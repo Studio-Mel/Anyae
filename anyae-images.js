@@ -56,5 +56,12 @@ window.ANYAE_IMG = {
 "jasmin": "img/jasmin.webp",
 "b-trio-rose": "img/b-trio-rose.webp",
 "b-trio-saumon": "img/b-trio-saumon.webp",
-"b-trio-rouge": "img/b-trio-rouge.webp"
+"b-trio-rouge": "img/b-trio-rouge.webp",
+"cp-linge-propre": "img/cp-linge-propre.webp",
+"cp-bois-de-oud": "img/cp-bois-de-oud.webp",
+"cp-cerise-noire": "img/cp-cerise-noire.webp",
+"cp-ylang-ylang": "img/cp-ylang-ylang.webp",
+"cp-cafe": "img/cp-cafe.webp",
+"cp-clafoutis-prunes": "img/cp-clafoutis-prunes.webp",
+"cp-jasmin": "img/cp-jasmin.webp"
 };
