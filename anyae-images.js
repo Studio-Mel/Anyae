@@ -77,5 +77,10 @@ window.ANYAE_IMG = {
 "top-litchi-epice": "img/top-litchi-epice.webp",
 "top-fleur-de-coton": "img/top-fleur-de-coton.webp",
 "top-cedre-du-liban": "img/top-cedre-du-liban.webp",
-"top-the-vert": "img/top-the-vert.webp"
+"top-the-vert": "img/top-the-vert.webp",
+"cp-litchi-epice": "img/cp-litchi-epice.webp",
+"cp-fleur-de-coton": "img/cp-fleur-de-coton.webp",
+"cp-cedre-du-liban": "img/cp-cedre-du-liban.webp",
+"cp-the-vert": "img/cp-the-vert.webp",
+"cp-lampions": "img/cp-lampions.webp"
 };
