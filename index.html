@@ -723,6 +723,7 @@ body.is-home footer{position:relative;z-index:5}
 </style>
 <link rel="stylesheet" href="anyae-premium.css">
 <link rel="stylesheet" href="anyae-nouveau.css">
+<link rel="stylesheet" href="anyae-theme-auto.css">
 </head>
 <body>
 <script>try{sessionStorage.setItem('anyae-intro','1')}catch(e){}</script>
@@ -837,7 +838,7 @@ body.is-home footer{position:relative;z-index:5}
   <div class="wrap">
     <div class="page-head">
       <h1 id="h-perso">Personnaliser ma bougie</h1>
-      <p id="pIntro">Commencez par choisir votre pot.</p>
+      <p id="pIntro">Choisissez votre pot et composez votre bougie. L’aperçu 3D est une simulation : les matières, décorations et disponibilités seront confirmées par la créatrice.</p>
     </div>
     <div class="pots" id="pPots"></div>
     <div class="cfg" id="pCfg">
@@ -1107,15 +1108,15 @@ var CONFIG = {
   mentions: '',                      // mentions légales (texte), à renseigner avec les informations validées de la créatrice
   // MAQUETTE : un prix n'est affiché aux clientes qu'une fois validé dans la gestion (clé → valeur validée).
   // Tant qu'il n'y est pas, le site affiche « Prix à définir ». Aucun prix n'est validé pour l'instant.
-  prixValides: {}
+  prixValides: {'bougie:linge-propre':19.9,'bougie:bois-de-oud':19.9,'bougie:cerise-noire':17,'bougie:ylang-ylang':17,'bougie:cafe':17,'bougie:clafoutis-prunes':19.9,'bougie:jasmin':19.9,'bougie:litchi-epice':19.9,'bougie:fleur-de-coton':19.9,'bougie:cedre-du-liban':19.9,'bougie:the-vert':19.9,'bougie:lampions':4.9,'bijou:trio-rose':11.9,'bijou:trio-saumon':12.9,'bijou:trio-rouge':12.9,'bijou:trio-vert':11.9,'envoi':4.49}
 };
 
-var IMG = { linge:(window.ANYAE_IMG||{})['linge'], oud:(window.ANYAE_IMG||{})['oud'], cerise:(window.ANYAE_IMG||{})['cerise'], ylang:(window.ANYAE_IMG||{})['ylang'], cafe:(window.ANYAE_IMG||{})['cafe'], clafoutis:(window.ANYAE_IMG||{})['clafoutis'], jasmin:(window.ANYAE_IMG||{})['jasmin'] };
+var IMG = { linge:(window.ANYAE_IMG||{})['linge'], oud:(window.ANYAE_IMG||{})['oud'], cerise:(window.ANYAE_IMG||{})['cerise'], ylang:(window.ANYAE_IMG||{})['ylang'], cafe:(window.ANYAE_IMG||{})['cafe'], clafoutis:(window.ANYAE_IMG||{})['clafoutis'], jasmin:(window.ANYAE_IMG||{})['jasmin'], litchi:(window.ANYAE_IMG||{})['litchi'], 'fleur-coton':(window.ANYAE_IMG||{})['fleur-coton'], 'cedre-liban':(window.ANYAE_IMG||{})['cedre-liban'], 'the-vert':(window.ANYAE_IMG||{})['the-vert'], lampions:(window.ANYAE_IMG||{})['lampions'] };
 var BIMG = {
   'estime':(window.ANYAE_IMG||{})['b-estime'],'paix-positivite':(window.ANYAE_IMG||{})['b-paix-positivite'],'concentration':(window.ANYAE_IMG||{})['b-concentration'],'confiance':(window.ANYAE_IMG||{})['b-confiance'],
   'antistress-stab':(window.ANYAE_IMG||{})['b-antistress-stab'],'protection-paix':(window.ANYAE_IMG||{})['b-protection-paix'],'calme-courage':(window.ANYAE_IMG||{})['b-calme-courage'],'vitalite':(window.ANYAE_IMG||{})['b-vitalite'],
   'joie-paix':(window.ANYAE_IMG||{})['b-joie-paix'],'equilibre':(window.ANYAE_IMG||{})['b-equilibre'],'antistress':(window.ANYAE_IMG||{})['b-antistress'],'protection':(window.ANYAE_IMG||{})['b-protection'],
-  'trio-rose':(window.ANYAE_IMG||{})['b-trio-rose'],'trio-saumon':(window.ANYAE_IMG||{})['b-trio-saumon'],'trio-rouge':(window.ANYAE_IMG||{})['b-trio-rouge']
+  'trio-rose':(window.ANYAE_IMG||{})['b-trio-rose'],'trio-saumon':(window.ANYAE_IMG||{})['b-trio-saumon'],'trio-rouge':(window.ANYAE_IMG||{})['b-trio-rouge'],'trio-vert':(window.ANYAE_IMG||{})['b-trio-vert']
 };
 
 /* ---------- Bougies (infos issues des publications de la créatrice) ---------- */
@@ -1132,13 +1133,13 @@ var CANDLES = [
     price:19.9, theme:{ s1:'#EAE0D2', s2:'#B9A28B', plinth:'#B49C84' } },
   { id:'cerise-noire', name:'Cerise noire', img:'cerise', wax:'#F2EBDF', wick:'coton', floaters:'petals', tags:['Fruité gourmand'],
     specs:{ parfum:'Parfum de Grasse' },
-    price:19.9, theme:{ s1:'#F5E8E3', s2:'#DFC1B6', plinth:'#D9BFB1' } },
+    price:17, theme:{ s1:'#F5E8E3', s2:'#DFC1B6', plinth:'#D9BFB1' } },
   { id:'ylang-ylang', name:'Ylang ylang', img:'ylang', wax:'#F1EDE6', wick:'coton', floaters:'lilac', tags:['Floral'],
     specs:{ parfum:'Parfum de Grasse' },
-    price:19.9, theme:{ s1:'#F1ECF2', s2:'#D5CAD8', plinth:'#D3C6CF' } },
+    price:17, theme:{ s1:'#F1ECF2', s2:'#D5CAD8', plinth:'#D3C6CF' } },
   { id:'cafe', name:'Café', img:'cafe', wax:'#EFE7DB', wick:'coton', floaters:'beans', tags:['Gourmand'],
     specs:{ parfum:'Parfum de Grasse' },
-    price:19.9, theme:{ s1:'#F2E5D5', s2:'#C6A586', plinth:'#C09F80' } },
+    price:17, theme:{ s1:'#F2E5D5', s2:'#C6A586', plinth:'#C09F80' } },
   { id:'clafoutis-prunes', name:'Clafoutis aux prunes', img:'clafoutis', wax:'#F3EFE8', wick:'bois', nouveau:true, tags:['Nouveauté','Fruité gourmand'],
     desc:'Décorée avec des fleurs séchées naturelles, avec une pierre polie en améthyste cachée dans la cire, pour l’intuition et la paix.',
     notes:{ tete:'Amande et accords fruités', coeur:'Quetsches', fond:'Vanille et cannelle' },
@@ -1148,7 +1149,26 @@ var CANDLES = [
     desc:'Décorée avec des fleurs séchées naturelles, avec une pierre polie en aventurine cachée dans la cire, pour la chance et la confiance.',
     notes:{ tete:'Ylang-ylang et lilas', coeur:'Jasmin et rose', fond:'Vanille et fleur d’oranger' },
     specs:{ cire:'Cire de soja', meche:'Bois qui crépite', poids:'180 g', combustion:'Environ 40 heures', parfum:'Fragrance de Grasse, concentrée à 10 %', deco:'Fleurs séchées naturelles', pierre:'Aventurine' },
-    price:19.9, theme:{ s1:'#F2EFE2', s2:'#CFC7A0', plinth:'#CBC29E' } }
+    price:19.9, theme:{ s1:'#F2EFE2', s2:'#CFC7A0', plinth:'#CBC29E' } },
+  { id:'litchi-epice', name:'Litchi épicé', img:'litchi', wax:'#F2EDE4', wick:'coton', floaters:'lilac',
+    desc:'Bougie de 180 g décorée de fleurs séchées naturelles. Pierre polie en unakite à découvrir dans la cire.',
+    notes:{tete:'Accords épicés, jasmin et rose',coeur:'Litchi et patchouli',fond:'Vanille et fève tonka'},
+    specs:{cire:'Cire de soja',meche:'Coton',poids:'180 g',combustion:'Environ 40 heures',parfum:'Fragrance de Grasse, 10 %',deco:'Fleurs séchées',pierre:'Unakite'},price:19.9 },
+  { id:'fleur-de-coton', name:'Fleur de coton', img:'fleur-coton', wax:'#F2EDE4', wick:'coton', floaters:'petals',
+    desc:'Bougie de 180 g décorée de fleurs séchées naturelles. Pierre polie en chrysocolle.',
+    notes:{tete:'Rose et ylang-ylang',coeur:'Fleur de coton et jasmin',fond:'Musc et fève tonka'},
+    specs:{cire:'Cire de soja',meche:'Coton',poids:'180 g',combustion:'Environ 40 heures',parfum:'Fragrance de Grasse, 10 %',deco:'Fleurs séchées',pierre:'Chrysocolle'},price:19.9 },
+  { id:'cedre-du-liban', name:'Cèdre du Liban', img:'cedre-liban', wax:'#F2EDE4', wick:'coton', floaters:'shells',
+    desc:'Bougie de 180 g décorée de coquillages. Pierre polie en obsidienne flocon de neige.',
+    notes:{tete:'Pin, cyprès et armoise',coeur:'Cèdre, patchouli et santal',fond:'Musc, mousse et vanille'},
+    specs:{cire:'Cire de soja',meche:'Coton',poids:'180 g',combustion:'Environ 40 heures',parfum:'Fragrance de Grasse, 10 %',deco:'Coquillages',pierre:'Obsidienne flocon de neige'},price:19.9 },
+  { id:'the-vert', name:'Thé vert', img:'the-vert', wax:'#F2EDE4', wick:'bois', floaters:'petals',
+    desc:'Bougie de 180 g décorée de feuilles séchées naturelles. Pierre polie en héliotrope.',
+    notes:{tete:'Menthe et bergamote',coeur:'Thé vert',fond:'Musc et cèdre'},
+    specs:{cire:'Cire de soja',meche:'Bois qui crépite',poids:'180 g',combustion:'Environ 40 heures',parfum:'Fragrance de Grasse, 10 %',deco:'Feuilles séchées',pierre:'Héliotrope'},price:19.9 },
+  { id:'lampions', name:'Lampions en verre', img:'lampions', wax:'#F2EDE4', wick:'coton', floaters:'none',
+    desc:'Petit lampion en verre, à la cire de soja et mèche coton. Parfumé : 4,90 € ; non parfumé : 2,90 €. Prix affiché sur la fiche : version parfumée.',
+    specs:{cire:'Cire de soja',meche:'Coton',combustion:'Plus de 10 heures',parfum:'Parfumé ou non parfumé'},price:4.9 }
 ];
 var SPEC_LABELS = [
   ['cire','Cire','M12 3c2 3 5 5 5 9a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-8z'],
@@ -1173,18 +1193,6 @@ function TR(base, accent, all){
   return seq;
 }
 var BIJOUX = [
-  { cat:'bracelets', id:'estime', name:'Bracelet Estime de soi', photo:'estime', pat:[P('#47B3CB',.115,'gem',{p:['#8ED8E6','#2E8FA8'],s:'#E8F6F8',sn:30}),P(SIL,.035,'metal'),P(HEM,.105,'metal'),P('#EFEEEA',.1,'gem',{v:'#7E7E7E',vn:14}),P(SIL,.035,'metal')] },
-  { cat:'bracelets', id:'paix-positivite', name:'Bracelet Paix & positivité', photo:'paix-positivite', pat:[P('#F2D27F',.11,'gem',{p:['#FAE6B0','#E6BE66']}),P(GOLD,.045,'metal'),P('#EEEBE4',.105,'gem',{p:['#F8F6F1','#DCD8CE']}),P('#1E1C1B',.1,'gem',{s:'#4A4642',sn:120,mat:1})] },
-  { cat:'bracelets', id:'concentration', name:'Bracelet Concentration & communication', photo:'concentration', pat:[P('#6E85C9',.11,'gem',{p:['#E2826F','#EFA38E','#F1E6DC'],n:14}),P(HEM,.05,'disc'),P('#E08A7C',.11,'gem',{p:['#5F7AC4','#F3D2C2','#C9604F'],n:16}),P(HEM,.05,'disc'),P('#A5A8C8',.105,'gem',{p:['#C3C5DC','#8E92B8'],n:20}),P(HEM,.05,'disc'),P('#5F78C2',.11,'gem',{p:['#E9956F','#F2EEE8'],n:10}),P(HEM,.05,'disc')] },
-  { cat:'bracelets', id:'confiance', name:'Bracelet Confiance & sérénité', photo:'confiance', pat:[P('#2C9FC6',.1,'chip',{p:['#6FC9E3','#1E7FA6']}),P('#F1EFEA',.095,'chip',{p:['#FFFFFF','#DCD9D2']}),P('#33A6CB',.1,'chip',{p:['#7FD0E6','#227FA0']}),P('#EDEBE5',.09,'chip',{p:['#FAFAF7','#D8D4CC']}),P('#2FA1C7',.095,'chip',{p:['#79CCE4']}),P('#F2F0EB',.095,'chip',{p:['#FFFFFF','#E0DDD6']}),P('#2A2A2A',.05,'gem',{p:['#444444']})] },
-  { cat:'bracelets', id:'antistress-stab', name:'Bracelet Anti-stress & stabilisant', photo:'antistress-stab', pat:[P('#F1F0EC',.11,'gem',{p:['#FFFFFF','#E3E1DA']}),P(SIL,.035,'metal'),P('#B9D6C0',.105,'gem',{p:['#D2E6D6','#97BFA2']}),P('#3E4751',.1,'gem',{p:['#5B6672','#2A3037'],s:'#9BB0BF',sn:40}),P(SIL,.035,'metal'),P('#CFE0D4',.1,'gem',{p:['#E6F0E9','#B3CDBA']})] },
-  { cat:'bracelets', id:'protection-paix', name:'Bracelet Protection & paix', photo:'protection-paix', pat:[P('#1F5040',.12,'gem',{p:['#2E6B57','#163A30','#2A4FA8'],n:60}),P(HEM,.045,'metal'),P('#264A9E',.12,'gem',{p:['#3A63B8','#1B3577'],s:'#D9C27A',sn:25}),P(HEM,.045,'metal'),P('#7FAE8E',.12,'gem',{p:['#9BC5A6','#6A9A79']})] },
-  { cat:'bracelets', id:'calme-courage', name:'Bracelet Calme & courage', photo:'calme-courage', pat:[P('#5CC4B2',.11,'gem',{p:['#93DECF','#3FA595']}),P(SIL,.035,'metal'),P('#5E4290',.11,'gem',{p:['#8E73BE','#3D2A66']}),P('#F0EFEA',.1,'gem',{v:'#8A8A8A',vn:14})] },
-  { cat:'bracelets', id:'vitalite', name:'Bracelet Vitalité', photo:'vitalite', pat:[P('#B3B637',.12,'marble','a'),P(GOLD,.05,'disc'),P('#BEC250',.12,'marble','b-menthe'),P(GOLD,.05,'disc'),P('#A3AA35',.12,'marble','c-olive'),P(GOLD,.05,'disc'),P('#BBBD45',.12,'marble','d'),P(GOLD,.05,'disc'),P('#B2BE92',.12,'marble','e-menthe'),P(GOLD,.05,'disc')] },
-  { cat:'bracelets', id:'joie-paix', name:'Bracelet Joie & paix', photo:'joie-paix', pat:[P('#97BF35',.115,'gem',{p:['#B9D96A','#7AA22A']}),P(SIL,.04,'metal'),P('#E4EAE8',.1,'gem',{p:['#F7FAF9','#CED8D5']}),P(SIL,.04,'metal')] },
-  { cat:'bracelets', id:'equilibre', name:'Bracelet Équilibre émotionnel', photo:'equilibre', pat:[P('#8A8B89',.12,'gem',{p:['#B8B9B6','#5E5F5E'],v:'#1E1E1E',vn:48,n:26}),P(SIL,.05,'disc')] },
-  { cat:'bracelets', id:'antistress', name:'Bracelet Anti-stress', photo:'antistress', pat:[P(HEM,.105,'metal'),P('#7B4A1D',.095,'gem',{p:['#A8702E','#5A3313','#C4893A','#8E5B24'],n:34,v:'#D9A450',vn:8}),P('#F0EDE8',.11,'gem',{p:['#FFFFFF','#DEDAD2']}),P(SIL,.035,'metal')] },
-  { cat:'bracelets', id:'protection', name:'Bracelet de protection', photo:'protection', pat:[P('#7B4A1D',.11,'gem',{p:['#A8702E','#5A3313','#C4893A','#8E5B24'],n:34,v:'#D9A450',vn:8}),P(SIL,.035,'metal'),P('#3D4754',.11,'gem',{p:['#566373','#2A313A'],s:'#9DB2C6',sn:50}),P('#323A44',.105,'gem',{p:['#465261'],s:'#8BA0B5',sn:50}),P(SIL,.035,'metal')] },
   { cat:'bracelets', id:'trio-rose', name:'Trio de bracelets rose', photo:'trio-rose', nouveau:true, price:11.9,
     desc:'Trio de bracelets avec perles en polymère, perles en verre et perles en hématite, décoré d’un pompon. Couleur rose.',
     trio:{ pompon:'#E06A93', medaille:false, pats:[
@@ -1202,21 +1210,26 @@ var BIJOUX = [
     trio:{ pompon:'#D42A2A', medaille:true, pats:[
       TR('#8A2A24', ['#8A2A24']),
       TR('#8A2A24', [HEM,'facet:#D3242C',HEM,'facet:#D3242C',HEM,'facet:#D3242C',HEM]),
-      TR('#8A2A24', ['facet:#D3242C',HEM,'facet:#D3242C',HEM,'metal:#D7D7D7',HEM,'facet:#D3242C',HEM,'facet:#D3242C',HEM], 1) ] } }
+      TR('#8A2A24', ['facet:#D3242C',HEM,'facet:#D3242C',HEM,'metal:#D7D7D7',HEM,'facet:#D3242C',HEM,'facet:#D3242C',HEM], 1) ] } },
+  { cat:'bracelets', id:'trio-vert', name:'Trio de bracelets vert', photo:'trio-vert', nouveau:true, price:11.9,
+    desc:'Trio de bracelets avec perles en polymère, perles en verre et perles en hématite, décoré d’une médaille. Couleur vert.',
+    trio:{pompon:null,medaille:true,pats:[
+      TR('#B4DF8C',[HEM,'facet:#A4C9A6',HEM]),
+      TR('#B4DF8C',[HEM,'facet:#A4C9A6',HEM]),
+      TR('#B4DF8C',[HEM,'facet:#A4C9A6',HEM])
+    ]} }
 ];
 var CATS = [ ['colliers','Colliers'], ['bracelets','Bracelets'], ['bagues','Bagues'], ['boucles','Boucles d’oreilles'], ['autres','Autres créations'] ];
 
 /* ---------- Configurateur ---------- */
 var SCENTS = [
-  ['Bois de oud','Richesse orientale'],['Café','Gourmand'],['Cèdre du Liban','Bois majestueux'],['Cerise noire','Noirceur enivrante'],
-  ['Citrouille vanillée','Épices sucrées'],['Clafoutis aux prunes','Festin pâtissier'],['Éclipse de lune','Lueur nocturne'],
-  ['Fleur de coton','Légèreté aérienne'],['Fraise et menthe','Alliance givrée'],['Guimauve','Douceur réconfortante'],
-  ['Jasmin','Étreinte enivrante'],['Linge propre','Fraîcheur et propreté'],['Litchi épicé','Passion orientale'],
-  ['Marrons glacés','Trésors gourmands'],['Menthe & chocolat','Fraîcheur de cacao'],['Mûre myrtille','Saveur sauvage'],
-  ['Patchouli poivré','Épices envoûtantes'],['Rhubarbe fraise','Fraîcheur acidulée'],['Rocher praliné','Gourmandise irrésistible'],
-  ['Thé vert','Fraîcheur vivifiante'],['Vanille épicée','Épices exquises'],['Ylang ylang','Floral']
+  ['Ylang ylang','Floral'],['Café','Gourmand'],['Cerise noire','Fruité gourmand'],
+  ['Linge propre','Frais'],['Bois de oud','Boisé'],['Litchi épicé','Fruité épicé'],
+  ['Fleur de coton','Floral doux'],['Cèdre du Liban','Boisé'],
+  ['Thé vert','Frais végétal'],['Clafoutis aux prunes','Gourmand'],['Jasmin','Floral']
 ];
 // poids et dimensions : affichés seulement quand ils sont renseignés (rien n'est inventé)
+// Les trois contenants ont une photographie dans img/. Disponibilité à confirmer avec la créatrice.
 var POTS = [
   { id:'bocal', name:'Bocal à fermeture', sub:'Le grand classique', poids:'150 g', dimensions:'', price:19.9 },
   { id:'bois',  name:'Pot couvercle bois', sub:'Couvercle en bois', poids:'', dimensions:'', price:13 },
@@ -1229,10 +1242,10 @@ var BIJOU_TYPES = [];
 var OPTIONS = {
   cire:   { label:'Cire', title:'La cire', help:'Une cire végétale, coulée à la main.', items:[['soja','Cire de soja'],['soja-coco','Cire de soja et coco']] },
   meche:  { label:'Mèche', title:'La mèche', help:'Douce flamme ou petit crépitement de feu de bois.', items:[['coton','Coton sans plomb'],['bois','Bois qui crépite']] },
-  parfum: { label:'Parfum', title:'Le parfum', help:'Des fragrances de Grasse.', items:SCENTS.map(function(s){ return [s[0],s[0],s[1]]; }) },
-  decoIn: { label:'Déco intérieure', title:'Décoration intérieure', help:'Ce qui se pose sur la cire.', items:[['aucune','Aucune'],['fleurs','Fleurs séchées'],['coquillages','Coquillages'],['pierre','Pierre polie','Glissée dans la cire']] },
-  decoOut:{ label:'Déco extérieure', title:'Décoration extérieure', help:'Une touche autour du pot.', items:[['aucune','Aucune'],['corde','Corde en jute'],['ruban','Ruban']] },
-  bijou:  { label:'Bijou', title:'Un bijou caché ?', help:'Un petit bijou à découvrir au fil des heures.', items:[['sans','Sans bijou'],['avec','Avec un bijou']] },
+  parfum: { label:'Parfum', title:'Le parfum', help:'Senteurs présentées dans le catalogue. Disponibilité et compatibilité à confirmer par la créatrice.', items:SCENTS.map(function(s){ return [s[0],s[0],s[1]]; }) },
+  decoIn: { label:'Déco intérieure', title:'Décoration intérieure', help:'Inspiré des créations photographiées : fleurs séchées, coquillages ou pierre polie. Chaque composition est unique.', items:[['aucune','Aucune'],['fleurs','Fleurs séchées'],['coquillages','Coquillages'],['pierre','Pierre polie','Glissée dans la cire']] },
+  decoOut:{ label:'Déco extérieure', title:'Décoration extérieure', help:'Corde en jute ou ruban : ces finitions restent disponibles à la demande, sous réserve de confirmation.', items:[['aucune','Aucune'],['corde','Corde en jute'],['ruban','Ruban']] },
+  bijou:  { label:'Bijou', title:'Un bijou caché ?', help:'Option conservée : modèle, prix et faisabilité à confirmer avec la créatrice.', items:[['sans','Sans bijou'],['avec','Avec un bijou']] },
   message:{ label:'Message', title:'Votre petit message', help:'Écrit à la main sur une étiquette en kraft.' }
 };
 var TAB_ORDER = ['cire','meche','parfum','decoIn','decoOut','bijou','message'];
@@ -1249,7 +1262,7 @@ var FAQ = [
     ['Peut-on créer sa propre bougie ?','Oui. Dans « Personnaliser ma bougie », vous choisissez le pot, la cire, la mèche, le parfum, les décorations, un petit message et même un bijou caché.'],
     ['Toutes les combinaisons sont-elles possibles ?','Certaines associations ne sont pas proposées, pour garantir une combustion sûre. Le configurateur ne vous montre que les choix possibles.']]],
   ['Parfums', [
-    ['Combien de senteurs proposez-vous ?','Une vingtaine : gourmandes, florales, boisées ou fraîches. Vous les retrouvez toutes dans le configurateur.']]],
+    ['Combien de senteurs proposez-vous ?','Les senteurs présentées dans le catalogue : gourmandes, florales, boisées ou fraîches. Leur disponibilité est à confirmer.']]],
   ['Bougies', [
     ['Combien de temps dure une bougie ?','Comptez environ 35 heures pour une bougie de 150 g comme Linge propre ou Bois de oud. Pour les autres créations, la durée vous est précisée sur demande.'],
     ['Qu’est-ce que la pierre dans la bougie ?','Certaines bougies cachent une pierre polie (cristal de roche, œil de tigre…), à découvrir au fil de la combustion.']]],
@@ -2045,13 +2058,13 @@ function buildJar(type, o){
   var h = J.waxT - J.waxB, wg = new T.CylinderGeometry(J.waxR, J.waxR, h, 72); wg.translate(0,h/2,0);
   var waxCol = o.wax || '#F4ECDD';
   var wt = waxTex();
-  var waxMat = new T.MeshPhysicalMaterial({ color:col(waxCol).multiplyScalar(.95), map:wt, bumpMap:wt, bumpScale:.004, roughness:.7, emissive:col('#FFA850'), emissiveMap:waxGlow(), emissiveIntensity:.26 });
+  var waxMat = new T.MeshPhysicalMaterial({ color:col(waxCol).multiplyScalar(.95), map:wt, bumpMap:wt, bumpScale:.004, roughness:.7, emissive:col(waxCol), emissiveIntensity:.025 });
   var wax = new T.Mesh(wg, waxMat); wax.position.y = J.waxB; wax.castShadow = true; g.add(wax);
   var tg = new T.CircleGeometry(J.waxR-.003, 72); tg.rotateX(-Math.PI/2);
   var topMat = o.topTex ? new T.MeshStandardMaterial({ map:o.topTex, color:new T.Color(.86,.84,.8), emissiveMap:o.topTex, emissive:new T.Color(1,1,1), emissiveIntensity:.06, roughness:.8 })
-                        : new T.MeshStandardMaterial({ color:col(waxCol), map:wt, bumpMap:wt, bumpScale:.003, roughness:.55, emissive:col(waxCol), emissiveIntensity:.06 });
+                        : new T.MeshStandardMaterial({ color:col(waxCol), map:wt, bumpMap:wt, bumpScale:.003, roughness:.55, emissive:col(waxCol), emissiveIntensity:.025 });
   var top = new T.Mesh(tg, topMat); top.position.y = h + .002; wax.add(top);
-  var pool = new T.MeshPhysicalMaterial({ color:col(waxCol).multiplyScalar(.92), roughness:.06, clearcoat:1, clearcoatRoughness:.02, transparent:true, opacity:.55, emissive:col('#FF9F45'), emissiveIntensity:.16, depthWrite:false });
+  var pool = new T.MeshPhysicalMaterial({ color:col(waxCol).multiplyScalar(.92), roughness:.32, clearcoat:.3, clearcoatRoughness:.2, transparent:true, opacity:.18, emissive:col(waxCol), emissiveIntensity:.02, depthWrite:false });
   if(!o.topTex) J.wicks.forEach(function(w){ var d = new T.Mesh(new T.CircleGeometry(J.wicks.length > 1 ? .26 : .36, 48), pool); d.rotation.x = -Math.PI/2; d.position.set(w[0], h + .006, w[1]); d.renderOrder = 4; wax.add(d); });
   var wicks = new T.Group(); wicks.position.y = J.waxT; g.add(wicks);
   if(o.wick) setWick(wicks, J, o.wick);
@@ -2084,23 +2097,6 @@ function stone(hex, s){ var m=new T.Mesh(geo('stone'), new T.MeshPhysicalMateria
 function bean(){ var g=new T.Group(); var b=new T.Mesh(geo('sphereLo'), M('#3A2214',.35)); b.scale.set(.095,.042,.066); g.add(b); var l=new T.Mesh(geo('box'), M('#1A0D06',.7)); l.scale.set(.16,.006,.009); l.position.y=.038; g.add(l); return g; } // grain de café : ovale aplati, sillon central
 function orangeSlice(r){ var top=new T.MeshStandardMaterial({ map:orangeTex(), roughness:.75 }); var m=new T.Mesh(new T.CylinderGeometry(r,r,.03,32), [M('#D9702F',.8), top, top]); m.castShadow=true; return m; }
 
-function makePourer(){
-  var P = new T.Group(), steel = new T.MeshStandardMaterial({ color:col('#C9CDD2'), metalness:1, roughness:.28, side:T.DoubleSide, envMapIntensity:1.2 });
-  var prof = [[0,0],[.17,0],[.19,.02],[.19,.34],[.2,.36],[.185,.36],[.175,.34],[.175,.02],[0,.02]];
-  P.add(new T.Mesh(new T.LatheGeometry(prof.map(function(q){ return new T.Vector2(q[0], q[1]); }), 48), steel));
-  var spout = new T.Mesh(new T.ConeGeometry(.055, .12, 16, 1, true), steel); spout.rotation.z = Math.PI/2; spout.position.set(-.215, .33, 0); P.add(spout);
-  var wx = new T.Mesh(new T.CircleGeometry(.172, 32), new T.MeshStandardMaterial({ color:col('#F3EBDD'), roughness:.4 })); wx.rotation.x = -Math.PI/2; wx.position.y = .26; P.add(wx);
-  P.add(tube([[.19,.3,0],[.29,.3,0],[.31,.2,0],[.29,.09,0],[.19,.08,0]], .02, steel));
-  var skin = new T.MeshStandardMaterial({ color:col('#E3B898'), roughness:.6 }), sk = function(r, len){ var g = new T.Group(); var c = new T.Mesh(new T.CylinderGeometry(r, r*.92, len, 14), skin); c.position.y = len/2; g.add(c); var tip = new T.Mesh(new T.SphereGeometry(r*.92, 14, 10), skin); tip.position.y = len; g.add(tip); var b = new T.Mesh(new T.SphereGeometry(r, 14, 10), skin); g.add(b); return g; };
-  var hand = new T.Group(); hand.position.set(.3, .19, 0); P.add(hand);
-  var palm = new T.Mesh(new T.SphereGeometry(1, 24, 18), skin); palm.scale.set(.085, .125, .1); palm.position.set(.07, 0, 0); hand.add(palm);
-  [.085, .035, -.015, -.06].forEach(function(y, i){ var f = sk(.03, .08 - Math.abs(i - 1.5)*.008); f.position.set(.035, y*.95, .065); f.rotation.set(Math.PI/2 + .25, 0, .55); hand.add(f);
-    var f2 = sk(.028, .055); f2.position.set(-.03, y*.95, .11); f2.rotation.set(0, 0, Math.PI/2 + .2); hand.add(f2); });
-  var th = sk(.026, .1); th.position.set(.04, .1, -.04); th.rotation.set(-.3, 0, .9); hand.add(th);
-  var arm = sk(.072, .8); arm.position.set(.12, -.02, 0); arm.rotation.set(0, 0, -.95); hand.add(arm);
-  P.traverse(function(o){ if(o.isMesh) o.castShadow = true; });
-  return P;
-}
 function addFloaters(decor, kind, rand){
   var list = [];
   function add(o, x, y, z){ o.position.set(x,y,z); o.rotation.set(rand()*3, rand()*6, rand()*3); decor.add(o); list.push({ o:o, by:y, ph:rand()*6.28, sp:.6+rand()*.6, amp:.04+rand()*.06, rs:(rand()-.5)*.5 }); }
@@ -2123,8 +2119,8 @@ function topDecor(kind, J, seed){
   var R = J.waxR*.82, i, p;
   if(kind==='fleurs'){
     var pal=['#E7A9B8','#C9718A','#F3E7CE','#9C86C4','#E7C66A','#D99A6C'];
-    for(i=0;i<26;i++){ p=disk(R,.15); var m=petal(pal[Math.floor(rand()*pal.length)], .05+rand()*.03, .01, .035+rand()*.02); m.position.set(p[0],y,p[1]); m.rotation.set((rand()-.5)*.3,rand()*6.3,0); g.add(m); }
-    for(i=0;i<3;i++){ p=disk(R*.8,.2); var d=daisy(i%2?'#F5EFE2':'#C9A6DA','#D9A93A',1); d.position.set(p[0],y+.01,p[1]); g.add(d); }
+    for(i=0;i<13;i++){ p=disk(R,.15); var m=petal(pal[Math.floor(rand()*pal.length)], .05+rand()*.03, .01, .035+rand()*.02); m.position.set(p[0],y,p[1]); m.rotation.set((rand()-.5)*.3,rand()*6.3,0); g.add(m); }
+    for(i=0;i<2;i++){ p=disk(R*.8,.2); var d=daisy(i%2?'#F5EFE2':'#C9A6DA','#D9A93A',1); d.position.set(p[0],y+.01,p[1]); g.add(d); }
   } else if(kind==='coquillages'){
     for(i=0;i<5;i++){ p=disk(R*.85,.22); var s=shell(i===0?.16:.08+rand()*.05); s.position.set(p[0],y,p[1]); s.rotation.y=rand()*6.3; g.add(s); }
   } else if(kind==='pierre'){
@@ -2371,7 +2367,7 @@ function candleItems(texs){
 }
 function initCandles(){
   var loader = new T.TextureLoader(), texs = [];
-  return Promise.all(A.CANDLES.map(function(c, i){ var src = candleImg(c); if(!src) return null; return new Promise(function(res){ loader.load(src, function(t){ t.encoding = T.sRGBEncoding; t.anisotropy = 8; texs[i] = t; res(); }, undefined, function(){ res(); }); }); })).then(function(){
+  return Promise.all(A.CANDLES.map(function(c, i){ var src = (window.ANYAE_IMG || {})['top-' + c.id] || (c.id === 'lampions' ? null : candleImg(c)); if(!src) return null; return new Promise(function(res){ loader.load(src, function(t){ t.encoding = T.sRGBEncoding; t.anisotropy = 8; texs[i] = t; res(); }, undefined, function(){ res(); }); }); })).then(function(){
     var items = candleItems(texs);
     candleShow = createShowcase({ canvas:$('#cCanvas'), items:items, thumbsEl:$('#cThumbs'), prev:$('#cPrev'), next:$('#cNext'), onInfo:candleInfo, h:2.2, w:2.6, maxS:1.35, plinth:'slab', fill:.74, yOff:.06 });
     candleShow.setList(items.map(function(_, i){ return i; }));
@@ -2748,13 +2744,13 @@ function createConfigurator(){
       if(key==='meche'){
         // la bougie s'allume dès qu'une mèche est choisie
         if(cur.flames) cur.g.remove(cur.flames);
-        cur.flames = new T.Group(); cur.g.add(cur.flames); cur.flames.visible = !cur.lidClosed; // allumée pendant la création, éteinte quand le couvercle est fermé
+        cur.flames = new T.Group(); cur.g.add(cur.flames); cur.flames.visible = !cur.lidClosed && !!state.cire; // allumée pendant la création, éteinte quand le couvercle est fermé
         J.wicks.forEach(function(w){ var f = makeFlame(J.wicks.length > 1 ? .8 : 1, J.wicks.length > 1 ? .5 : .9); f.position.set(w[0], J.waxT + .17, w[1]); cur.flames.add(f);
           if(hasGsap && !reduce){ f.scale.setScalar(.001); gsap.to(f.scale, { x:1, y:1, z:1, duration:.9, delay:.5, ease:'power2.out' }); } });
         if(cur.topMat) cur.topMat.emissiveIntensity = Math.max(cur.topMat.emissiveIntensity || 0, .22);
       }
       if(key==='parfum'){ cur.label.draw(val); sparkle(); }
-      if(key==='decoIn'){ clearExtra('decoIn'); if(val!=='aucune'){ var d = topDecor(val, J, Math.floor(Math.random()*1000)); d.position.y = J.waxT; cur.g.add(d); extras.decoIn = d; if(val!=='pierre') dropIn(d); if(val==='pierre' && hasGsap && !reduce){ var s=d.children[0], y=s.position.y; s.position.y = y+1.2; gsap.to(s.position, { y:y, duration:1.4, ease:'power2.in' }); } } }
+      if(key==='decoIn'){ clearExtra('decoIn'); if(val!=='aucune'){ var d = topDecor(val, J, 127); d.position.y = J.waxT; cur.g.add(d); extras.decoIn = d; if(val!=='pierre') dropIn(d); if(val==='pierre' && hasGsap && !reduce){ var s=d.children[0], y=s.position.y; s.position.y = y+1.2; gsap.to(s.position, { y:y, duration:1.4, ease:'power2.in' }); } } }
       if(key==='decoOut'){ clearExtra('decoOut'); if(val!=='aucune'){ var o = val==='corde' ? rope(J) : ribbon(J); cur.g.add(o); extras.decoOut = o; } }
       if(key==='bijou'){ clearExtra('bijou'); if(val==='avec'){ var r = makeRing('#E9B8C2', '#C59A4E'); r.scale.setScalar(.14); var b = new T.Group(); b.add(r); r.rotation.x = 1.25; b.position.set(J.waxR*.35, J.waxT+.005, -J.waxR*.2); cur.g.add(b); extras.bijou = b; if(hasGsap && !reduce){ b.position.y += 1.6; gsap.to(b.position, { y:J.waxT-.012, duration:1.3, ease:'power2.in' }); sparkle(b.position.x, b.position.z, 1.6); } else b.position.y = J.waxT-.012; } }
     },
@@ -2790,23 +2786,37 @@ function createConfigurator(){
     tl.to(l.position, { y:1.7, x:.5, duration:.7, ease:'power2.out' }).to(l.rotation, { x:0, y:0, z:0, duration:.7, ease:'power2.inOut' }, 0)
       .to(l.position, { x:0, z:0, duration:.5, ease:'power1.inOut' }).to(l.position, { y:.92, duration:.6, ease:'power3.in', onComplete:function(){ if(fl && cur.lidClosed) fl.visible = false; sparkle(); } });
   }
-  // remplissage : une main verse la cire fondue depuis une verseuse, la cire monte dans le pot
-  var pourer = null;
+  // Remplissage photoréaliste : la cire monte doucement dans le vrai pot.
+  // Pas de main 3D caricaturale ni de verseuse disproportionnée.
+  // L'animation se concentre sur le matériau (surface lisse, léger ménisque, reflets).
+  var waxFillTimeline = null;
   function pour(){
-    var c = cur, J = c.J, h = J.waxT - J.waxB, P = makePourer(), top = 0; J.prof.forEach(function(q){ top = Math.max(top, q[1]); });
-    if(pourer && pourer.parent) pourer.parent.remove(pourer); pourer = P; c.g.add(P);
-    var sm = new T.MeshPhysicalMaterial({ color:col('#F6EFE2'), roughness:.25, clearcoat:.6, transparent:true, opacity:.92 });
-    var sg = new T.CylinderGeometry(.022, .03, 1, 14, 1, true); sg.translate(0, -.5, 0); var stream = new T.Mesh(sg, sm); stream.visible = false; c.g.add(stream);
-    var spoutL = new T.Vector3(-.27, .33, 0), o = { k:0 };
-    P.scale.setScalar(1.15); P.position.set(1.7, top + .9, .3); P.rotation.set(0, 0, 0);
-    gsap.killTweensOf(c.wax.scale); c.wax.scale.y = .02;
-    function place(){ P.updateMatrix(); var sp = spoutL.clone().applyMatrix4(P.matrix), wy = J.waxB + h*c.wax.scale.y; stream.position.copy(sp); stream.scale.y = Math.max(.001, sp.y - wy); }
-    var tl = gsap.timeline({ onUpdate:place, onComplete:function(){ c.g.remove(P); c.g.remove(stream); if(pourer === P) pourer = null; } });
-    tl.to(P.position, { x:.56, y:top + .1, z:.05, duration:.8, ease:'power2.out' })
-      .to(P.rotation, { z:1.05, duration:.45, ease:'power2.in', onComplete:function(){ stream.visible = true; } })
-      .to(c.wax.scale, { y:1, duration:2.2, ease:'power1.inOut' })
-      .to(P.rotation, { z:0, duration:.4, ease:'power2.out', onStart:function(){ stream.visible = false; } })
-      .to(P.position, { x:1.8, y:top + .9, z:.3, duration:.7, ease:'power2.in' });
+    if(!cur) return;
+    var c = cur, J = c.J;
+    if(waxFillTimeline) waxFillTimeline.kill();
+    gsap.killTweensOf(c.wax.scale);
+    c.wax.visible = true;
+    c.wax.scale.y = .025;
+    var mat = c.topMat, baseRough = mat.roughness;
+    mat.roughness = .27;
+    var glow = { intensity: .1 };
+    waxFillTimeline = gsap.timeline({
+      onUpdate:function(){
+        if(c !== cur) return;
+        // La surface de cire monte avec le volume, sans jet de cire artificiel.
+        var f = c.wax.scale.y;
+        mat.roughness = .27 + .30 * f;
+        if(c.waxMat) c.waxMat.roughness = .49 + .19*f;
+      },
+      onComplete:function(){
+        if(c !== cur) return;
+        c.wax.scale.y = 1;
+        mat.roughness = baseRough;
+        if(c.waxMat) c.waxMat.roughness = .68;
+        sparkle(0,0,.4);
+      }
+    });
+    waxFillTimeline.to(c.wax.scale, { y:1, duration:2.6, ease:'power2.inOut' });
   }
   function rope(J){
     // spires jointives : pas = diamètre de la ficelle, chaque spire posée contre la paroi

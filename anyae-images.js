@@ -67,5 +67,15 @@ window.ANYAE_IMG = {
 "amb-bougie": "img/amb-bougie.webp",
 "amb-ceramique": "img/amb-ceramique.webp",
 "amb-bijoux": "img/amb-bijoux.webp",
-"amb-maison": "img/amb-maison.webp"
+"amb-maison": "img/amb-maison.webp",
+"litchi": "img/litchi.webp",
+"fleur-coton": "img/fleur-coton.webp",
+"cedre-liban": "img/cedre-liban.webp",
+"the-vert": "img/the-vert.webp",
+"lampions": "img/lampions.webp",
+"b-trio-vert": "img/b-trio-vert.webp",
+"top-litchi-epice": "img/top-litchi-epice.webp",
+"top-fleur-de-coton": "img/top-fleur-de-coton.webp",
+"top-cedre-du-liban": "img/top-cedre-du-liban.webp",
+"top-the-vert": "img/top-the-vert.webp"
 };
