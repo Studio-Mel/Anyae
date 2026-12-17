@@ -754,7 +754,8 @@ body.is-home footer{position:relative;z-index:5}
 <main>
 <!-- ======================= ACCUEIL ======================= -->
 <section class="view" data-view="accueil" aria-labelledby="h-accueil">
-  <div class="hero">
+  <div class="hero" id="homeHero">
+    <div class="hero-bg" aria-hidden="true"></div>
     <div class="hero-in">
       <p class="eyebrow">Découvrez l’univers ANYAE <span class="pill">FAIT MAIN</span></p>
       <h1 id="h-accueil">ANYAE</h1>
@@ -764,17 +765,17 @@ body.is-home footer{position:relative;z-index:5}
     </div>
   </div>
   <section class="anyae-tiles" aria-labelledby="h-univers">
-    <h2 id="h-univers">Un univers de douceur</h2>
+    <h2 id="h-univers" data-rv>Un univers de douceur</h2>
     <div class="anyae-tiles-grid">
-      <a class="anyae-tile" href="#bougies"><img src="img/amb-ceramique.webp" alt="" loading="lazy"><span>Les bougies<small>Des instants à savourer</small></span></a>
-      <a class="anyae-tile" href="#bijoux"><img src="img/amb-bijoux.webp" alt="" loading="lazy"><span>Les bijoux<small>Des détails qui racontent</small></span></a>
-      <a class="anyae-tile" href="#personnaliser"><img src="img/amb-maison.webp" alt="" loading="lazy"><span>À votre image<small>Une attention unique</small></span></a>
+      <a class="anyae-tile" data-rv data-px href="#bougies"><img src="img/amb-ceramique.webp" alt="" loading="lazy"><span>Les bougies<small>Des instants à savourer</small></span></a>
+      <a class="anyae-tile" data-rv data-px href="#bijoux"><img src="img/amb-bijoux.webp" alt="" loading="lazy"><span>Les bijoux<small>Des détails qui racontent</small></span></a>
+      <a class="anyae-tile" data-rv data-px href="#personnaliser"><img src="img/amb-maison.webp" alt="" loading="lazy"><span>À votre image<small>Une attention unique</small></span></a>
     </div>
   </section>
   <section class="anyae-editorial" aria-labelledby="h-attentions">
     <div class="anyae-editorial-inner">
-      <img src="img/amb-maison.webp" alt="" loading="lazy">
-      <div>
+      <div class="arch" data-rv><img src="img/amb-maison.webp" alt="" loading="lazy" data-px></div>
+      <div data-rv>
         <div class="eyebrow">L’univers ANYAE</div>
         <h2 id="h-attentions">La beauté des petites attentions.</h2>
         <p>Une flamme, un bijou, un instant. Découvrez un univers de créations artisanales imaginées pour apporter de la douceur au quotidien.</p>
@@ -3216,6 +3217,36 @@ A.onEnter('admin', function(){
   if(!bar.parentNode) panel.parentNode.appendChild(bar);
   drawTabs(); draw(); drawBar();
 });
+})();
+
+</script>
+<script>
+/* Animations liées au défilement, sur tout le site (rien ne bouge sans défiler) */
+(function(){
+'use strict';
+var A = window.ANYAE; if(!A || A.reduce) return;
+// blocs qui apparaissent en montant quand on fait défiler (pas les scènes 3D ni le configurateur)
+var AUTO = '.page-head, .story > *, .spot, .rows-t, .info, .thumbs, .faq > *, .contact > *, .orderbox, .notes, .legal-note, .fpage';
+[].forEach.call(document.querySelectorAll(AUTO), function(el){ if(!el.closest('.cfg') && !el.closest('.hp-panel')) el.setAttribute('data-rv', ''); });
+var hero = document.getElementById('homeHero'), ticking = false;
+function clamp(x){ return x < 0 ? 0 : x > 1 ? 1 : x; }
+function frame(){
+  ticking = false; var view = document.querySelector('.view.on'); if(!view) return;
+  var vh = window.innerHeight;
+  // en-tête sombre tant qu'on est sur un haut de page sombre (accueil, film des bougies) : plus de barre claire sur l'image
+  var dark = view.querySelector('#homeHero, #filmC'), top = document.querySelector('.top');
+  document.body.classList.toggle('top-dark', !!dark && dark.getBoundingClientRect().bottom > (top ? top.offsetHeight : 70) + 40);
+  if(hero && view.contains(hero)){ var hr = hero.getBoundingClientRect(); hero.style.setProperty('--hp', clamp(-hr.top / Math.max(1, hr.height)).toFixed(4)); }
+  var tiles = 0;
+  [].forEach.call(view.querySelectorAll('[data-rv]'), function(el){ var r = el.getBoundingClientRect(), d = el.classList.contains('anyae-tile') ? (tiles++ % 3)*.06 : 0;
+    el.style.setProperty('--r', clamp((vh - r.top)/(vh*.4) - d).toFixed(4)); });
+  [].forEach.call(view.querySelectorAll('[data-px]'), function(el){ var r = el.getBoundingClientRect(); el.style.setProperty('--q', (((r.top + r.height/2) - vh/2)/vh).toFixed(4)); });
+}
+function ask(){ if(!ticking){ ticking = true; requestAnimationFrame(frame); } }
+window.addEventListener('scroll', ask, { passive:true }); window.addEventListener('resize', ask); window.addEventListener('hashchange', function(){ setTimeout(ask, 30); });
+// contenus ajoutés plus tard (fiches, FAQ, calendrier) : on les prend aussi
+new MutationObserver(function(){ ask(); }).observe(document.body, { childList:true, subtree:true });
+ask();
 })();
 
 </script>
