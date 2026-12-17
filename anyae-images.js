@@ -63,5 +63,9 @@ window.ANYAE_IMG = {
 "cp-ylang-ylang": "img/cp-ylang-ylang.webp",
 "cp-cafe": "img/cp-cafe.webp",
 "cp-clafoutis-prunes": "img/cp-clafoutis-prunes.webp",
-"cp-jasmin": "img/cp-jasmin.webp"
+"cp-jasmin": "img/cp-jasmin.webp",
+"amb-bougie": "img/amb-bougie.webp",
+"amb-ceramique": "img/amb-ceramique.webp",
+"amb-bijoux": "img/amb-bijoux.webp",
+"amb-maison": "img/amb-maison.webp"
 };

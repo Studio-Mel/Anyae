@@ -712,7 +712,16 @@ body.is-home footer{position:relative;z-index:5}
   .view.on{animation:none}
   .thumb img,.pot,.btn{transition:none}
 }
+.ambi{padding-top:20px;padding-bottom:30px}
+.ambi h2{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400;font-size:clamp(30px,3.4vw,44px);margin:0 0 18px}
+.ambi-grid{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:auto auto;gap:14px}
+.ambi-grid .ph{border-radius:18px;background-size:cover;background-position:center;aspect-ratio:16/10;min-height:0}
+.ambi-grid .ph:first-child{grid-row:span 2;aspect-ratio:auto}
+.ambi-grid .ph:last-child{grid-column:2/4;aspect-ratio:16/7}
+.ambi-note{font-size:12px;color:var(--mute);margin:12px 0 0}
+@media (max-width:820px){.ambi-grid{grid-template-columns:1fr 1fr}.ambi-grid .ph:first-child{grid-column:1/3;grid-row:auto;aspect-ratio:16/10}.ambi-grid .ph:last-child{grid-column:1/3;aspect-ratio:16/9}}
 </style>
+<link rel="stylesheet" href="anyae-premium.css">
 </head>
 <body>
 <script>try{sessionStorage.setItem('anyae-intro','1')}catch(e){}</script>
@@ -947,6 +956,16 @@ body.is-home footer{position:relative;z-index:5}
         
       </div>
     </div>
+  </div>
+  <div class="wrap ambi" aria-labelledby="h-ambi">
+    <h2 id="h-ambi">Ambiances</h2>
+    <div class="ambi-grid">
+      <div class="ph" data-img="amb-maison" role="img" aria-label="Image d’ambiance : intérieur chaleureux avec bougie et bijoux"></div>
+      <div class="ph" data-img="amb-bougie" role="img" aria-label="Image d’ambiance : bougie allumée et fleurs séchées"></div>
+      <div class="ph" data-img="amb-ceramique" role="img" aria-label="Image d’ambiance : bougie dans un pot en céramique"></div>
+      <div class="ph" data-img="amb-bijoux" role="img" aria-label="Image d’ambiance : bracelets et bijoux sur du lin"></div>
+    </div>
+    <p class="ambi-note">Images d’ambiance générées par IA, non contractuelles : elles ne représentent pas des créations ANYAE.</p>
   </div>
   <div class="rows" id="rows" aria-label="Nos créations en images">
     <h2 class="rows-t"><span>NOS CRÉATIONS</span> <b>EN IMAGES</b></h2>
@@ -3529,7 +3548,7 @@ var IM = window.ANYAE_IMG || {};
 function paint(root){ $$('[data-img]', root).forEach(function(n){ var k = n.getAttribute('data-img'); if(IM[k]) n.style.backgroundImage = 'url("' + IM[k] + '")'; }); }
 
 /* ---------- 1. La lumière qui suit le curseur ---------- */
-$$('.story [data-img]').forEach(function(n){ var k = n.getAttribute('data-img'); if(IM[k]) n.style.backgroundImage = 'url("' + IM[k] + '")'; });
+$$('.story [data-img], .ambi [data-img]').forEach(function(n){ var k = n.getAttribute('data-img'); if(IM[k]) n.style.backgroundImage = 'url("' + IM[k] + '")'; });
 var spot = $('#spot');
 if(spot){
   paint(spot);
