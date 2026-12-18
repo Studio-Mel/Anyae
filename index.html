@@ -1312,6 +1312,9 @@ var PUBLISHED = snapshot();
 var DRAFT = null;
 try{ DRAFT = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); }catch(e){ DRAFT = null; }
 if(DRAFT && DRAFT.data) applyData(DRAFT.data); else DRAFT = null;
+/* Aperçu depuis l'espace créatrice : la bougie en cours de saisie est montrée en 3D, sans rien publier */
+var APERCU = /[?&]apercu=1/.test(location.search) ? (function(){ try{ return JSON.parse(localStorage.getItem('anyae-apercu') || 'null'); }catch(e){ return null; } })() : null;
+if(APERCU && APERCU.name){ CANDLES = [APERCU].concat(CANDLES.filter(function(c){ return c.id !== APERCU.id; })); try{ document.documentElement.classList.add('apercu'); }catch(e){} if(location.hash !== '#bougies') history.replaceState(null, '', location.pathname + location.search + '#bougies'); }
 function saveDraft(data){ try{ localStorage.setItem(DRAFT_KEY, JSON.stringify({ date:Date.now(), data:data })); return true; }catch(e){ return false; } }
 function clearDraft(){ try{ localStorage.removeItem(DRAFT_KEY); return true; }catch(e){ return false; } }
 
@@ -1358,7 +1361,7 @@ function swap(container, fill, animate){
     }});
   } else { fill(); }
 }
-window.ANYAE = { FAQ:FAQ, TEXTS:TEXTS, PHOTOS:PHOTOS, EXTRA:EXTRA, STOCKS:STOCKS, LOG:LOG, DRAFT:DRAFT, PUBLISHED:PUBLISHED, snapshot:snapshot, saveDraft:saveDraft, clearDraft:clearDraft, CONFIG:CONFIG, IMG:IMG, BIMG:BIMG, CANDLES:CANDLES, BIJOUX:BIJOUX, CATS:CATS, SCENTS:SCENTS, POTS:POTS, OPTIONS:OPTIONS, TAB_ORDER:TAB_ORDER, OPTION_EXTRAS:OPTION_EXTRAS, BIJOU_TYPES:BIJOU_TYPES, RULES:RULES,
+window.ANYAE = { APERCU:!!APERCU, FAQ:FAQ, TEXTS:TEXTS, PHOTOS:PHOTOS, EXTRA:EXTRA, STOCKS:STOCKS, LOG:LOG, DRAFT:DRAFT, PUBLISHED:PUBLISHED, snapshot:snapshot, saveDraft:saveDraft, clearDraft:clearDraft, CONFIG:CONFIG, IMG:IMG, BIMG:BIMG, CANDLES:CANDLES, BIJOUX:BIJOUX, CATS:CATS, SCENTS:SCENTS, POTS:POTS, OPTIONS:OPTIONS, TAB_ORDER:TAB_ORDER, OPTION_EXTRAS:OPTION_EXTRAS, BIJOU_TYPES:BIJOU_TYPES, RULES:RULES,
   $:$, $$:$$, el:el, icon:icon, euro:euro, reduce:reduce, hasGsap:hasGsap, swap:swap, SPEC_LABELS:SPEC_LABELS };
 
 /* =====================================================================
@@ -2145,6 +2148,31 @@ function topDecor(kind, J, seed){
   return g;
 }
 
+/* corde en jute et ruban : utilisés par le configurateur et par les bougies composées dans l'espace créatrice */
+function rope(J, anim){ if(anim === undefined) anim = hasGsap && !reduce;
+  // spires jointives : pas = diamètre de la ficelle, chaque spire posée contre la paroi
+  var tr = .02, pitch = tr*2.05, turns = Math.max(2, Math.round((J.band[1] - J.band[0])/pitch)), pts = [], y0 = J.band[0] + tr, y1 = y0 + (turns - 1)*pitch, N = turns*80;
+  for(var i=0;i<=N;i++){ var t=i/N, a=Math.PI/2 + t*turns*Math.PI*2, yy = y0 + t*(y1-y0), r = outerR(J, yy) + tr + .002; pts.push(new T.Vector3(Math.cos(a)*r, yy, Math.sin(a)*r)); }
+  var end = pts[pts.length-1]; pts.push(new T.Vector3(end.x+.02, end.y-.08, end.z+.06)); pts.push(new T.Vector3(end.x+.05, end.y-.26, end.z+.1));
+  var geo2 = new T.TubeGeometry(new T.CatmullRomCurve3(pts), N + 40, tr, 8, false);
+  var m = new T.Mesh(geo2, new T.MeshStandardMaterial({ map:jute(), roughness:1 })); m.castShadow = true;
+  var g = new T.Group(); g.add(m);
+  var knot = new T.Mesh(geo('sphereLo'), new T.MeshStandardMaterial({ map:jute(), roughness:1 })); knot.scale.setScalar(.045); knot.position.copy(end); g.add(knot);
+  if(anim){ var total = geo2.index.count, o = { p:0 }; geo2.setDrawRange(0,0); knot.scale.setScalar(.001);
+    gsap.to(o, { p:1, duration:2, ease:'power1.inOut', onUpdate:function(){ geo2.setDrawRange(0, Math.floor(o.p*total/6)*6); }, onComplete:function(){ gsap.to(knot.scale, { x:.045, y:.045, z:.045, duration:.4, ease:'back.out(3)' }); } }); }
+  return g;
+}
+function ribbon(J, anim){ if(anim === undefined) anim = hasGsap && !reduce;
+  var g = new T.Group(), mat = new T.MeshPhysicalMaterial({ color:col('#D9B1A3'), roughness:.35, clearcoat:.4, side:T.DoubleSide });
+  var y = (J.band[0]+J.band[1])/2, rb = outerR(J, y) + .006, band = new T.Mesh(new T.CylinderGeometry(rb, rb, .09, 72, 1, true), mat); band.position.y = y; g.add(band);
+  var bow = new T.Group(); bow.position.set(0, y, rb+.04);
+  [-1,1].forEach(function(s){ var loop = new T.Mesh(new T.TorusGeometry(.08,.022,10,32), mat); loop.scale.set(1.5,1,.5); loop.position.x = s*.11; loop.rotation.z = s*.25; bow.add(loop);
+    var tail = new T.Mesh(new T.PlaneGeometry(.06,.22), mat); tail.position.set(s*.05, -.13, 0); tail.rotation.z = s*.3; bow.add(tail); });
+  var knot = new T.Mesh(geo('sphereLo'), mat); knot.scale.set(.04,.035,.025); bow.add(knot); g.add(bow);
+  if(anim){ band.scale.set(1.25,.01,1.25); gsap.to(band.scale, { x:1, y:1, z:1, duration:.9, ease:'power3.out' }); bow.scale.setScalar(.01); gsap.to(bow.scale, { x:1, y:1, z:1, duration:.7, delay:.6, ease:'back.out(2.5)' }); }
+  return g;
+}
+
 /* =====================================================================
    VITRINE GÉNÉRIQUE (bougies et bijoux)
    ===================================================================== */
@@ -2302,7 +2330,8 @@ var candleShow = null;
 function candlePhoto(c){
   var st = $('#cStage'), ph = $('#cPhoto'), bt = $('#cView'); if(!st || !ph) return;
   if(!bt._on){ bt._on = true; bt.addEventListener('click', function(){ st.dataset.mode = st.classList.contains('photo-mode') ? '3d' : 'photo'; candlePhoto(A.CANDLES[st._i || 0]); }); }
-  var src = (window.ANYAE_IMG || {})['cp-' + c.id];
+  var src = (window.ANYAE_IMG || {})['cp-' + c.id] || (c.compo ? candleImg(c) : null);
+  if(A.APERCU) st.dataset.mode = '3d';
   var can3d = typeof has3D === 'undefined' || has3D; if(!can3d) st.dataset.mode = 'photo';
   bt.hidden = !src || !can3d;
   if(src){ if(ph.getAttribute('src') !== src) ph.src = src; ph.alt = c.name + ' : image d’illustration de la bougie allumée'; st.classList.toggle('photo-mode', st.dataset.mode !== '3d'); }
@@ -2364,11 +2393,29 @@ function attachModels(show){
     }).catch(function(){});
   });
 }
+/* Bougie composée dans l'espace créatrice : pot, cire, mèche, décor du dessus et finition extérieure,
+   avec les mêmes pièces 3D que « Personnaliser ma bougie » (aucune photo plaquée sur la cire) */
+var COMPO_WAX = { 'soja':'#F6EFE2', 'soja-coco':'#FAF6EE' };
+function seedOf(s){ var h = 7; String(s||'').split('').forEach(function(ch){ h = (h*31 + ch.charCodeAt(0)) % 100000; }); return h || 7; }
+function composedCandle(c){
+  var k = c.compo || {}, pot = JAR[k.pot] ? k.pot : 'bocal', wax = COMPO_WAX[k.cire] || c.wax || '#F4ECDD';
+  var jar = buildJar(pot, { wax:wax, wick:k.meche === 'bois' ? 'bois' : 'coton', labelText:c.name }), J = jar.J;
+  (J.wicks || [[0,0]]).forEach(function(w){ var f = makeFlame(J.wicks && J.wicks.length > 1 ? .8 : 1, J.wicks && J.wicks.length > 1 ? .5 : .9); f.position.set(w[0], J.waxT + .17, w[1]); jar.g.add(f); });
+  if(k.decoIn === 'cafe'){ var br = rng(77); for(var bi = 0; bi < 9; bi++){ var bn = bean(), ang = bi/9*Math.PI*2 + br()*.3, rad = J.waxR*(.42 + br()*.3); bn.position.set(Math.cos(ang)*rad, J.waxT + .03, Math.sin(ang)*rad); bn.rotation.set(0, -ang + br()*.8, (br() - .5)*.25); jar.g.add(bn); } }
+  else if(k.decoIn && k.decoIn !== 'aucune'){ var d = topDecor(k.decoIn, J, seedOf(c.id || c.name)); d.position.y = J.waxT; d.children.forEach(function(o){ o.scale.multiplyScalar(k.decoIn === 'pierre' ? 1.9 : 1.45); if(k.decoIn === 'pierre') o.position.y = .015; if(k.decoIn === 'coquillages' && o.material){ o.material = o.material.clone(); o.material.color = col('#D8B48C'); } }); jar.g.add(d); }   // décor un peu plus grand en vitrine : lisible de loin
+  if(k.decoOut === 'corde') jar.g.add(rope(J, false)); else if(k.decoOut === 'ruban') jar.g.add(ribbon(J, false));
+  var lid = jar.g.userData.lid; if(lid){ lid.position.set(1.02, -.06, -.42); lid.rotation.set(.12, -.39, Math.PI/2 - .14); }   // couvercle posé à côté : le dessus reste visible
+  var pr = JAR[pot].prof, y0 = Infinity, y1 = -Infinity; pr.forEach(function(q){ y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); });
+  var s0 = pot === 'bocal' ? 1 : Math.min(1, 1.9/(y1 - y0)); jar.g.scale.setScalar(s0);
+  var root = new T.Group(), spin = new T.Group(), decor = new T.Group(); spin.add(jar.g); root.add(spin); root.add(decor);
+  return { root:root, spin:spin, decor:decor, floaters:[], tiltX:.72, tiltZ:0, thumb:{ rx:.7, cy:.6, cz:5.6 } };   // vue un peu plus plongeante : le décor du dessus se voit
+}
 function candleItems(texs){
   return A.CANDLES.map(function(c, idx){
     var look = candleLook(c);
     return { name:c.name, photo:candleImg(c), theme:look.theme, build:function(i){
       var tex = texs[idx] || null;
+      if(c.compo) return composedCandle(c);
       var jar = buildJar(c.pot === 'lampion' ? 'lampion' : 'bocal', { wax:c.wax || '#F1EAE0', topTex:tex, wick:c.wick || (c.specs && /bois/i.test(c.specs.meche||'') ? 'bois' : 'coton'), labelText:c.name });
       var root = new T.Group(), spin = new T.Group(), decor = new T.Group();
       var fm = makeFlame(1, .9); fm.position.y = jar.J.waxT + .17; jar.g.add(fm);
@@ -2382,7 +2429,7 @@ function candleItems(texs){
 }
 function initCandles(){
   var loader = new T.TextureLoader(), texs = [];
-  return Promise.all(A.CANDLES.map(function(c, i){ var src = (window.ANYAE_IMG || {})['top-' + c.id] || (c.id === 'lampions' ? null : candleImg(c)); if(!src) return null; return new Promise(function(res){ loader.load(src, function(t){ t.encoding = T.sRGBEncoding; t.anisotropy = 8; texs[i] = t; res(); }, undefined, function(){ res(); }); }); })).then(function(){
+  return Promise.all(A.CANDLES.map(function(c, i){ var src = c.compo ? null : (window.ANYAE_IMG || {})['top-' + c.id] || (c.id === 'lampions' ? null : candleImg(c)); if(!src) return null; return new Promise(function(res){ loader.load(src, function(t){ t.encoding = T.sRGBEncoding; t.anisotropy = 8; texs[i] = t; res(); }, undefined, function(){ res(); }); }); })).then(function(){
     var items = candleItems(texs);
     candleShow = createShowcase({ canvas:$('#cCanvas'), items:items, thumbsEl:$('#cThumbs'), prev:$('#cPrev'), next:$('#cNext'), onInfo:candleInfo, h:2.2, w:2.6, maxS:1.35, plinth:'slab', fill:.74, yOff:.06 });
     candleShow.setList(items.map(function(_, i){ return i; }));
@@ -2879,29 +2926,6 @@ function createConfigurator(){
       }
     });
     waxFillTimeline.to(c.wax.scale, { y:1, duration:2.6, ease:'power2.inOut' });
-  }
-  function rope(J){
-    // spires jointives : pas = diamètre de la ficelle, chaque spire posée contre la paroi
-    var tr = .02, pitch = tr*2.05, turns = Math.max(2, Math.round((J.band[1] - J.band[0])/pitch)), pts = [], y0 = J.band[0] + tr, y1 = y0 + (turns - 1)*pitch, N = turns*80;
-    for(var i=0;i<=N;i++){ var t=i/N, a=Math.PI/2 + t*turns*Math.PI*2, yy = y0 + t*(y1-y0), r = outerR(J, yy) + tr + .002; pts.push(new T.Vector3(Math.cos(a)*r, yy, Math.sin(a)*r)); }
-    var end = pts[pts.length-1]; pts.push(new T.Vector3(end.x+.02, end.y-.08, end.z+.06)); pts.push(new T.Vector3(end.x+.05, end.y-.26, end.z+.1));
-    var geo2 = new T.TubeGeometry(new T.CatmullRomCurve3(pts), N + 40, tr, 8, false);
-    var m = new T.Mesh(geo2, new T.MeshStandardMaterial({ map:jute(), roughness:1 })); m.castShadow = true;
-    var g = new T.Group(); g.add(m);
-    var knot = new T.Mesh(geo('sphereLo'), new T.MeshStandardMaterial({ map:jute(), roughness:1 })); knot.scale.setScalar(.045); knot.position.copy(end); g.add(knot);
-    if(hasGsap && !reduce){ var total = geo2.index.count, o = { p:0 }; geo2.setDrawRange(0,0); knot.scale.setScalar(.001);
-      gsap.to(o, { p:1, duration:2, ease:'power1.inOut', onUpdate:function(){ geo2.setDrawRange(0, Math.floor(o.p*total/6)*6); }, onComplete:function(){ gsap.to(knot.scale, { x:.045, y:.045, z:.045, duration:.4, ease:'back.out(3)' }); } }); }
-    return g;
-  }
-  function ribbon(J){
-    var g = new T.Group(), mat = new T.MeshPhysicalMaterial({ color:col('#D9B1A3'), roughness:.35, clearcoat:.4, side:T.DoubleSide });
-    var y = (J.band[0]+J.band[1])/2, rb = outerR(J, y) + .006, band = new T.Mesh(new T.CylinderGeometry(rb, rb, .09, 72, 1, true), mat); band.position.y = y; g.add(band);
-    var bow = new T.Group(); bow.position.set(0, y, rb+.04);
-    [-1,1].forEach(function(s){ var loop = new T.Mesh(new T.TorusGeometry(.08,.022,10,32), mat); loop.scale.set(1.5,1,.5); loop.position.x = s*.11; loop.rotation.z = s*.25; bow.add(loop);
-      var tail = new T.Mesh(new T.PlaneGeometry(.06,.22), mat); tail.position.set(s*.05, -.13, 0); tail.rotation.z = s*.3; bow.add(tail); });
-    var knot = new T.Mesh(geo('sphereLo'), mat); knot.scale.set(.04,.035,.025); bow.add(knot); g.add(bow);
-    if(hasGsap && !reduce){ band.scale.set(1.25,.01,1.25); gsap.to(band.scale, { x:1, y:1, z:1, duration:.9, ease:'power3.out' }); bow.scale.setScalar(.01); gsap.to(bow.scale, { x:1, y:1, z:1, duration:.7, delay:.6, ease:'back.out(2.5)' }); }
-    return g;
   }
   var sparks = [];
   function sparkle(x, z, h){

@@ -1,3 +1,23 @@
+# ANYAE — Ajouter une bougie depuis l'Espace créatrice (18/12/2026)
+
+## Ajouté
+- Espace créatrice → Produits et prix : nouvel onglet **« + Ajouter une bougie »**.
+- Dans la fiche d'une bougie, nouvelle partie **« Apparence en 3D »** : pot (bocal, couvercle bois, 3 mèches), cire, mèche, décor posé sur la cire (aucun, fleurs séchées, coquillages, pierre polie, grains de café), finition autour du pot (aucune, corde en jute, ruban). Ce sont les mêmes pièces 3D que « Personnaliser ma bougie » : la 3D du site se construit toute seule, décor du dessus compris, sans image plaquée sur la cire.
+- Bouton **« Voir l'aperçu 3D »** : montre la bougie dans la fiche, telle qu'elle apparaîtra sur le site, sans rien publier.
+- À l'enregistrement, les caractéristiques vides (cire, mèche, décoration) sont remplies d'après ces choix.
+- Sur le site : si la créatrice ajoute sa photo, elle s'affiche en premier, avec « Voir en 3D ». Sans photo, la 3D s'affiche directement.
+- Les bougies existantes gardent leur rendu actuel. On peut les passer en « 3D construite » une par une, et revenir en arrière.
+- Décor plus lisible dans la vitrine : un peu plus grand, et coquillages couleur sable (sinon blancs sur cire blanche).
+
+## Vérifié (Chromium simulé : ordinateur et iPhone 13)
+- Création de « Fleur de figuier » (pot bois, mèche bois, coquillages, corde) → aperçu 3D dans la fiche → enregistrement → la bougie apparaît dans Nos bougies sur le même appareil, en 3D. 0 erreur.
+- Rendus des 4 décors et des 3 pots contrôlés en image. Tests précédents (site, personnalisation, Espace créatrice, audit 5 largeurs clair/sombre, contraste AA) : OK.
+
+## Limites
+- Comme le reste du catalogue tant que la base en ligne n'est pas branchée : une bougie ajoutée est visible tout de suite sur l'appareil de la créatrice, puis pour tout le monde après « Publier » (Import, export, sauvegarde).
+- Les images générées par IA des bougies actuelles ne peuvent pas être refaites par la créatrice : ses propres photos les remplacent.
+- Non testé sur Safari / vrai iPhone.
+
 # ANYAE — V5 personnalisation conservée (18/12/2026)
 
 Fusion faite sur le site en ligne (V4, commit 09d4f21), pas sur la base du pack, pour ne rien perdre des V3/V4.

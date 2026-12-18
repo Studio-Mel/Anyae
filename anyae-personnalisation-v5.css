@@ -25,3 +25,8 @@
  #pStage .pv-photo figcaption{font-size:12px}
  #pStage .litbtn{top:68px;right:12px}
 }
+/* Aperçu ouvert depuis l'espace créatrice : seulement la bougie en cours de saisie */
+html.apercu .top,html.apercu footer,html.apercu #filmC,html.apercu [data-view="bougies"] .page-head,html.apercu #cThumbs,html.apercu #cView,html.apercu .lheart,html.apercu .anyae-toast{display:none!important}
+html.apercu [data-view="bougies"] .show ~ *{display:none!important}
+html.apercu body{padding-top:0!important}
+html.apercu [data-view="bougies"] .wrap{padding-top:14px}

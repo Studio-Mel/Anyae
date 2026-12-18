@@ -145,6 +145,10 @@ table.t td.n{text-align:right;white-space:nowrap}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.btn.hold .hold-fill{transition:none!important;opacity:.6}}
 
+.filters.wrapf{flex-wrap:wrap;overflow:visible}
+.filters.wrapf button{min-height:44px}
+.compo-frame{display:block;width:100%;height:min(560px,70vh);border:1px solid var(--line);border-radius:16px;margin-top:12px;background:var(--card)}
+
 </style>
 </head>
 <body>
@@ -928,9 +932,9 @@ VIEWS.produits = function(m){
   head(m, 'Produits et prix', 'Une seule source pour les prix : ce qui est saisi ici est repris par le site, le configurateur et les messages de commande.');
   m.appendChild(h('p', { 'class':'muted', style:{ marginTop:'-8px', marginBottom:'12px', fontSize:'14px' }, text:where() }));
   var tabs = h('div', { 'class':'tabs2', role:'tablist' });
-  [['bougies','Bougies'],['bracelets','Bracelets'],['pots','Pots (personnalisation)'],['parfums','Parfums'],['options','Options du configurateur'],['regles','Règles du configurateur'],['bijou','Bijou caché'],['envoi','Envoi']].forEach(function(t){ tabs.appendChild(h('button', { role:'tab', type:'button', 'aria-selected':String(pTab === t[0]), text:t[1], onclick:function(){ pTab = t[0]; E.refresh(); } })); });
+  [['ajout','+ Ajouter une bougie'],['bougies','Bougies'],['bracelets','Bracelets'],['pots','Pots (personnalisation)'],['parfums','Parfums'],['options','Options du configurateur'],['regles','Règles du configurateur'],['bijou','Bijou caché'],['envoi','Envoi']].forEach(function(t){ tabs.appendChild(h('button', { role:'tab', type:'button', 'aria-selected':String(pTab === t[0]), text:t[1], onclick:function(){ pTab = t[0]; E.refresh(); } })); });
   m.appendChild(tabs);
-  ({ bougies:listBougies, bracelets:listBracelets, pots:listPots, parfums:listParfums, options:listOptions, regles:listRegles, bijou:listBijouTypes, envoi:envoi })[pTab](m);
+  ({ ajout:addBougieTab, bougies:listBougies, bracelets:listBracelets, pots:listPots, parfums:listParfums, options:listOptions, regles:listRegles, bijou:listBijouTypes, envoi:envoi })[pTab](m);
 };
 function productRow(kind, p, list, idx, onEdit){
   var ref = kind + ':' + p.id, st = E.stockOf(ref), mg = marge(ref, p.price), src = imgOf(kind, p);
@@ -991,6 +995,7 @@ function editBougie(i){
   E.sheet(i >= 0 ? p.name : 'Nouvelle bougie', function(b){
     b.appendChild(E.form([ { k:'name', label:'Nom', full:true }, { k:'desc', label:'Description', type:'textarea' }, { k:'price', label:'Prix de vente · à définir / à valider', type:'money', hint:'Affiché sur le site seulement après validation (« Prix à valider »). Sinon : « Prix à définir ».' } ], p));
     b.appendChild(E.form([ { k:'dispoOk', label:'Disponible à la commande', type:'check' }, { k:'hidden', label:'Masquer sur le site', type:'check' } ], Object.assign(v, { hidden:!!p.hidden }), function(k){ if(k === 'dispoOk'){ if(v.dispoOk) delete p.dispo; else p.dispo = false; } if(k === 'hidden'){ if(v.hidden) p.hidden = true; else delete p.hidden; } }));
+    b.appendChild(compoBlock(p, i < 0));
     b.appendChild(h('h3', { text:'Photo', style:{ margin:'16px 0 8px' } }));
     b.appendChild(E.photoInput(imgOf('bougie', p), function(d){ p.imgData = d; }));
     b.appendChild(h('h3', { text:'Caractéristiques (un champ vide n’est pas affiché)', style:{ margin:'16px 0 8px' } }));
@@ -999,7 +1004,70 @@ function editBougie(i){
     b.appendChild(E.form([ { k:'tete', label:'Note de tête' }, { k:'coeur', label:'Note de cœur' }, { k:'fond', label:'Note de fond' } ], p.notes));
     b.appendChild(E.form([ { k:'enPerso', label:'Parfum proposé dans « Personnaliser ma bougie »', type:'select', opts:[['oui','Oui'],['non','Non']], emptyLabel:'Non précisé' } ], p));
     if(p.id || i < 0) privBlock(b, 'bougie:' + (p.id || 'nouvelle'), p);
-  }, function(row, close){ commonActions('bougie', L, p, i, p, 'Bougie', row, close, function(){ if(!p.id) p.id = uniqueId(L, slug(p.name)); return true; }); });
+  }, function(row, close){ commonActions('bougie', L, p, i, p, 'Bougie', row, close, function(){ if(!p.id) p.id = uniqueId(L, slug(p.name)); compoSpecs(p); return true; }); });
+}
+
+/* ===== Bougie composée : la 3D se construit avec les pièces de « Personnaliser ma bougie » ===== */
+var COMPO_CHOIX = [
+  ['pot', 'Pot', function(){ return (E.cat.POTS || []).map(function(x){ return [x.id, x.name]; }); }],
+  ['cire', 'Cire', function(){ return optItems('cire'); }],
+  ['meche', 'Mèche', function(){ return optItems('meche'); }],
+  ['decoIn', 'Décor posé sur la cire', function(){ return optItems('decoIn').concat([['cafe', 'Grains de café']]); }],
+  ['decoOut', 'Finition autour du pot', function(){ return optItems('decoOut'); }]
+];
+function optItems(k){ var O = E.cat.OPTIONS && E.cat.OPTIONS[k]; return O ? O.items.map(function(it){ return [it[0], it[1]]; }) : []; }
+function labelOf(k, v){ var c = COMPO_CHOIX.filter(function(x){ return x[0] === k; })[0]; var it = c && c[2]().filter(function(o){ return o[0] === v; })[0]; return it ? it[1] : ''; }
+function compoSpecs(p){
+  if(!p.compo) return; p.specs = p.specs || {};
+  if(!p.specs.cire && labelOf('cire', p.compo.cire)) p.specs.cire = labelOf('cire', p.compo.cire);
+  if(!p.specs.meche && labelOf('meche', p.compo.meche)) p.specs.meche = labelOf('meche', p.compo.meche);
+  var d = [p.compo.decoIn !== 'aucune' ? labelOf('decoIn', p.compo.decoIn) : '', p.compo.decoOut !== 'aucune' ? labelOf('decoOut', p.compo.decoOut) : ''].filter(Boolean).join(', ');
+  if(!p.specs.deco && d) p.specs.deco = d;
+  var pot = (E.cat.POTS || []).filter(function(x){ return x.id === p.compo.pot; })[0]; if(!p.specs.poids && pot && pot.poids) p.specs.poids = pot.poids;
+}
+function compoBlock(p, isNew){
+  var box = h('div', { 'class':'compo' });
+  if(isNew && !p.compo) p.compo = { pot:'bocal', cire:'soja', meche:'coton', decoIn:'aucune', decoOut:'aucune' };
+  function draw(){
+    box.textContent = '';
+    box.appendChild(h('h3', { text:'Apparence en 3D', style:{ margin:'16px 0 4px' } }));
+    if(!p.compo){
+      box.appendChild(h('p', { 'class':'muted', style:{ fontSize:'14px' }, text:'Cette bougie garde son rendu actuel. Vous pouvez la reconstruire avec vos choix (pot, cire, mèche, décor) : la 3D se fera toute seule.' }));
+      box.appendChild(btn('Construire la 3D avec mes choix', function(){ p.compo = { pot:'bocal', cire:'soja', meche:/bois/i.test((p.specs || {}).meche || '') ? 'bois' : 'coton', decoIn:'aucune', decoOut:'aucune' }; draw(); }, 'line'));
+      return;
+    }
+    box.appendChild(h('p', { 'class':'muted', style:{ fontSize:'14px', margin:'0 0 10px' }, text:'Choisissez comme dans « Personnaliser ma bougie » : la 3D du site se construit toute seule, décor du dessus compris. Votre photo s’affiche en premier sur le site, la 3D avec « Voir en 3D ».' }));
+    COMPO_CHOIX.forEach(function(c){
+      var opts = c[2](); if(!opts.length) return;
+      if(!p.compo[c[0]] || !opts.some(function(o){ return o[0] === p.compo[c[0]]; })) p.compo[c[0]] = opts[0][0];
+      box.appendChild(h('p', { 'class':'lbl', text:c[1], style:{ margin:'10px 0 6px', fontWeight:'600', fontSize:'14px' } }));
+      var f = E.filters(opts, p.compo[c[0]], function(v){ p.compo[c[0]] = v; draw(); if(frame) showPreview(); });
+      f.classList.add('wrapf'); f.setAttribute('aria-label', c[1]); box.appendChild(f);
+    });
+    var row = h('div', { 'class':'row', style:{ marginTop:'12px', gap:'8px' } });
+    row.appendChild(btn(frame ? 'Actualiser l’aperçu 3D' : 'Voir l’aperçu 3D', showPreview, 'line'));
+    if(!isNew) row.appendChild(btn('Revenir au rendu d’origine', function(){ delete p.compo; frame = null; draw(); }, 'ghost'));
+    box.appendChild(row);
+    if(frame) box.appendChild(frame);
+  }
+  var frame = null;
+  function showPreview(){
+    var d = E.clone(p); delete d.imgData; d.name = d.name || 'Nouvelle bougie'; d.id = d.id || 'apercu';
+    try{ localStorage.setItem('anyae-apercu', JSON.stringify(d)); }catch(e){ return E.toast('Aperçu impossible sur cet appareil'); }
+    frame = h('iframe', { 'class':'compo-frame', title:'Aperçu 3D de la bougie (rien n’est publié)', src:'index.html?apercu=1&t=' + Date.now() + '#bougies', loading:'eager' });
+    draw(); frame.scrollIntoView({ behavior:'smooth', block:'nearest' });
+  }
+  draw();
+  return box;
+}
+function addBougieTab(m){
+  m.appendChild(h('div', { 'class':'card' }, [
+    h('h3', { text:'Ajouter une nouvelle bougie' }),
+    h('p', { text:'Nom, description, prix, puis l’apparence : pot, cire, mèche, décor posé sur la cire (fleurs séchées, coquillages, pierre, grains de café) et finition (corde, ruban). La 3D se construit toute seule ; ajoutez votre photo pour qu’elle s’affiche en premier.' }),
+    btn('+ Nouvelle bougie', function(){ editBougie(-1); })
+  ]));
+  var L = E.cat.CANDLES.filter(function(c){ return c.compo; });
+  if(L.length){ m.appendChild(h('h3', { text:'Bougies déjà composées ici', style:{ margin:'18px 0 8px' } })); var list = h('div', { 'class':'list' }); L.forEach(function(p){ var i = E.cat.CANDLES.indexOf(p); list.appendChild(productRow('bougie', p, E.cat.CANDLES, i, function(){ editBougie(i); })); }); m.appendChild(list); }
 }
 function listBracelets(m){
   var L = E.cat.BIJOUX;
