@@ -851,9 +851,9 @@ body.is-home footer{position:relative;z-index:5}
           <button type="button" id="pView3d" aria-pressed="false">Aperçu 3D</button>
         </div>
         <figure class="pv-photo" id="pPhotoView">
-          <img id="pPotPhoto" alt="" decoding="async" width="900" height="1125">
+          <div class="pv-scene" id="pScene"><img id="pPotPhoto" alt="" decoding="async" width="900" height="1125"></div>
           <ul class="pv-choix" id="pPhotoChoix" aria-label="Vos choix" hidden></ul>
-          <figcaption id="pPhotoNote">Photo du pot réel. Dès votre premier choix, votre bougie se construit en 3D.</figcaption>
+          <figcaption id="pPhotoNote">Votre bougie se compose à chaque choix. Image d’illustration : chaque création est unique.</figcaption>
         </figure>
         <canvas id="pCanvas" role="img" aria-label="Aperçu en 3D de votre bougie"></canvas>
         <span class="hint" aria-hidden="true">Glissez pour faire tourner</span>
@@ -1255,7 +1255,7 @@ var OPTIONS = {
   cire:   { label:'Cire', title:'La cire', help:'Une cire végétale, coulée à la main.', items:[['soja','Cire de soja'],['soja-coco','Cire de soja et coco']] },
   meche:  { label:'Mèche', title:'La mèche', help:'Douce flamme ou petit crépitement de feu de bois.', items:[['coton','Coton sans plomb'],['bois','Bois qui crépite']] },
   parfum: { label:'Parfum', title:'Le parfum', help:'Senteurs présentées dans le catalogue. Disponibilité et compatibilité à confirmer par la créatrice.', items:SCENTS.map(function(s){ return [s[0],s[0],s[1]]; }) },
-  decoIn: { label:'Déco intérieure', title:'Décoration intérieure', help:'Inspiré des créations photographiées : fleurs séchées, coquillages ou pierre polie. Chaque composition est unique.', items:[['aucune','Aucune'],['fleurs','Fleurs séchées'],['coquillages','Coquillages'],['pierre','Pierre polie','Glissée dans la cire']] },
+  decoIn: { label:'Déco intérieure', title:'Décoration intérieure', help:'Inspiré des créations du catalogue. Le parfum choisi propose son décor ; vous pouvez le changer. Chaque composition est unique.', items:[['aucune','Aucune'],['fleurs','Fleurs séchées'],['coquillages','Coquillages'],['pierre','Pierre polie','Glissée dans la cire'],['cafe','Grains de café'],['feuilles','Feuilles séchées']] },
   decoOut:{ label:'Déco extérieure', title:'Décoration extérieure', help:'Corde en jute ou ruban : ces finitions restent disponibles à la demande, sous réserve de confirmation.', items:[['aucune','Aucune'],['corde','Corde en jute'],['ruban','Ruban']] },
   bijou:  { label:'Bijou', title:'Un bijou caché ?', help:'Option conservée : modèle, prix et faisabilité à confirmer avec la créatrice.', items:[['sans','Sans bijou'],['avec','Avec un bijou']] },
   message:{ label:'Message', title:'Votre petit message', help:'Écrit à la main sur une étiquette en kraft.' }
@@ -1307,12 +1307,14 @@ function applyData(d){
   if(d.TEXTS) TEXTS = d.TEXTS; if(d.PHOTOS) PHOTOS = d.PHOTOS; if(d.STOCKS) STOCKS = d.STOCKS; if(d.LOG) LOG = d.LOG;
   if(d.EXTRA){ EXTRA = { supp:d.EXTRA.supp||{}, off:d.EXTRA.off||{}, nonValide:d.EXTRA.nonValide||{} }; }
 }
+function ensureDecos(){ var D = OPTIONS && OPTIONS.decoIn; if(!D || !D.items) return; [['cafe','Grains de café'],['feuilles','Feuilles séchées']].forEach(function(it){ if(!D.items.some(function(x){ return x[0] === it[0]; })) D.items.push(it); }); }
 var DRAFT_KEY = 'anyae-brouillon-v1';
 applyData(window.ANYAE_DATA);
 var PUBLISHED = snapshot();
 var DRAFT = null;
 try{ DRAFT = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); }catch(e){ DRAFT = null; }
 if(DRAFT && DRAFT.data) applyData(DRAFT.data); else DRAFT = null;
+ensureDecos();
 /* Aperçu depuis l'espace créatrice : la bougie en cours de saisie est montrée en 3D, sans rien publier */
 var APERCU = /[?&]apercu=1/.test(location.search) ? (function(){ try{ return JSON.parse(localStorage.getItem('anyae-apercu') || 'null'); }catch(e){ return null; } })() : null;
 if(APERCU && APERCU.name){ CANDLES = [APERCU].concat(CANDLES.filter(function(c){ return c.id !== APERCU.id; })); try{ document.documentElement.classList.add('apercu'); }catch(e){} if(location.hash !== '#bougies') history.replaceState(null, '', location.pathname + location.search + '#bougies'); }
@@ -2142,6 +2144,11 @@ function topDecor(kind, J, seed){
     for(i=0;i<2;i++){ p=disk(R*.8,.2); var d=daisy(i%2?'#F5EFE2':'#C9A6DA','#D9A93A',1); d.position.set(p[0],y+.01,p[1]); g.add(d); }
   } else if(kind==='coquillages'){
     for(i=0;i<5;i++){ p=disk(R*.85,.22); var s=shell(i===0?.16:.08+rand()*.05); s.position.set(p[0],y,p[1]); s.rotation.y=rand()*6.3; g.add(s); }
+  } else if(kind==='cafe'){
+    for(i=0;i<10;i++){ var ang=i/10*Math.PI*2+rand()*.3, rad=R*(.55+rand()*.3), bn=bean(); bn.position.set(Math.cos(ang)*rad, y+.02, Math.sin(ang)*rad); bn.rotation.set(0,-ang+rand()*.8,(rand()-.5)*.25); g.add(bn); }
+  } else if(kind==='feuilles'){
+    var palF=['#7E8B5A','#97A06B','#6E7A52','#B2A877'];
+    for(i=0;i<9;i++){ p=disk(R,.18); var lf=petal(palF[Math.floor(rand()*palF.length)], .03+rand()*.02, .006, .07+rand()*.04); lf.position.set(p[0],y,p[1]); lf.rotation.set(0,rand()*6.3,0); g.add(lf); }
   } else if(kind==='pierre'){
     var pal2=['#C8562F','#E8C9C4','#5E8C6A','#1E1E22','#9B7FB0','#B98A4A'];
     var st = stone(pal2[Math.floor(rand()*pal2.length)], .11); p=disk(R*.6,.3); st.position.set(p[0],-.02,p[1]); st.rotation.y=rand()*6; g.add(st);
@@ -2614,8 +2621,32 @@ function allowed(key, val){
   return true;
 }
 /* Aperçu du configurateur : photo réelle du pot par défaut (fiable sur tous les téléphones), 3D à la demande */
-var pView = 'photo', pLostMsg = '', pAuto = true, justSynced = false;
-function potPhoto(){ var IMP = window.ANYAE_IMG || {}, im = $('#pPotPhoto'), pot = A.POTS.filter(function(p){ return p.id===state.pot; })[0]; if(!im || !pot) return; var src = IMP['pot-' + pot.id] || IMP['pot-' + pot.id + '-carte']; if(src && im.getAttribute('src') !== src) im.src = src; im.alt = 'Photographie du ' + pot.name.toLowerCase() + ' (contenant réel, sans vos options)'; }
+var pView = 'photo', pLostMsg = '', pAuto = false, justSynced = false;
+/* Aperçu photo qui suit les choix : photo de base du pot + calques photographiques (décor, mèche bois, corde ou ruban, bijou posé sur la nappe) */
+var PERSO_L = {"bocal":{"fleurs":[34.074,34.296,37.407,16.741],"coquillages":[29.537,34.0,42.13,18.444],"pierre":[28.611,34.0,43.704,18.667],"cafe":[35.0,34.0,36.667,16.222],"feuilles":[35.37,34.0,35.833,16.074],"bois":[46.667,37.852,7.87,8.593],"corde":[25.463,40.667,46.759,26.148],"ruban":[25.926,40.889,44.907,20.074],"bijou":[62.407,74.741,15.741,16.593]},"bois":{"fleurs":[17.87,27.333,38.241,31.037],"coquillages":[14.722,27.926,34.907,30.519],"pierre":[38.796,34.0,17.222,14.519],"cafe":[14.722,31.259,37.778,25.185],"feuilles":[14.722,30.963,35.926,26.593],"bois":[31.944,39.259,6.852,6.444],"corde":[13.519,43.63,42.315,23.704],"ruban":[18.889,43.63,36.759,21.407],"bijou":[34.815,70.667,32.037,29.481]},"trois":{"fleurs":[22.685,36.889,60.741,22.444],"coquillages":[36.296,34.0,47.13,22.148],"pierre":[48.889,44.519,34.537,7.037],"cafe":[20.648,35.333,62.778,23.778],"feuilles":[26.019,38.593,49.907,18.074],"bois":[35.556,37.111,30.741,14.37],"corde":[13.519,47.333,73.148,27.556],"ruban":[14.444,47.333,70.463,26.0],"bijou":[62.963,82.593,15.37,7.481]}};
+function photoLayers(){
+  var L = PERSO_L[state.pot]; if(!L) return [];
+  var out = [];
+  if(state.decoIn && L[state.decoIn]) out.push(state.decoIn);
+  if(state.meche === 'bois' && L.bois) out.push('bois');
+  if(state.decoOut && L[state.decoOut]) out.push(state.decoOut);
+  if(state.bijou === 'avec' && L.bijou) out.push('bijou');
+  return out;
+}
+function potPhoto(){
+  var IMP = window.ANYAE_IMG || {}, im = $('#pPotPhoto'), scene = $('#pScene'), pot = A.POTS.filter(function(p){ return p.id===state.pot; })[0]; if(!im || !pot) return;
+  var L = PERSO_L[pot.id];
+  if(!L){ var src = IMP['pot-' + pot.id] || IMP['pot-' + pot.id + '-carte']; if(src && im.getAttribute('src') !== src) im.src = src; im.alt = 'Photographie du ' + pot.name.toLowerCase(); if(scene) scene.querySelectorAll('.pv-l').forEach(function(x){ x.remove(); }); return; }
+  var base = 'img/perso/' + pot.id + '-base.webp'; if(im.getAttribute('src') !== base) im.src = base;
+  if(scene && scene.dataset.pot !== pot.id){
+    scene.dataset.pot = pot.id; scene.querySelectorAll('.pv-l').forEach(function(x){ x.remove(); });
+    Object.keys(L).forEach(function(k){ var r = L[k], li = el('img', { 'class':'pv-l', alt:'', 'aria-hidden':'true', decoding:'async', src:'img/perso/' + pot.id + '-' + k + '.webp', style:'left:' + r[0] + '%;top:' + r[1] + '%;width:' + r[2] + '%;height:' + r[3] + '%' }); li.dataset.k = k; scene.appendChild(li); });
+  }
+  var on = photoLayers(), order = ['decoIn','bois','decoOut','bijou'];
+  if(scene) scene.querySelectorAll('.pv-l').forEach(function(x){ var i = on.indexOf(x.dataset.k); x.classList.toggle('on', i >= 0); x.style.zIndex = 2 + (i >= 0 ? i : 0); });
+  var parts = on.map(function(k){ return k === 'bois' ? 'mèche en bois' : k === 'bijou' ? 'bijou posé à côté' : (label(k === state.decoIn ? 'decoIn' : 'decoOut') || k).toLowerCase(); });
+  im.alt = 'Aperçu photo de votre bougie : ' + pot.name.toLowerCase() + (parts.length ? ', ' + parts.join(', ') : '');
+}
 function syncCfg(){ if(!cfg || !state.pot) return; cfg.layout(); cfg.setPot(state.pot); A.TAB_ORDER.forEach(function(k){ if(k!=='message' && state[k]) cfg.apply(k, state[k]); }); if(state.message) cfg.setMessage(state.message); cfg.finish(made()); cfg._pot = state.pot; justSynced = true; }
 function cfgLost(){
   // le navigateur a retiré la 3D (mémoire du téléphone) : on revient à la photo, sans rien perdre des choix
@@ -2625,6 +2656,7 @@ function cfgLost(){
   setView('photo');
 }
 function photoChoices(){
+  potPhoto();
   var box = $('#pPhotoChoix'); if(!box) return; box.textContent = '';
   A.TAB_ORDER.forEach(function(k){ var v = k === 'message' ? (state.message ? '« ' + state.message + ' »' : null) : label(k); if(v && !((k === 'decoIn' || k === 'decoOut') && state[k] === 'aucune')) box.appendChild(el('li', { text:v })); });
   box.hidden = !box.children.length;
@@ -2636,7 +2668,7 @@ function setView(v){
   st.classList.toggle('pv-3d', v === '3d');
   if(b1) b1.setAttribute('aria-pressed', String(v !== '3d')); if(b2) b2.setAttribute('aria-pressed', String(v === '3d'));
   var cv = $('#pCanvas'); if(cv) cv.setAttribute('aria-hidden', String(v !== '3d'));
-  if(note) note.textContent = !has3D ? 'Photo du pot réel. L’aperçu 3D n’est pas disponible sur cet appareil : vos choix restent bien enregistrés et sont listés dans le récapitulatif.' : pLostMsg || (pAuto ? 'Photo du pot réel. Dès votre premier choix, votre bougie se construit en 3D.' : 'Photo du pot réel, sans vos options. Touchez « Aperçu 3D » pour voir votre bougie.');
+  if(note) note.textContent = !has3D ? 'Photo du pot réel. L’aperçu 3D n’est pas disponible sur cet appareil : vos choix restent bien enregistrés et sont listés dans le récapitulatif.' : pLostMsg || 'Votre bougie se compose à chaque choix. Image d’illustration : chaque création est unique.';
   potPhoto();
   if(v === '3d'){
     pLostMsg = '';
@@ -2758,8 +2790,17 @@ function autoView(){
   if(pAuto && pView !== '3d' && has3D){ setView('3d'); return justSynced; }
   return false;
 }
+// décor intérieur associé à chaque parfum, d'après les bougies du catalogue (Linge propre : coquillages, Café : grains de café…)
+function dedicatedDeco(parfum){
+  var c = (A.CANDLES || []).filter(function(x){ return x.name === parfum; })[0]; if(!c) return null;
+  var d = ((c.specs || {}).deco || '').toLowerCase();
+  var v = c.floaters === 'beans' ? 'cafe' : /coquill/.test(d) ? 'coquillages' : /feuille/.test(d) ? 'feuilles' : /fleur/.test(d) ? 'fleurs' : null;
+  return v && A.OPTIONS.decoIn.items.some(function(it){ return it[0] === v; }) && !A.EXTRA.off['decoIn:' + v] && allowed('decoIn', v) === true ? v : null;
+}
 function pick(key, val){
   state[key] = val;
+  if(key === 'decoIn') state.decoAuto = false;
+  if(key === 'parfum' && (!state.decoIn || state.decoAuto)){ var dd = dedicatedDeco(val); if(dd){ state.decoIn = dd; state.decoAuto = true; if(cfg && pView === '3d'){ cfg.apply('decoIn', dd); } } else if(state.decoAuto){ state.decoIn = null; state.decoAuto = false; } }
   var synced = autoView();
   if(cfg && !synced){ cfg.apply(key, val); cfg.finish(made()); }
   renderRecap(); renderTabs();

@@ -1012,7 +1012,7 @@ var COMPO_CHOIX = [
   ['pot', 'Pot', function(){ return (E.cat.POTS || []).map(function(x){ return [x.id, x.name]; }); }],
   ['cire', 'Cire', function(){ return optItems('cire'); }],
   ['meche', 'Mèche', function(){ return optItems('meche'); }],
-  ['decoIn', 'Décor posé sur la cire', function(){ return optItems('decoIn').concat([['cafe', 'Grains de café']]); }],
+  ['decoIn', 'Décor posé sur la cire', function(){ var o = optItems('decoIn'); [['cafe','Grains de café'],['feuilles','Feuilles séchées']].forEach(function(x){ if(!o.some(function(y){ return y[0] === x[0]; })) o.push(x); }); return o; }],
   ['decoOut', 'Finition autour du pot', function(){ return optItems('decoOut'); }]
 ];
 function optItems(k){ var O = E.cat.OPTIONS && E.cat.OPTIONS[k]; return O ? O.items.map(function(it){ return [it[0], it[1]]; }) : []; }

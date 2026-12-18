@@ -1,3 +1,13 @@
+# ANYAE — Personnaliser : photo qui se compose avec les choix (18/12/2026)
+
+- **30 images générées** (Canva IA) : pour chacun des 3 pots, une photo de base vue de dessus + 9 retouches de la même photo (fleurs séchées, coquillages, pierre polie, grains de café, feuilles séchées, mèche en bois, corde en jute, ruban, petit bijou posé sur la nappe).
+- Chaque retouche est découpée automatiquement (seule la zone qui change est gardée, bords adoucis) : sur le site, les calques se superposent sur la photo de base selon les choix du client, avec un fondu. Toutes les combinaisons fonctionnent (5 décors × 2 mèches × 3 finitions × avec/sans bijou, pour chaque pot), pour 437 Ko d'images au total.
+- La photo est l'aperçu par défaut et évolue à chaque choix. La 3D reste disponible avec « Aperçu 3D ».
+- **Le parfum propose son décor**, repris des bougies du catalogue : Linge propre et Cèdre du Liban → coquillages ; Bois de oud, Clafoutis, Jasmin, Litchi épicé, Fleur de coton → fleurs séchées ; Café → grains de café ; Thé vert → feuilles séchées. Si le client choisit lui-même un décor, il est gardé.
+- Deux décors ajoutés à l'étape « Déco intérieure » (déjà présents sur les bougies du catalogue) : grains de café, feuilles séchées. Ils ont aussi leur version 3D, et ils sont disponibles dans « Ajouter une bougie » de l'Espace créatrice.
+- Mention sous la photo : « Image d'illustration : chaque création est unique ». Texte alternatif décrivant la composition pour les lecteurs d'écran.
+- Vérifié (Chromium simulé, iPhone 13 et ordinateur) : les 3 pots, parfum → décor, décor choisi par le client conservé, mèche bois, corde/ruban, bijou, changement de pot avec choix gardés, passage en 3D ; 0 erreur. Non testé sur un vrai iPhone.
+
 # ANYAE — Personnaliser : la bougie évolue avec les choix (18/12/2026)
 
 - Au choix du pot : photo réelle du pot. **Dès le premier choix du client** (cire, mèche, parfum, décor, bijou ou message), l'aperçu passe tout seul en 3D et la bougie se construit sous ses yeux.

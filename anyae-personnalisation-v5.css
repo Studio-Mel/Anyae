@@ -32,3 +32,12 @@ html.apercu body{padding-top:0!important}
 html.apercu [data-view="bougies"] .wrap{padding-top:14px}
 #pStage .pv-choix{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:44ch}
 #pStage .pv-choix li{font-size:12px;line-height:1;padding:7px 11px;border-radius:99px;background:rgba(232,203,167,.16);border:1px solid rgba(232,203,167,.4);color:#F7E9D8}
+
+/* scène photo composée */
+#pStage .pv-scene{position:relative;flex:1 1 0;min-height:0;aspect-ratio:4/5;max-width:100%;border-radius:16px;overflow:hidden;box-shadow:0 14px 38px rgba(0,0,0,.28)}
+#pStage .pv-scene img{position:absolute;display:block;max-width:none;max-height:none;border-radius:0;box-shadow:none}
+#pStage .pv-scene #pPotPhoto{inset:0;width:100%;height:100%;object-fit:cover}
+#pStage .pv-scene .pv-l{opacity:0;transition:opacity .55s ease,transform .55s ease;transform:translateY(-1.5%);pointer-events:none}
+#pStage .pv-scene .pv-l.on{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){#pStage .pv-scene .pv-l{transition:none;transform:none}}
+#pStage .pv-choix li{font-size:11.5px;padding:6px 10px}
