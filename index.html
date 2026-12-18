@@ -104,7 +104,7 @@ html,body{overflow-x:clip}
 .story-creatrice .ph.pending{display:flex;align-items:flex-end;justify-content:center;min-height:320px;border-radius:22px;background:radial-gradient(ellipse 70% 60% at 50% 40%,rgba(201,162,102,.22),transparent 70%),linear-gradient(160deg,#2a1f17,#15100c);border:1px solid rgba(201,162,102,.35);color:#E9DCC7}
 .story-creatrice .ph.pending::before{content:"";position:absolute;inset:0;margin:auto;width:84px;height:64px;background:no-repeat center/contain url("img/lotus.svg");opacity:.7;filter:saturate(.8)}
 .story-creatrice .ph.pending{position:relative}
-.ph-pending{position:relative;margin:0 0 22px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#D9C3A0}
+.ph-pending{position:relative;margin:0 0 22px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#76563C}
 [data-edit].pending{font-style:normal}
 p[data-edit].pending{color:var(--soft)}
 .real-photo{margin:0 0 20px}
@@ -768,14 +768,14 @@ body.is-home footer{position:relative;z-index:5}
   <section class="anyae-tiles" aria-labelledby="h-univers">
     <h2 id="h-univers" data-rv>Un univers de douceur</h2>
     <div class="anyae-tiles-grid">
-      <a class="anyae-tile" data-rv data-px href="#bougies"><img src="img/amb-ceramique.webp" alt="" loading="lazy"><span>Les bougies<small>Des instants à savourer</small></span></a>
-      <a class="anyae-tile" data-rv data-px href="#bijoux"><img src="img/amb-bijoux.webp" alt="" loading="lazy"><span>Les bijoux<small>Des détails qui racontent</small></span></a>
-      <a class="anyae-tile" data-rv data-px href="#personnaliser"><img src="img/amb-maison.webp" alt="" loading="lazy"><span>À votre image<small>Une attention unique</small></span></a>
+      <a class="anyae-tile" data-rv data-px href="#bougies"><img src="img/amb-ceramique.webp" alt="" loading="lazy" decoding="async" width="1200" height="800"><span>Les bougies<small>Des instants à savourer</small></span></a>
+      <a class="anyae-tile" data-rv data-px href="#bijoux"><img src="img/amb-bijoux.webp" alt="" loading="lazy" decoding="async" width="1200" height="800"><span>Les bijoux<small>Des détails qui racontent</small></span></a>
+      <a class="anyae-tile" data-rv data-px href="#personnaliser"><img src="img/amb-maison.webp" alt="" loading="lazy" decoding="async" width="1200" height="800"><span>À votre image<small>Une attention unique</small></span></a>
     </div>
   </section>
   <section class="anyae-editorial" aria-labelledby="h-attentions">
     <div class="anyae-editorial-inner">
-      <div class="arch" data-rv><img src="img/amb-maison.webp" alt="" loading="lazy" data-px></div>
+      <div class="arch" data-rv><img src="img/amb-maison.webp" alt="" loading="lazy" decoding="async" width="1200" height="800" data-px></div>
       <div data-rv>
         <div class="eyebrow">L’univers ANYAE</div>
         <h2 id="h-attentions">La beauté des petites attentions.</h2>
@@ -812,7 +812,7 @@ body.is-home footer{position:relative;z-index:5}
     <div class="show">
       <div class="stagebox photo-mode" id="cStage">
         <div class="grain" aria-hidden="true"></div>
-        <img class="stage-photo" id="cPhoto" alt="" decoding="async">
+        <img class="stage-photo" id="cPhoto" alt="" decoding="async" width="960" height="960">
         <p class="pcap" aria-hidden="true">Image d’illustration · chaque bougie est unique</p>
         <button class="view3d" id="cView" type="button"><span class="v-on">Voir en 3D</span><span class="v-off">Voir la photo</span></button>
         <p class="note3d" aria-hidden="true">Aperçu 3D indicatif · la photo fait foi, chaque création est unique</p>
@@ -846,6 +846,7 @@ body.is-home footer{position:relative;z-index:5}
         <div class="grain" aria-hidden="true"></div>
         <canvas id="pCanvas" role="img" aria-label="Aperçu en 3D de votre bougie"></canvas>
         <span class="hint" aria-hidden="true">Glissez pour faire tourner</span>
+        <button class="litbtn" id="pLit" type="button" aria-pressed="false" hidden>Aperçu allumé</button>
       </div>
       <div>
         <button class="back" id="pBack" type="button">Changer de pot</button>
@@ -2079,8 +2080,8 @@ function buildJar(type, o){
     // bocal à fermeture mécanique (type Le Parfait) : collier d'acier au col, charnière et levier à l'arrière,
     // bocal ouvert pour que la bougie brûle — rien ne passe devant l'étiquette
     var mm = metalMat();
-    var ring = new T.Mesh(new T.TorusGeometry(.64,.011,8,96), mm); ring.rotation.x = Math.PI/2; ring.position.y = .66; g.add(ring);
-    g.add(tube([[-.11,.66,-.635],[-.12,.55,-.69],[-.1,.42,-.73],[0,.39,-.745],[.1,.42,-.73],[.12,.55,-.69],[.11,.66,-.635]], .011, mm));   // levier rabattu
+    var ring = new T.Mesh(new T.TorusGeometry(.633,.008,8,96), mm); ring.rotation.x = Math.PI/2; ring.position.y = .64; g.add(ring);   // collier serré sur le col, rien ne flotte
+    // levier retiré : vu à travers le verre il ressemblait à un objet flottant
   }
   if(type==='bois'){
     var lid = new T.Group();
@@ -2678,7 +2679,7 @@ function renderRecap(){
   recap.appendChild(det);
   recap.appendChild(el('div', { 'class':'total' }, [ el('small', { text: allOk ? 'Prix total estimé, confirmé par la créatrice' : 'Les prix sont en cours de définition : la créatrice vous indiquera le prix exact en réponse à votre demande.' }), el('b', { text: allOk ? A.euro(total) : A.PAD }) ]));
   var ready = state.cire && state.meche && state.parfum;
-  var send = el('a', { 'class':'btn btn-fill', href:'#contact', text:'Préparer ma demande de commande' });
+  var send = el('a', { 'class':'btn btn-fill', href:'#contact', text:'Préparer ma demande de devis' });
   var copyBtn = el('button', { 'class':'btn btn-line', type:'button', text:'Copier ma demande' });
   if(!ready){ recap.appendChild(el('p', { style:'font-size:13px;color:var(--mute);margin:0 0 10px', text:'Choisissez au moins la cire, la mèche et le parfum.' })); }
   var out = el('div', { 'class':'msgbox', role:'status' });
@@ -2709,7 +2710,7 @@ function createConfigurator(){
   ['bocal','bois','trois'].forEach(function(id){ var j = buildJar(id, { wax:'#F4ECDD', wick:'coton', labelText:'Votre parfum' }); var holder = new T.Group(); holder.add(j.g); scene.add(holder); thumbs[id] = renderThumb(st, holder, { rx:.18, cy:.7, cz:5.4 }); scene.remove(holder); });
   function layout(){
     if(!st.resize()) return;
-    L.s = Math.min(1.45, (2*st.halfH*.7)/2.3, (2*st.halfW*.72)/2.9); L.y = .2*L.s;
+    L.s = Math.min(1.6, (2*st.halfH*.78)/2.3, (2*st.halfW*.84)/2.85); L.y = .16*L.s;   // pot plus grand, surtout sur téléphone
     plinth.scale.setScalar(L.s*PLR); placeBase();
   }
   // le pot repose exactement sur le socle : même repère incliné, bas du pot = dessus du socle
@@ -2748,7 +2749,7 @@ function createConfigurator(){
       if(key==='meche'){
         // la bougie s'allume dès qu'une mèche est choisie
         if(cur.flames) cur.g.remove(cur.flames);
-        cur.flames = new T.Group(); cur.g.add(cur.flames); cur.flames.visible = !cur.lidClosed && !!state.cire; // allumée pendant la création, éteinte quand le couvercle est fermé
+        cur.flames = new T.Group(); cur.g.add(cur.flames); syncFlame(); // éteinte par défaut ; « Aperçu allumé » l'allume, jamais pendant le coulage ni couvercle fermé
         J.wicks.forEach(function(w){ var f = makeFlame(J.wicks.length > 1 ? .8 : 1, J.wicks.length > 1 ? .5 : .9); f.position.set(w[0], J.waxT + .17, w[1]); cur.flames.add(f);
           if(hasGsap && !reduce){ f.scale.setScalar(.001); gsap.to(f.scale, { x:1, y:1, z:1, duration:.9, delay:.5, ease:'power2.out' }); } });
         if(cur.topMat) cur.topMat.emissiveIntensity = Math.max(cur.topMat.emissiveIntensity || 0, .22);
@@ -2771,24 +2772,32 @@ function createConfigurator(){
       }
       extras.tag.userData.tag.draw(msg);
     },
-    finish:function(done){ if(!cur || !cur.g.userData.lid) return; if(done) lidClose(); else lidAside(false); },
+    finish:function(done){ syncFlame(); if(!cur || !cur.g.userData.lid) return; if(done) lidClose(); else lidAside(false); },
     start:function(){ wantedC = true; if(running) return; running = true; layout(); prevT = performance.now(); requestAnimationFrame(frame); },
     stop:function(){ wantedC = false; running = false; }
   };
+  // flamme : éteinte par défaut pendant la fabrication ; l'interrupteur « Aperçu allumé » la montre (mèche choisie, cire coulée, pot ouvert)
+  var litPreview = false, litBtn = $('#pLit');
+  function syncFlame(){
+    var ok = !!(cur && cur.flames && state.meche && cur.wax && cur.wax.visible && !cur.pouring && !cur.lidClosed);
+    if(cur && cur.flames) cur.flames.visible = ok && litPreview;
+    if(litBtn){ litBtn.hidden = !ok; litBtn.setAttribute('aria-pressed', String(litPreview)); litBtn.textContent = litPreview ? 'Éteindre l’aperçu' : 'Aperçu allumé'; }
+  }
+  if(litBtn) litBtn.addEventListener('click', function(){ litPreview = !litPreview; syncFlame(); });
   // couvercle bois : posé debout contre le pot pendant la création, puis il se referme
   var LID_ON = { p:[0,.92,0], r:[0,0,0] }, LID_OFF = { p:[1.02,-.06,-.42], r:[.12,-.39,Math.PI/2 - .14] };
   function setLid(o){ var l = cur.g.userData.lid; l.position.set(o.p[0],o.p[1],o.p[2]); l.rotation.set(o.r[0],o.r[1],o.r[2]); }
   function lidAside(now){
-    var l = cur && cur.g.userData.lid; if(!l) return; cur.lidClosed = false; if(cur.flames) cur.flames.visible = true;
+    var l = cur && cur.g.userData.lid; if(!l) return; cur.lidClosed = false; syncFlame();
     if(now || !hasGsap || reduce){ setLid(LID_OFF); return; }
     gsap.to(l.position, { x:LID_OFF.p[0], y:LID_OFF.p[1], z:LID_OFF.p[2], duration:.9, ease:'power2.inOut' }); gsap.to(l.rotation, { x:LID_OFF.r[0], y:LID_OFF.r[1], z:LID_OFF.r[2], duration:.9, ease:'power2.inOut' });
   }
   function lidClose(){
     var l = cur && cur.g.userData.lid; if(!l || cur.lidClosed) return; cur.lidClosed = true; var fl = cur.flames;
-    if(!hasGsap || reduce){ setLid(LID_ON); if(fl) fl.visible = false; return; }
+    if(!hasGsap || reduce){ setLid(LID_ON); syncFlame(); return; }
     var tl = gsap.timeline({ delay:.5 });
     tl.to(l.position, { y:1.7, x:.5, duration:.7, ease:'power2.out' }).to(l.rotation, { x:0, y:0, z:0, duration:.7, ease:'power2.inOut' }, 0)
-      .to(l.position, { x:0, z:0, duration:.5, ease:'power1.inOut' }).to(l.position, { y:.92, duration:.6, ease:'power3.in', onComplete:function(){ if(fl && cur.lidClosed) fl.visible = false; sparkle(); } });
+      .to(l.position, { x:0, z:0, duration:.5, ease:'power1.inOut' }).to(l.position, { y:.92, duration:.6, ease:'power3.in', onComplete:function(){ syncFlame(); sparkle(); } });
   }
   // Remplissage photoréaliste : la cire monte doucement dans le vrai pot.
   // Pas de main 3D caricaturale ni de verseuse disproportionnée.
@@ -2796,7 +2805,7 @@ function createConfigurator(){
   var waxFillTimeline = null;
   function pour(){
     if(!cur) return;
-    var c = cur, J = c.J;
+    var c = cur, J = c.J; c.pouring = true; syncFlame();   // pas de flamme pendant le coulage
     if(waxFillTimeline) waxFillTimeline.kill();
     gsap.killTweensOf(c.wax.scale);
     c.wax.visible = true;
@@ -2814,7 +2823,7 @@ function createConfigurator(){
       },
       onComplete:function(){
         if(c !== cur) return;
-        c.wax.scale.y = 1;
+        c.wax.scale.y = 1; c.pouring = false; syncFlame();
         mat.roughness = baseRough;
         if(c.waxMat) c.waxMat.roughness = .68;
         sparkle(0,0,.4);

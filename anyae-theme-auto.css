@@ -27,3 +27,45 @@ body{background:var(--bg)!important;color:var(--ink)!important}
 #pPanel button:focus-visible,#pPots button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){#pPanel button,#pPots button{transition:none}}
 @media(max-width:760px){#pStage{border-radius:16px}#pIntro{font-size:14px}}
+
+/* ANYAE V3 — finition premium du parcours de personnalisation */
+#pCfg.cfg{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(340px,.92fr);align-items:start;gap:clamp(18px,3vw,46px)}
+#pStage.stagebox{min-height:clamp(420px,55vw,650px);position:sticky;top:88px;border-radius:26px;overflow:hidden;
+background:radial-gradient(ellipse at 50% 34%,rgba(226,184,143,.20),transparent 58%),
+linear-gradient(180deg,rgba(20,12,9,.12),rgba(22,12,9,.62)),
+url('assets/premium/atelier-bougies.webp') center/cover,#251a15;
+box-shadow:0 24px 70px rgba(15,9,6,.22),inset 0 0 0 1px rgba(230,197,160,.13)}
+#pStage.stagebox:after{content:'';position:absolute;inset:auto 0 0;height:24%;background:linear-gradient(transparent,rgba(17,10,7,.28));pointer-events:none}
+#pCanvas{width:100%;height:100%;min-height:420px;display:block;position:relative;z-index:1}
+#pStage .hint{position:absolute;z-index:2;bottom:20px;left:50%;transform:translateX(-50%);white-space:nowrap;
+padding:9px 16px;border:1px solid rgba(255,244,226,.25);border-radius:100px;
+background:rgba(22,15,12,.60);color:#fff3e5;backdrop-filter:blur(12px);font-size:12px;letter-spacing:.03em}
+#pPots.pots{gap:14px;margin-bottom:24px}
+#pPanel.panel{border-radius:20px;line-height:1.55}
+#pTabs.tabs{gap:7px;flex-wrap:wrap}
+#pRecap.recap{border-radius:16px}
+#pIntro{max-width:70ch;opacity:.85}
+@media (max-width:900px){
+ #pCfg.cfg{grid-template-columns:1fr;gap:18px}
+ #pStage.stagebox{position:relative;top:auto;min-height:420px;max-height:62vh}
+ #pCanvas{min-height:420px}
+}
+@media (max-width:540px){
+ #pStage.stagebox{min-height:340px;max-height:52vh;border-radius:18px}
+ #pCanvas{min-height:340px}
+ #pStage .hint{bottom:12px;font-size:11px}
+ #pPots.pots{gap:9px}
+}
+@media(prefers-color-scheme:light){
+ #pStage.stagebox{box-shadow:0 24px 70px rgba(70,42,26,.14),inset 0 0 0 1px rgba(106,68,43,.12)}
+}
+@media(prefers-reduced-motion:reduce){#pStage .hint{backdrop-filter:none}}
+
+#pStage .litbtn{position:absolute;z-index:3;top:14px;right:14px;min-height:44px;padding:0 16px;border-radius:100px;border:1px solid rgba(255,244,226,.35);background:rgba(22,15,12,.62);color:#fff3e5;font:500 13px/1 Jost,system-ui,sans-serif;letter-spacing:.03em;backdrop-filter:blur(10px);cursor:pointer}
+#pStage .litbtn[aria-pressed="true"]{background:#d7a868;color:#241812;border-color:#d7a868}
+#pStage .litbtn:focus-visible{outline:2px solid #e3bd89;outline-offset:3px}
+/* cibles tactiles >= 44 px */
+.flink,#cView,.view3d,.fbtn,#kMaps,#kInsta,#kFb,#ftMsg,#ftRdv{min-height:46px!important;display:inline-flex;align-items:center;justify-content:center}
+.flink{padding:0 4px}
+@media(prefers-color-scheme:dark){.ph-pending{color:#CDAE8B!important}}
+#ftMsg,#ftRdv{min-height:48px!important;height:auto!important;box-sizing:border-box;padding-top:12px!important;padding-bottom:12px!important}
