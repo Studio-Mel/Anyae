@@ -852,7 +852,8 @@ body.is-home footer{position:relative;z-index:5}
         </div>
         <figure class="pv-photo" id="pPhotoView">
           <img id="pPotPhoto" alt="" decoding="async" width="900" height="1125">
-          <figcaption id="pPhotoNote">Photo du pot réel. Vos choix (cire, décors, bijou, message) se voient en Aperçu 3D et sont listés dans le récapitulatif.</figcaption>
+          <ul class="pv-choix" id="pPhotoChoix" aria-label="Vos choix" hidden></ul>
+          <figcaption id="pPhotoNote">Photo du pot réel. Dès votre premier choix, votre bougie se construit en 3D.</figcaption>
         </figure>
         <canvas id="pCanvas" role="img" aria-label="Aperçu en 3D de votre bougie"></canvas>
         <span class="hint" aria-hidden="true">Glissez pour faire tourner</span>
@@ -2613,15 +2614,20 @@ function allowed(key, val){
   return true;
 }
 /* Aperçu du configurateur : photo réelle du pot par défaut (fiable sur tous les téléphones), 3D à la demande */
-var pView = 'photo', pLostMsg = '';
+var pView = 'photo', pLostMsg = '', pAuto = true, justSynced = false;
 function potPhoto(){ var IMP = window.ANYAE_IMG || {}, im = $('#pPotPhoto'), pot = A.POTS.filter(function(p){ return p.id===state.pot; })[0]; if(!im || !pot) return; var src = IMP['pot-' + pot.id] || IMP['pot-' + pot.id + '-carte']; if(src && im.getAttribute('src') !== src) im.src = src; im.alt = 'Photographie du ' + pot.name.toLowerCase() + ' (contenant réel, sans vos options)'; }
-function syncCfg(){ if(!cfg || !state.pot) return; cfg.layout(); cfg.setPot(state.pot); A.TAB_ORDER.forEach(function(k){ if(k!=='message' && state[k]) cfg.apply(k, state[k]); }); if(state.message) cfg.setMessage(state.message); cfg.finish(made()); cfg._pot = state.pot; }
+function syncCfg(){ if(!cfg || !state.pot) return; cfg.layout(); cfg.setPot(state.pot); A.TAB_ORDER.forEach(function(k){ if(k!=='message' && state[k]) cfg.apply(k, state[k]); }); if(state.message) cfg.setMessage(state.message); cfg.finish(made()); cfg._pot = state.pot; justSynced = true; }
 function cfgLost(){
   // le navigateur a retiré la 3D (mémoire du téléphone) : on revient à la photo, sans rien perdre des choix
   if(cfg){ try{ cfg.stop(); }catch(e){} } cfg = null;
   var old = $('#pCanvas'); if(old){ var c = old.cloneNode(false); old.parentNode.replaceChild(c, old); }
   pLostMsg = 'L’aperçu 3D a été interrompu par le navigateur (mémoire de l’appareil). Vos choix sont bien gardés : touchez « Aperçu 3D » pour réessayer.';
   setView('photo');
+}
+function photoChoices(){
+  var box = $('#pPhotoChoix'); if(!box) return; box.textContent = '';
+  A.TAB_ORDER.forEach(function(k){ var v = k === 'message' ? (state.message ? '« ' + state.message + ' »' : null) : label(k); if(v && !((k === 'decoIn' || k === 'decoOut') && state[k] === 'aucune')) box.appendChild(el('li', { text:v })); });
+  box.hidden = !box.children.length;
 }
 function setView(v){
   var st = $('#pStage'), b1 = $('#pViewPhoto'), b2 = $('#pView3d'), note = $('#pPhotoNote');
@@ -2630,7 +2636,7 @@ function setView(v){
   st.classList.toggle('pv-3d', v === '3d');
   if(b1) b1.setAttribute('aria-pressed', String(v !== '3d')); if(b2) b2.setAttribute('aria-pressed', String(v === '3d'));
   var cv = $('#pCanvas'); if(cv) cv.setAttribute('aria-hidden', String(v !== '3d'));
-  if(note) note.textContent = !has3D ? 'Photo du pot réel. L’aperçu 3D n’est pas disponible sur cet appareil : vos choix restent bien enregistrés et sont listés dans le récapitulatif.' : pLostMsg || 'Photo du pot réel. Vos choix (cire, décors, bijou, message) se voient en Aperçu 3D et sont listés dans le récapitulatif.';
+  if(note) note.textContent = !has3D ? 'Photo du pot réel. L’aperçu 3D n’est pas disponible sur cet appareil : vos choix restent bien enregistrés et sont listés dans le récapitulatif.' : pLostMsg || (pAuto ? 'Photo du pot réel. Dès votre premier choix, votre bougie se construit en 3D.' : 'Photo du pot réel, sans vos options. Touchez « Aperçu 3D » pour voir votre bougie.');
   potPhoto();
   if(v === '3d'){
     pLostMsg = '';
@@ -2638,7 +2644,7 @@ function setView(v){
     if(state.pot){ if(cfg._pot !== state.pot) syncCfg(); else cfg.layout(); if(location.hash === '#personnaliser') cfg.start(); }
   } else if(cfg) cfg.stop();
 }
-(function(){ var b1 = $('#pViewPhoto'), b2 = $('#pView3d'); if(b1) b1.addEventListener('click', function(){ setView('photo'); }); if(b2){ if(!has3D){ b2.disabled = true; b2.textContent = '3D indisponible'; } b2.addEventListener('click', function(){ setView('3d'); }); } })();
+(function(){ var b1 = $('#pViewPhoto'), b2 = $('#pView3d'); if(b1) b1.addEventListener('click', function(){ pAuto = false; setView('photo'); }); if(b2){ if(!has3D){ b2.disabled = true; b2.textContent = '3D indisponible'; } b2.addEventListener('click', function(){ setView('3d'); }); } })();
 function renderPots(){
   potsBox.textContent = '';
   A.POTS.filter(function(p){ return p.actif!==false; }).forEach(function(p){
@@ -2705,7 +2711,7 @@ function renderPanel0(){
     var inp = el('input', { id:'pMsg', maxlength:'40', placeholder:'Ex. : Joyeux anniversaire Maman', autocomplete:'off' }); inp.value = state.message;
     var cnt = el('p', { 'class':'count', 'aria-live':'polite', text: state.message.length + ' / 40' });
     var tmr = null;
-    inp.addEventListener('input', function(){ state.message = inp.value; cnt.textContent = inp.value.length + ' / 40'; clearTimeout(tmr); tmr = setTimeout(function(){ if(cfg) cfg.setMessage(state.message); msgPreview(); renderTabs(); renderRecap(); }, 220); });
+    inp.addEventListener('input', function(){ state.message = inp.value; cnt.textContent = inp.value.length + ' / 40'; clearTimeout(tmr); tmr = setTimeout(function(){ var sy = state.message ? autoView() : false; if(cfg && !sy) cfg.setMessage(state.message); msgPreview(); renderTabs(); renderRecap(); }, 220); });
     f.appendChild(inp); panel.appendChild(f); panel.appendChild(cnt); return;
   }
   var box = el('div', { 'class':'opts' + (tab==='parfum'?' scroll':'') , role:'group', 'aria-label':O.title });
@@ -2746,15 +2752,23 @@ function priceTag(key, val){
   return el('small', { 'class':'supp', text:p > 0 ? '+ ' + A.euro(p) : 'inclus' });
 }
 function made(){ return A.TAB_ORDER.every(function(k){ return k === 'message' || !!state[k]; }); }
+function autoView(){
+  // la bougie se construit sous les yeux du client : au premier choix, l'aperçu passe en 3D (sauf s'il a choisi la photo lui-même)
+  justSynced = false;
+  if(pAuto && pView !== '3d' && has3D){ setView('3d'); return justSynced; }
+  return false;
+}
 function pick(key, val){
   state[key] = val;
-  if(cfg){ cfg.apply(key, val); cfg.finish(made()); }
+  var synced = autoView();
+  if(cfg && !synced){ cfg.apply(key, val); cfg.finish(made()); }
   renderRecap(); renderTabs();
   renderPanel();
   setTimeout(nextTab, reduce ? 0 : 700);
 }
 function label(key){ var v = state[key]; if(!v) return null; var it = A.OPTIONS[key].items.filter(function(i){ return i[0]===v; })[0]; return it ? it[1] : v; }
 function renderRecap(){
+  photoChoices();
   recap.textContent = '';
   var pot = A.POTS.filter(function(p){ return p.id===state.pot; })[0]; if(!pot) return;
   var potDesc = pot.name + ([pot.poids, pot.dimensions].filter(Boolean).length ? ' (' + [pot.poids, pot.dimensions].filter(Boolean).join(', ') + ')' : '');
@@ -2841,7 +2855,7 @@ function createConfigurator(){
         cur.waxMat.color.copy(col(c)); cur.topMat.color.copy(col(c)); cur.topMat.emissive.copy(col(c));
         if(!cur.wax.visible || cur.wax.scale.y < .999){ cur.wax.visible = true; if(hasGsap && !reduce){ pour(); } else cur.wax.scale.y = 1; }
       }
-      if(key==='meche'){ setWick(cur.wicks, J, val); if(hasGsap && !reduce) cur.wicks.children.forEach(function(w){ w.scale.y = .01; gsap.to(w.scale, { y:1, duration:.8, ease:'back.out(2)' }); }); }
+      if(key==='meche'){ setWick(cur.wicks, J, val); if(hasGsap && !reduce) cur.wicks.children.forEach(function(w){ var y0 = w.scale.y; w.scale.y = y0*.01; gsap.to(w.scale, { y:y0, duration:.8, ease:'back.out(2)' }); }); }
       if(key==='meche'){
         // la bougie s'allume dès qu'une mèche est choisie
         if(cur.flames) cur.g.remove(cur.flames);

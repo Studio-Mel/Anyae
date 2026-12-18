@@ -30,3 +30,5 @@ html.apercu .top,html.apercu footer,html.apercu #filmC,html.apercu [data-view="b
 html.apercu [data-view="bougies"] .show ~ *{display:none!important}
 html.apercu body{padding-top:0!important}
 html.apercu [data-view="bougies"] .wrap{padding-top:14px}
+#pStage .pv-choix{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:44ch}
+#pStage .pv-choix li{font-size:12px;line-height:1;padding:7px 11px;border-radius:99px;background:rgba(232,203,167,.16);border:1px solid rgba(232,203,167,.4);color:#F7E9D8}

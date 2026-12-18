@@ -1,3 +1,11 @@
+# ANYAE — Personnaliser : la bougie évolue avec les choix (18/12/2026)
+
+- Au choix du pot : photo réelle du pot. **Dès le premier choix du client** (cire, mèche, parfum, décor, bijou ou message), l'aperçu passe tout seul en 3D et la bougie se construit sous ses yeux.
+- Si le client revient sur « Photo réelle » lui-même, on respecte son choix (plus de bascule automatique). La photo affiche alors **la liste de ses choix** sous forme d'étiquettes, mise à jour à chaque choix.
+- Sans 3D possible, ou après une coupure de la 3D : photo + liste des choix.
+- Corrigé : la mèche en bois devenait géante dans « Personnaliser » (l'animation d'apparition écrasait sa taille réelle).
+- Vérifié (Chromium simulé, iPhone 13 et ordinateur) : photo au choix du pot → 3D après la cire → photo choisie par le client respectée, avec ses 6 choix affichés ; 0 erreur ; tests précédents OK. Non testé sur un vrai iPhone.
+
 # ANYAE — Ajouter une bougie depuis l'Espace créatrice (18/12/2026)
 
 ## Ajouté
