@@ -137,6 +137,14 @@ table.t td.n{text-align:right;white-space:nowrap}
 .side .grp:first-child{margin-top:2px}
 .grp-h{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:22px 0 10px;font-weight:500}
 
+/* maintenir pour confirmer */
+.btn.hold{position:relative;overflow:hidden;min-height:44px;touch-action:none;user-select:none;-webkit-user-select:none}
+.btn.hold .hold-fill{position:absolute;inset:0;background:#E8C3B0;transform:scaleX(0);transform-origin:left center;transition:transform 200ms linear}
+.btn.hold .hold-lab{position:relative}
+.btn.hold.holding{color:#5A1E10}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.btn.hold .hold-fill{transition:none!important;opacity:.6}}
+
 </style>
 </head>
 <body>
@@ -374,7 +382,32 @@ E.sheet = function(title, build, actions){
   var f = pane.querySelector('input,select,textarea'); if(f && window.innerWidth > 820) setTimeout(function(){ f.focus(); }, 50);
   return close;
 };
-E.confirm = function(text, yes){ E.sheet('Confirmer', function(b){ b.appendChild(h('p', { text:text })); }, function(row, close){ row.appendChild(h('button', { 'class':'btn danger', type:'button', text:'Oui, confirmer', onclick:function(){ close(); yes(); } })); row.appendChild(h('button', { 'class':'btn ghost', type:'button', text:'Annuler', onclick:close })); }); };
+/* Confirmation. Action destructrice (supprimer, effacer, restaurer, vider) : « maintenir pour confirmer »
+   — souris/doigt : rester appuyé 1,2 s ; clavier : maintenir Entrée ou Espace 1,2 s. Relâcher avant annule. */
+E.confirm = function(text, yes){
+  var danger = /supprim|effac|restaur|vider|écras/i.test(text), hid = 'hold-' + uid();
+  E.sheet('Confirmer', function(b){ b.appendChild(h('p', { text:text }));
+    if(danger) b.appendChild(h('p', { id:hid, 'class':'muted', text:'Action définitive : maintenez le bouton appuyé une seconde (souris, doigt, ou touche Entrée / Espace maintenue). Relâchez avant la fin pour annuler.' })); },
+  function(row, close){
+    if(!danger){ row.appendChild(h('button', { 'class':'btn danger', type:'button', text:'Oui, confirmer', onclick:function(){ close(); yes(); } })); }
+    else {
+      var fill = h('span', { 'class':'hold-fill', 'aria-hidden':'true' }), lab = h('span', { 'class':'hold-lab', text:'Maintenir pour confirmer' });
+      var b = h('button', { 'class':'btn danger hold', type:'button', 'aria-describedby':hid }, [ fill, lab ]), live = h('span', { 'class':'sr', 'aria-live':'assertive' });
+      var t = null, done = false, DUR = 1200;
+      function start(){ if(t || done) return; b.classList.add('holding'); fill.style.transitionDuration = DUR + 'ms'; fill.style.transform = 'scaleX(1)'; live.textContent = 'Maintenez…';
+        t = setTimeout(function(){ done = true; t = null; live.textContent = 'Confirmé'; close(); yes(); }, DUR); }
+      function stop(){ if(!t) return; clearTimeout(t); t = null; b.classList.remove('holding'); fill.style.transitionDuration = '200ms'; fill.style.transform = 'scaleX(0)'; live.textContent = 'Annulé : maintenez jusqu’au bout pour confirmer.'; }
+      b.addEventListener('pointerdown', function(e){ e.preventDefault(); b.setPointerCapture && b.setPointerCapture(e.pointerId); start(); });
+      ['pointerup','pointercancel','pointerleave'].forEach(function(ev){ b.addEventListener(ev, stop); });
+      b.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); if(!e.repeat) start(); } });
+      b.addEventListener('keyup', function(e){ if(e.key === 'Enter' || e.key === ' ') stop(); });
+      b.addEventListener('click', function(e){ e.preventDefault(); });   // un simple clic ne supprime jamais
+      b.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+      row.appendChild(b); row.appendChild(live);
+    }
+    row.appendChild(h('button', { 'class':'btn ghost', type:'button', text:'Annuler', onclick:close }));
+  });
+};
 /* champs : { k, label, type, opts, hint, full, ph } ; type : text, textarea, number, money, date, time, select, check, email, tel, url, ref */
 E.field = function(f, obj, onchange){
   var id = 'f-' + uid(), v = obj[f.k], inp;

@@ -1,3 +1,27 @@
+# ANYAE — V4 micro-interactions (18/12/2026)
+
+Base : site V3 en ligne (commit 5c52945), pas l'ancienne base du pack (a14f903), pour ne rien perdre de la V3.
+
+## Ajouté
+- `anyae-interactions-v4.css` / `.js` (fichiers du pack, branchés sur toutes les pages).
+- 6 effets du pack conservés : rebond des boutons, boutons magnétiques (ordinateur), indicateur glissant des étapes de personnalisation, menu qui s'ouvre depuis le bouton, inclinaison des tuiles, chargement des images.
+  - Corrigé : l'indicateur d'étapes disparaissait à chaque changement d'étape (les étapes sont redessinées) → il est remis à chaque rendu.
+  - Corrigé : l'inclinaison écrasait l'animation d'apparition des tuiles → elle passe par des variables CSS.
+- **Recherche** (loupe dans l'en-tête) : cherche uniquement dans les 16 références du site (12 bougies/lampions + 4 trios), par nom, senteur, pierre, description, sans accents. Choisir un résultat ouvre la fiche. Clavier : flèches, Entrée, Échap. Aucun produit inventé ; message clair si rien ne correspond.
+- **Cœur liquide (favoris)** à côté du nom dans chaque fiche bougie / bijou. `aria-pressed`, libellé « Ajouter … aux favoris / Retirer … des favoris », annonce lecteur d'écran. Favoris gardés sur l'appareil (localStorage `anyae-favoris`), uniquement quand la visiteuse clique : rien n'est envoyé, aucun cookie de suivi, donc pas de bandeau de consentement nécessaire. Les favoris s'affichent quand on ouvre la recherche vide.
+- **Maintenir pour confirmer** dans l'Espace créatrice, seulement pour les actions définitives (supprimer, effacer, restaurer, vider, écraser) : maintenir le bouton 1,2 s à la souris, au doigt ou avec Entrée/Espace maintenue ; un simple clic ne fait rien ; consigne lue par les lecteurs d'écran. Les autres confirmations restent « Oui, confirmer ».
+
+## Pas fait (volontairement)
+- **Bouton à progression** sur le formulaire de devis : non installé, car le formulaire ne fait pas encore d'envoi réel (il prépare un message). Le pack interdit un succès simulé. À faire le jour où un vrai envoi sera branché, avec l'accord de Melvyn.
+
+## Vérifié
+- Chromium ordinateur 1280 px et iPhone 13 simulé : recherche (bougie et bijou), ouverture de la fiche, favori, persistance après rechargement, recherche sans résultat, indicateur d'étapes, maintien dans l'Espace créatrice (clic court refusé, maintien accepté). 0 erreur.
+- Audit 375 / 430 / 768 / 1024 / 1440 px × clair / sombre : aucun débordement, aucune cible < 44 px.
+- Contraste WCAG AA : toutes les pages passent. Tests existants (pages, 3D, sans WebGL, configurateur, Espace créatrice, thème sombre) : OK.
+
+## Non vérifié
+- Safari réel / vrai iPhone, VoiceOver, Firefox. À tester par Melvyn sur son iPhone.
+
 # ANYAE — CHANGELOG (finition premium V3)
 
 Base : la version en ligne (commit a14f903, qui inclut déjà le pack « personnalisation V2 »), plus les apports du pack « ANYAE-REFONTE-PREMIUM-COMPLET-POUR-CLAUDE ».
