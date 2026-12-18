@@ -1,3 +1,23 @@
+# ANYAE — V5 personnalisation conservée (18/12/2026)
+
+Fusion faite sur le site en ligne (V4, commit 09d4f21), pas sur la base du pack, pour ne rien perdre des V3/V4.
+
+## Ajouté / modifié
+- **La zone de personnalisation reste complète** : pots, cire, mèche, parfum, décors, bijou, message, récapitulatif, demande de devis.
+- **Photo réelle du pot par défaut** dans le grand cadre (plus de cadre vide sur iPhone), avec deux boutons « Photo réelle » / « Aperçu 3D » (44 px min., clavier, `aria-pressed`). La photo change avec le pot choisi. La légende précise que la photo montre le contenant réel sans les options.
+- **3D plus fiable** : la 3D n'est créée que si on la demande (moins de mémoire utilisée sur téléphone). Si le navigateur coupe la 3D (mémoire), le site repasse tout seul sur la photo avec un message, sans rien perdre ; « Aperçu 3D » la relance. Sans WebGL : bouton « 3D indisponible » et photo.
+- **Parcours** : boutons « ← étape précédente » / « étape suivante → » sous chaque étape ; à la dernière étape, « Voir le récapitulatif ».
+- **Téléphone** : cadre plus grand (460 px sur iPhone 13 au lieu de 340), bouton « Aperçu allumé » placé sous la barre pour ne pas la chevaucher.
+- Message, ruban/corde, bijou et toutes les options **gardés** quand on passe photo ↔ 3D, quand on change de pot, et après une coupure de la 3D.
+- Rien d'inventé : aucun prix, disponibilité, photo ou décor ajouté. Les fonds `atelier-*.webp` étaient déjà sur le site.
+
+## Vérifié (Chromium simulé : iPhone 13, iPad mini, ordinateur 1440 px)
+- Photo par défaut chargée ; choix faits en mode photo → bien appliqués en 3D ; changement de pot en 3D → tous les choix gardés (message « Pour Maman » compris) ; coupure 3D simulée → retour photo + message, relance OK, récapitulatif identique ; demande de devis complète pré-remplie dans le formulaire de contact. 0 erreur.
+- Audit 375 / 430 / 768 / 1024 / 1440 px, clair et sombre : aucun débordement, aucune cible < 44 px. Contraste AA : OK. Tests V3/V4 (pages, sans WebGL, flamme, recherche, favoris, Espace créatrice) : OK.
+
+## Non vérifié
+- Safari iOS sur un vrai iPhone (la coupure de 3D a été simulée, pas reproduite sur un vrai téléphone), VoiceOver, Firefox.
+
 # ANYAE — V4 micro-interactions (18/12/2026)
 
 Base : site V3 en ligne (commit 5c52945), pas l'ancienne base du pack (a14f903), pour ne rien perdre de la V3.

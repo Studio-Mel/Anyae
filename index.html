@@ -725,6 +725,7 @@ body.is-home footer{position:relative;z-index:5}
 <link rel="stylesheet" href="anyae-nouveau.css">
 <link rel="stylesheet" href="anyae-theme-auto.css">
 <link rel="stylesheet" href="anyae-interactions-v4.css">
+<link rel="stylesheet" href="anyae-personnalisation-v5.css">
 </head>
 <body>
 <script>try{sessionStorage.setItem('anyae-intro','1')}catch(e){}</script>
@@ -845,6 +846,14 @@ body.is-home footer{position:relative;z-index:5}
     <div class="cfg" id="pCfg">
       <div class="stagebox" id="pStage">
         <div class="grain" aria-hidden="true"></div>
+        <div class="pv-bar" role="group" aria-label="Mode d’aperçu">
+          <button type="button" id="pViewPhoto" aria-pressed="true">Photo réelle</button>
+          <button type="button" id="pView3d" aria-pressed="false">Aperçu 3D</button>
+        </div>
+        <figure class="pv-photo" id="pPhotoView">
+          <img id="pPotPhoto" alt="" decoding="async" width="900" height="1125">
+          <figcaption id="pPhotoNote">Photo du pot réel. Vos choix (cire, décors, bijou, message) se voient en Aperçu 3D et sont listés dans le récapitulatif.</figcaption>
+        </figure>
         <canvas id="pCanvas" role="img" aria-label="Aperçu en 3D de votre bougie"></canvas>
         <span class="hint" aria-hidden="true">Glissez pour faire tourner</span>
         <button class="litbtn" id="pLit" type="button" aria-pressed="false" hidden>Aperçu allumé</button>
@@ -1909,7 +1918,7 @@ function makeStage(canvas){
   var cam = new T.PerspectiveCamera(30, 1, .1, 60); cam.position.set(0,.3,8.2); cam.lookAt(0,0,0);
   var st = { r:r, scene:scene, cam:cam, env:envTex, lights:lights, W:1, H:1, halfH:Math.tan(T.MathUtils.degToRad(15))*8.2, halfW:1 };
   st.resize = function(){
-    var box = canvas.parentNode; st.W = box.clientWidth; st.H = box.clientHeight;
+    var box = canvas.parentNode; if(!box || !canvas.isConnected) return false; st.W = box.clientWidth; st.H = box.clientHeight;
     if(!st.W || !st.H) return false;
     r.setSize(st.W, st.H, false); cam.aspect = st.W/st.H; cam.updateProjectionMatrix(); st.halfW = st.halfH*cam.aspect; return true;
   };
@@ -2556,6 +2565,33 @@ function allowed(key, val){
   }
   return true;
 }
+/* Aperçu du configurateur : photo réelle du pot par défaut (fiable sur tous les téléphones), 3D à la demande */
+var pView = 'photo', pLostMsg = '';
+function potPhoto(){ var IMP = window.ANYAE_IMG || {}, im = $('#pPotPhoto'), pot = A.POTS.filter(function(p){ return p.id===state.pot; })[0]; if(!im || !pot) return; var src = IMP['pot-' + pot.id] || IMP['pot-' + pot.id + '-carte']; if(src && im.getAttribute('src') !== src) im.src = src; im.alt = 'Photographie du ' + pot.name.toLowerCase() + ' (contenant réel, sans vos options)'; }
+function syncCfg(){ if(!cfg || !state.pot) return; cfg.layout(); cfg.setPot(state.pot); A.TAB_ORDER.forEach(function(k){ if(k!=='message' && state[k]) cfg.apply(k, state[k]); }); if(state.message) cfg.setMessage(state.message); cfg.finish(made()); cfg._pot = state.pot; }
+function cfgLost(){
+  // le navigateur a retiré la 3D (mémoire du téléphone) : on revient à la photo, sans rien perdre des choix
+  if(cfg){ try{ cfg.stop(); }catch(e){} } cfg = null;
+  var old = $('#pCanvas'); if(old){ var c = old.cloneNode(false); old.parentNode.replaceChild(c, old); }
+  pLostMsg = 'L’aperçu 3D a été interrompu par le navigateur (mémoire de l’appareil). Vos choix sont bien gardés : touchez « Aperçu 3D » pour réessayer.';
+  setView('photo');
+}
+function setView(v){
+  var st = $('#pStage'), b1 = $('#pViewPhoto'), b2 = $('#pView3d'), note = $('#pPhotoNote');
+  if(v === '3d' && !has3D) v = 'photo';
+  pView = v; if(!st) return;
+  st.classList.toggle('pv-3d', v === '3d');
+  if(b1) b1.setAttribute('aria-pressed', String(v !== '3d')); if(b2) b2.setAttribute('aria-pressed', String(v === '3d'));
+  var cv = $('#pCanvas'); if(cv) cv.setAttribute('aria-hidden', String(v !== '3d'));
+  if(note) note.textContent = !has3D ? 'Photo du pot réel. L’aperçu 3D n’est pas disponible sur cet appareil : vos choix restent bien enregistrés et sont listés dans le récapitulatif.' : pLostMsg || 'Photo du pot réel. Vos choix (cire, décors, bijou, message) se voient en Aperçu 3D et sont listés dans le récapitulatif.';
+  potPhoto();
+  if(v === '3d'){
+    pLostMsg = '';
+    if(!cfg){ cfg = createConfigurator(); var cv2 = $('#pCanvas'); cv2.addEventListener('webglcontextlost', function(e){ e.preventDefault(); cfgLost(); }, { once:true }); }
+    if(state.pot){ if(cfg._pot !== state.pot) syncCfg(); else cfg.layout(); if(location.hash === '#personnaliser') cfg.start(); }
+  } else if(cfg) cfg.stop();
+}
+(function(){ var b1 = $('#pViewPhoto'), b2 = $('#pView3d'); if(b1) b1.addEventListener('click', function(){ setView('photo'); }); if(b2){ if(!has3D){ b2.disabled = true; b2.textContent = '3D indisponible'; } b2.addEventListener('click', function(){ setView('3d'); }); } })();
 function renderPots(){
   potsBox.textContent = '';
   A.POTS.filter(function(p){ return p.actif!==false; }).forEach(function(p){
@@ -2576,7 +2612,7 @@ function choosePot(id){
     potsBox.style.display = 'none'; cfgBox.classList.add('on');
     $('#pIntro').textContent = 'Composez votre bougie, elle prend forme sous vos yeux.';
     tab = A.TAB_ORDER.filter(function(k){ return k==='message' ? !state.message : !state[k]; })[0] || 'cire';
-    if(cfg){ cfg.layout(); cfg.setPot(id); A.TAB_ORDER.forEach(function(k){ if(k!=='message' && state[k]) cfg.apply(k, state[k]); }); if(state.message) cfg.setMessage(state.message); cfg.finish(made()); cfg.start(); }
+    if(pView === '3d' && cfg){ syncCfg(); cfg.start(); potPhoto(); } else { if(cfg) cfg._pot = null; setView(pView); }
     renderTabs(); renderPanel(); renderRecap();
     if(dropped.length) $('#pIntro').textContent = 'Avec ce pot, choisissez à nouveau : ' + dropped.join(', ') + '.';
     if(hasGsap && !reduce) gsap.fromTo(cfgBox, { opacity:0, y:16 }, { opacity:1, y:0, duration:.6, ease:'power3.out' });
@@ -2600,7 +2636,19 @@ function renderTabs(){
   panel.setAttribute('aria-labelledby', 'tab-'+tab);
 }
 function nextTab(){ var i = A.TAB_ORDER.indexOf(tab); if(i < A.TAB_ORDER.length-1){ tab = A.TAB_ORDER[i+1]; } renderTabs(); renderPanel(); }
-function renderPanel(){
+function renderPanel(){ renderPanel0(); stepNav(); }
+function stepNav(){
+  var i = A.TAB_ORDER.indexOf(tab), n = A.TAB_ORDER.length, nav = el('div', { 'class':'stepnav' });
+  var prev = el('button', { 'class':'btn btn-line', type:'button', text:'← ' + (i > 0 ? stepName(A.TAB_ORDER[i-1]) : '') });
+  prev.setAttribute('aria-label', i > 0 ? 'Étape précédente : ' + stepName(A.TAB_ORDER[i-1]) : 'Étape précédente');
+  if(i <= 0) prev.hidden = true;
+  prev.addEventListener('click', function(){ tab = A.TAB_ORDER[i-1]; renderTabs(); renderPanel(); var t = $('#tab-' + tab); if(t) t.focus(); });
+  var last = i >= n-1, next = el('button', { 'class':'btn btn-fill', type:'button', text: last ? 'Voir le récapitulatif' : stepName(A.TAB_ORDER[i+1]) + ' →' });
+  next.setAttribute('aria-label', last ? 'Voir le récapitulatif de ma bougie' : 'Étape suivante : ' + stepName(A.TAB_ORDER[i+1]));
+  next.addEventListener('click', function(){ if(last){ recap.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block:'start' }); var h = recap.querySelector('a,button'); if(h) setTimeout(function(){ h.focus({ preventScroll:true }); }, reduce ? 0 : 500); return; } tab = A.TAB_ORDER[i+1]; renderTabs(); renderPanel(); var t = $('#tab-' + tab); if(t) t.focus(); });
+  nav.appendChild(prev); nav.appendChild(next); panel.appendChild(nav);
+}
+function renderPanel0(){
   var O = A.OPTIONS[tab]; panel.textContent = '';
   panel.appendChild(el('p', { 'class':'step', text:'Étape ' + (A.TAB_ORDER.indexOf(tab) + 1) + ' sur ' + A.TAB_ORDER.length })); panel.appendChild(el('h3', { text: tab==='meche' && state.pot==='trois' ? 'Le type des 3 mèches' : O.title })); panel.appendChild(el('p', { 'class':'help', text:O.help }));
   var needWax = ['decoIn','bijou'].indexOf(tab) >= 0 && !state.cire;
@@ -2903,7 +2951,7 @@ if(!has3D){
   function photoThumbs(ul, list, imgOf, info, sel){ if(!ul || ul.children.length) return; list.forEach(function(x, i){ var b = el('button', { 'class':'thumb', type:'button', 'aria-current':i===0?'true':'false' }, [ el('span', { 'class':'pic real' }, [ el('img', { src:imgOf(x) || '', alt:'' }) ]), el('span', { 'class':'nm', text:x.name }) ]); b.addEventListener('click', function(){ $$('.thumb', ul).forEach(function(t){ t.setAttribute('aria-current','false'); }); b.setAttribute('aria-current','true'); info(i, true); photoStage(sel, imgOf(x)); }); ul.appendChild(el('li', null, [b])); }); }
   A.onEnter('bougies', function(){ if(!candleInfo._done){ candleInfo(0,false); candleInfo._done=1; photoStage('#cStage', candleImg(A.CANDLES[0])); photoThumbs($('#cThumbs'), A.CANDLES, candleImg, candleInfo, '#cStage'); } });
   A.onEnter('bijoux', function(){ if(!jewelInfo._done){ jewelInfo(0,false); jewelInfo._done=1; photoStage('#jStage', jewelImg(A.BIJOUX[0])); photoThumbs($('#jThumbs'), A.BIJOUX, jewelImg, jewelInfo, '#jStage'); } });
-  (function(){ var b = $('#pStage'); if(b) b.appendChild(el('p', { style:'position:absolute;inset:auto 0 46%;text-align:center;color:#5F4838;padding:0 20px', text:'L’aperçu 3D n’est pas disponible sur cet appareil : vos choix restent bien enregistrés.' })); })();
+  setView('photo');
   return;
 }
 fontsReady.then(function(){
@@ -2922,7 +2970,7 @@ fontsReady.then(function(){
   A.onLeave('bougies', function(){ if(candleShow) candleShow.stop(); });
   A.onEnter('bijoux', function(){ whenNear($('#jCanvas'), function(){ if(!jewelShow) initJewels(); if(location.hash==='#bijoux') jewelShow.start(); }); });
   A.onLeave('bijoux', function(){ if(jewelShow) jewelShow.stop(); });
-  A.onEnter('personnaliser', function(){ if(!cfg){ cfg = createConfigurator(); renderPots(); if(state.pot){ cfg.layout(); cfg.setPot(state.pot); } } if(state.pot) cfg.start(); });
+  A.onEnter('personnaliser', function(){ setView(pView); });
   A.onLeave('personnaliser', function(){ if(cfg) cfg.stop(); });
 });
 })();
